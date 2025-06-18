@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="table_column_id_width">50dp</dimen>
+    <dimen name="table_column_name_width">150dp</dimen>
+    <dimen name="table_column_viz_width">70dp</dimen>
+    <dimen name="table_column_description_width">300dp</dimen>
+    <dimen name="table_column_goal_width">300dp</dimen>
+
+</resources>
