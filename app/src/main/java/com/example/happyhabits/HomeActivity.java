@@ -1,4 +1,4 @@
 package com.example.happyhabits;
 
-public class Home {
+public class HomeActivity {
 }
