@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    package="com.example.happyhabits">
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
@@ -14,9 +13,9 @@
         android:theme="@style/Theme.HappyHabits"
         tools:targetApi="31">
 
-        <!-- ... your activity declarations ... -->
+        <!-- HomeActivity is now the LAUNCHER activity -->
         <activity
-            android:name=".MainActivity"
+            android:name=".HomeActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -24,18 +23,18 @@
             </intent-filter>
         </activity>
 
+        <!-- Remove MainActivity declaration if it's still here -->
+        <!--
         <activity
-            android:name=".BackendTestHabitTableActivity"
-            android:exported="false" />
+            android:name=".MainActivity"
+            android:exported="true">
+        </activity>
+         -->
 
-        <activity
-            android:name=".AddHabitActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".AddDataActivity"
-            android:exported="false" />
+        <activity android:name=".BackendTestHabitTableActivity" />
+        <activity android:name=".AddHabitActivity" />
+        <!-- Declare other activities like UserProfileActivity if you have them -->
+        <!-- <activity android:name=".UserProfileActivity" /> -->
 
     </application>
-
 </manifest>

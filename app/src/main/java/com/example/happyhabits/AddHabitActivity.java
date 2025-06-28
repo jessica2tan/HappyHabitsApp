@@ -1,140 +1,201 @@
 package com.example.happyhabits;
 
-import android.content.ContentValues;
-import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
-
-import com.example.happyhabits.database.HabitContract;
 import com.example.happyhabits.database.HabitDbHelper;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class AddHabitActivity extends AppCompatActivity {
 
-    private static final String TAG = "NAV_DEBUG";
+    private static final String TAG = "AddHabitActivity";
 
-    private HabitDbHelper dbHelper;
     private EditText editTextHabitName;
     private Spinner spinnerHabitViz;
     private EditText editTextHabitDescription;
     private EditText editTextHabitGoal;
+    private Spinner spinnerHabitIcon;
+    private ImageView imageViewIconPreview;
     private Button buttonSaveHabit;
-    private Button buttonGoBack;
+    private Button buttonCancelAddHabit;
+
+    private HabitDbHelper dbHelper;
+    private List<String> availableIconNames; // These are the actual resource names
+    private String selectedIconName = null;
+    private String selectedVizType = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Log.d(TAG, "AddHabitActivity: onCreate() - STARTED");
+        setContentView(R.layout.activity_add_habit);
 
-        try {
-            setContentView(R.layout.activity_add_habit);
-            Log.d(TAG, "AddHabitActivity: setContentView(R.layout.activity_add_habit) SUCCESS");
+        dbHelper = new HabitDbHelper(this);
 
-            dbHelper = new HabitDbHelper(this);
+        editTextHabitName = findViewById(R.id.editTextHabitName);
+        spinnerHabitViz = findViewById(R.id.spinnerHabitViz);
+        editTextHabitDescription = findViewById(R.id.editTextHabitDescription);
+        editTextHabitGoal = findViewById(R.id.editTextHabitGoal);
+        spinnerHabitIcon = findViewById(R.id.spinnerHabitIcon);
+        imageViewIconPreview = findViewById(R.id.imageViewIconPreview);
+        buttonSaveHabit = findViewById(R.id.buttonSaveHabit);
+        buttonCancelAddHabit = findViewById(R.id.buttonCancelAddHabit);
 
-            editTextHabitName = findViewById(R.id.editTextHabitName);
-            spinnerHabitViz = findViewById(R.id.spinnerHabitViz); // <<<< Initialize Spinner
-            editTextHabitDescription = findViewById(R.id.editTextHabitDescription);
-            editTextHabitGoal = findViewById(R.id.editTextHabitGoal);
-            buttonSaveHabit = findViewById(R.id.buttonSaveHabit);
-            buttonGoBack = findViewById(R.id.buttonGoBack); // <<<< Initialize Back Button
+        setupVizSpinner();
+        setupIconSpinner(); // This will now use your icon names
 
-            // Setup Spinner
-            ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
-                    R.array.visualization_options, android.R.layout.simple_spinner_item);
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            spinnerHabitViz.setAdapter(adapter);
+        buttonSaveHabit.setOnClickListener(v -> saveHabit());
 
-            if (editTextHabitName == null) Log.e(TAG, "AddHabitActivity: editTextHabitName is NULL!");
-            if (spinnerHabitViz == null) Log.e(TAG, "AddHabitActivity: spinnerHabitViz is NULL!"); // Check Spinner
-            if (buttonSaveHabit == null) Log.e(TAG, "AddHabitActivity: buttonSaveHabit is NULL!");
-            if (buttonGoBack == null) Log.e(TAG, "AddHabitActivity: buttonGoBack is NULL!");
+        buttonCancelAddHabit.setOnClickListener(v -> {
+            Log.d(TAG, "Cancel button clicked. Finishing activity.");
+            finish();
+        });
+    }
 
+    private void setupVizSpinner() {
+        String[] vizTypes = new String[]{"line", "bar"};
+        ArrayAdapter<String> vizAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, vizTypes);
+        vizAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerHabitViz.setAdapter(vizAdapter);
 
-            if (buttonSaveHabit != null) {
-                buttonSaveHabit.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        Log.d(TAG, "AddHabitActivity: Save button CLICKED!");
-                        insertHabit();
-                    }
-                });
-            } else {
-                Log.e(TAG, "AddHabitActivity: buttonSaveHabit was not found, cannot set listener.");
+        spinnerHabitViz.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                selectedVizType = (String) parent.getItemAtPosition(position);
+                Log.d(TAG, "Viz Type selected: " + selectedVizType);
             }
 
-            if (buttonGoBack != null) {
-                buttonGoBack.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        Log.d(TAG, "AddHabitActivity: Go Back button CLICKED!");
-                        finish();
-                    }
-                });
-            } else {
-                Log.e(TAG, "AddHabitActivity: buttonGoBack was not found, cannot set listener.");
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                if (vizTypes.length > 0) {
+                    selectedVizType = vizTypes[0]; // Default
+                }
             }
-
-        } catch (Exception e) {
-            Log.e(TAG, "AddHabitActivity: ERROR in onCreate", e);
+        });
+        if (vizTypes.length > 0) {
+            selectedVizType = vizTypes[0];
         }
     }
 
-    private void insertHabit() {
-        Log.d(TAG, "AddHabitActivity: insertHabit() called.");
-        SQLiteDatabase db = null;
-        try {
-            db = dbHelper.getWritableDatabase();
-            String name = editTextHabitName.getText().toString().trim();
-            String viz = spinnerHabitViz.getSelectedItem().toString(); // <<<< Get value from Spinner
-            String description = editTextHabitDescription.getText().toString().trim();
-            String goal = editTextHabitGoal.getText().toString().trim();
+    private void setupIconSpinner() {
+        // --- THIS IS THE KEY CHANGE ---
+        // Use your actual drawable resource names (without .png extension)
+        availableIconNames = Arrays.asList(
+                "icon1", "icon2", "icon3", "icon4",
+                "icon5", "icon6", "icon7"
+                // Add "default_icon" if you have a default_icon.png and want it as an option
+        );
 
-            if (name.isEmpty()) {
-                Toast.makeText(this, "Habit name cannot be empty", Toast.LENGTH_SHORT).show();
-                Log.w(TAG, "AddHabitActivity: Habit name empty, insert aborted.");
-                return;
+        // Create user-friendly names for the dropdown if desired
+        List<String> userFriendlyIconNames = new ArrayList<>();
+        for (String iconName : availableIconNames) {
+            // Example: "icon1" becomes "Icon 1"
+            String friendlyName = iconName.substring(0, 1).toUpperCase() + iconName.substring(1); // Capitalize first letter
+            if (iconName.matches("icon\\d+")) { // If it's "icon" followed by a number
+                friendlyName = "Icon " + iconName.substring(4);
             }
-            if (viz.isEmpty()) {
-                Toast.makeText(this, "Please select a visualization type", Toast.LENGTH_SHORT).show();
-                return;
+            userFriendlyIconNames.add(friendlyName);
+        }
+        // --- END OF KEY CHANGE ---
+
+
+        ArrayAdapter<String> iconAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, userFriendlyIconNames); // Use friendly names for display
+        iconAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerHabitIcon.setAdapter(iconAdapter);
+
+        spinnerHabitIcon.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                // When an item is selected, get the *actual* resource name
+                selectedIconName = availableIconNames.get(position);
+                Log.d(TAG, "Icon selected (actual name): " + selectedIconName);
+                updateIconPreview(selectedIconName);
             }
 
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                if (!availableIconNames.isEmpty()) {
+                    selectedIconName = availableIconNames.get(0); // Default to the first actual name
+                    updateIconPreview(selectedIconName);
+                }
+            }
+        });
 
-            ContentValues values = new ContentValues();
-            values.put(HabitContract.HabitEntry.COLUMN_NAME_NAME, name);
-            values.put(HabitContract.HabitEntry.COLUMN_NAME_VIZ, viz); // <<<< Save Spinner value
-            values.put(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION, description);
-            values.put(HabitContract.HabitEntry.COLUMN_NAME_GOAL, goal);
+        // Set initial selection and preview
+        if (!availableIconNames.isEmpty()) {
+            selectedIconName = availableIconNames.get(0); // Select the first actual icon name
+            spinnerHabitIcon.setSelection(0); // Ensure spinner UI matches selection
+            updateIconPreview(selectedIconName);
+        }
+    }
 
-            long newRowId = db.insert(HabitContract.HabitEntry.TABLE_NAME, null, values);
-
-            if (newRowId != -1) {
-                Toast.makeText(this, "Habit saved!", Toast.LENGTH_SHORT).show(); // Simplified message
-                Log.i(TAG, "AddHabitActivity: Habit saved successfully. Row ID: " + newRowId);
-                editTextHabitName.getText().clear();
-                spinnerHabitViz.setSelection(0); // Reset spinner to the first item
-                editTextHabitDescription.getText().clear();
-                editTextHabitGoal.getText().clear();
+    private void updateIconPreview(String iconName) {
+        if (iconName != null && !iconName.isEmpty()) {
+            // Get the resource ID using the actual iconName (e.g., "icon1")
+            int imageResourceId = getResources().getIdentifier(iconName, "drawable", getPackageName());
+            if (imageResourceId != 0) { // 0 means resource not found
+                imageViewIconPreview.setImageResource(imageResourceId);
+                imageViewIconPreview.setVisibility(View.VISIBLE);
             } else {
-                Toast.makeText(this, "Error saving habit", Toast.LENGTH_SHORT).show();
-                Log.e(TAG, "AddHabitActivity: Error saving habit, newRowId = -1");
+                Log.w(TAG, "Drawable resource not found for preview: " + iconName);
+                // Clear or set a default placeholder if the specific icon isn't found
+                imageViewIconPreview.setImageResource(android.R.color.darker_gray); // Example placeholder
+                imageViewIconPreview.setVisibility(View.VISIBLE); // Keep it visible to show placeholder
             }
-        } catch (Exception e) {
-            Log.e(TAG, "AddHabitActivity: ERROR during insertHabit", e);
-            Toast.makeText(this, "Critical error saving habit.", Toast.LENGTH_LONG).show();
+        } else {
+            imageViewIconPreview.setImageResource(android.R.color.transparent); // No icon selected
+        }
+    }
+
+    private void saveHabit() {
+        String name = editTextHabitName.getText().toString().trim();
+        String description = editTextHabitDescription.getText().toString().trim();
+        String goal = editTextHabitGoal.getText().toString().trim();
+
+        if (TextUtils.isEmpty(name)) {
+            editTextHabitName.setError("Name cannot be empty");
+            Toast.makeText(this, "Please enter a habit name.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (selectedVizType == null || selectedVizType.isEmpty()) {
+            Toast.makeText(this, "Please select a visualization type.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // selectedIconName will be the actual resource name like "icon1", "icon2", etc.
+        if (selectedIconName == null || selectedIconName.isEmpty()) {
+            Toast.makeText(this, "Please select an icon.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Log.d(TAG, "Attempting to save habit. Name: " + name + ", Viz: " + selectedVizType + ", Icon: " + selectedIconName);
+        long newRowId = dbHelper.insertHabit(name, selectedVizType, description, goal, selectedIconName);
+
+        if (newRowId != -1) {
+            Toast.makeText(this, "Habit saved with ID: " + newRowId, Toast.LENGTH_LONG).show();
+            Log.d(TAG, "Habit saved successfully. Name: " + name + ", Viz: " + selectedVizType + ", Icon: " + selectedIconName);
+            finish();
+        } else {
+            Toast.makeText(this, "Error saving habit.", Toast.LENGTH_LONG).show();
+            Log.e(TAG, "Error saving habit to database.");
         }
     }
 
     @Override
     protected void onDestroy() {
-        Log.d(TAG, "AddHabitActivity: onDestroy called.");
         if (dbHelper != null) {
             dbHelper.close();
         }

@@ -1,33 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="16dp"
+    tools:context=".AddHabitActivity">
 
     <EditText
         android:id="@+id/editTextHabitName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="Habit Name"
-        android:inputType="textCapSentences"
+        android:inputType="textCapWords"
         android:layout_marginBottom="8dp"/>
 
-    <!-- TextView to act as a label for the Spinner -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Visualization Type:"
-        android:textSize="16sp"
-        android:layout_marginTop="8dp"/>
+        android:textSize="16sp"/>
 
     <Spinner
         android:id="@+id/spinnerHabitViz"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp"/>
+        android:layout_marginBottom="8dp"/>
 
     <EditText
         android:id="@+id/editTextHabitDescription"
@@ -35,53 +33,38 @@
         android:layout_height="wrap_content"
         android:hint="Description"
         android:inputType="textCapSentences|textMultiLine"
-        android:layout_marginBottom="8dp" />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        android:minLines="2"
+        android:gravity="top"
+        android:layout_marginBottom="8dp"/>
 
     <EditText
         android:id="@+id/editTextHabitGoal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Goal (e.g., 30 minutes, 5 times a week)"
+        android:hint="Goal (Optional)"
         android:inputType="textCapSentences"
         android:layout_marginBottom="16dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Select Icon:"
+        android:textSize="16sp"/>
+
+    <Spinner
+        android:id="@+id/spinnerHabitIcon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"/>
+
+    <ImageView
+        android:id="@+id/imageViewIconPreview"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="16dp"
+        android:contentDescription="Selected Icon Preview"
+        tools:srcCompat="@drawable/ic_launcher_foreground" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -94,13 +77,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Save Habit"
-            android:layout_marginEnd="16dp"/> <!-- Added margin for spacing -->
+            android:layout_marginEnd="16dp"/>
 
         <Button
-            android:id="@+id/buttonGoBack"
+            android:id="@+id/buttonCancelAddHabit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Back to List" />
+            android:text="Cancel"/>
     </LinearLayout>
-
 </LinearLayout>

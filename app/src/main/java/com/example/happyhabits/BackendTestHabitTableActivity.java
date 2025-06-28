@@ -9,6 +9,7 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView; // <<<< IMPORT ImageView
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
@@ -23,11 +24,6 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.happyhabits.database.HabitDbHelper;
 import com.example.happyhabits.model.Habit;
 
-// If AddHabitActivity and AddDataActivity are in the same package 'com.example.happyhabits',
-// explicit imports might not be strictly needed, but it's good practice.
-import com.example.happyhabits.AddHabitActivity;
-import com.example.happyhabits.AddDataActivity; // <<<< IMPORT FOR NEW ACTIVITY
-
 import java.lang.ref.WeakReference;
 import java.util.List;
 
@@ -37,7 +33,7 @@ public class BackendTestHabitTableActivity extends AppCompatActivity {
     private TableLayout tableLayoutHabits;
     private HabitDbHelper dbHelper;
     private Button buttonNavigateToAddHabit;
-    private Button buttonNavigateToAddDataScore; // <<<< VARIABLE FOR THE NEW BUTTON
+    private Button buttonNavigateToAddDataScore;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,50 +50,24 @@ public class BackendTestHabitTableActivity extends AppCompatActivity {
         tableLayoutHabits = findViewById(R.id.tableLayoutHabits);
         dbHelper = new HabitDbHelper(this);
 
-        // --- Initialize "Add New Habit" Button ---
         buttonNavigateToAddHabit = findViewById(R.id.buttonNavigateToAddHabit);
-        Log.d(TAG, "BackendTest: Attempting to find buttonNavigateToAddHabit.");
-
         if (buttonNavigateToAddHabit != null) {
-            Log.d(TAG, "BackendTest: buttonNavigateToAddHabit FOUND! Setting OnClickListener.");
-            buttonNavigateToAddHabit.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Log.d(TAG, "BackendTest: Add Habit button CLICKED!");
-                    Intent intent = new Intent(BackendTestHabitTableActivity.this, AddHabitActivity.class);
-                    try {
-                        startActivity(intent);
-                        Log.d(TAG, "BackendTest: startActivity(AddHabitActivity) CALLED successfully.");
-                    } catch (Exception e) {
-                        Log.e(TAG, "BackendTest: ERROR starting AddHabitActivity", e);
-                    }
-                }
+            buttonNavigateToAddHabit.setOnClickListener(v -> {
+                Intent intent = new Intent(BackendTestHabitTableActivity.this, AddHabitActivity.class);
+                startActivity(intent);
             });
         } else {
-            Log.e(TAG, "BackendTest: buttonNavigateToAddHabit IS NULL. Check XML ID 'buttonNavigateToAddHabit' in activity_z_backendtest_habittable.xml.");
+            Log.e(TAG, "BackendTest: buttonNavigateToAddHabit IS NULL.");
         }
 
-        // --- Initialize "Add Data/Score" Button ---
-        buttonNavigateToAddDataScore = findViewById(R.id.buttonNavigateToAddDataScore); // <<<< FIND NEW BUTTON
-        Log.d(TAG, "BackendTest: Attempting to find buttonNavigateToAddDataScore.");
-
+        buttonNavigateToAddDataScore = findViewById(R.id.buttonNavigateToAddDataScore);
         if (buttonNavigateToAddDataScore != null) {
-            Log.d(TAG, "BackendTest: buttonNavigateToAddDataScore FOUND! Setting OnClickListener.");
-            buttonNavigateToAddDataScore.setOnClickListener(new View.OnClickListener() { // <<<< SET ONCLICK LISTENER
-                @Override
-                public void onClick(View v) {
-                    Log.d(TAG, "BackendTest: Add Data/Score button CLICKED!");
-                    Intent intent = new Intent(BackendTestHabitTableActivity.this, AddDataActivity.class);
-                    try {
-                        startActivity(intent);
-                        Log.d(TAG, "BackendTest: startActivity(AddDataActivity) CALLED successfully.");
-                    } catch (Exception e) {
-                        Log.e(TAG, "BackendTest: ERROR starting AddDataActivity", e);
-                    }
-                }
+            buttonNavigateToAddDataScore.setOnClickListener(v -> {
+                Intent intent = new Intent(BackendTestHabitTableActivity.this, AddDataActivity.class);
+                startActivity(intent);
             });
         } else {
-            Log.e(TAG, "BackendTest: buttonNavigateToAddDataScore IS NULL. Check XML ID 'buttonNavigateToAddDataScore' in activity_z_backendtest_habittable.xml.");
+            Log.e(TAG, "BackendTest: buttonNavigateToAddDataScore IS NULL.");
         }
 
         new LoadAndDisplayHabitsTask(this).execute();
@@ -118,13 +88,14 @@ public class BackendTestHabitTableActivity extends AppCompatActivity {
         TableRow headerRow = new TableRow(this);
         headerRow.setBackgroundColor(Color.LTGRAY);
         headerRow.setPadding(0, 8, 0, 8);
-        String[] headers = {"ID", "Name", "Viz", "Description", "Goal"};
+        // Added "Icon" header
+        String[] headers = {"Icon", "ID", "Name", "Viz", "Description", "Goal"}; // <<<< ADDED "Icon"
         for (String header : headers) {
             TextView textView = new TextView(this);
             textView.setText(header);
             textView.setTypeface(null, Typeface.BOLD);
             textView.setPadding(16, 8, 16, 8);
-            textView.setGravity(Gravity.START);
+            textView.setGravity(Gravity.START); // Use START for LTR/RTL consistency
             headerRow.addView(textView);
         }
         tableLayoutHabits.addView(headerRow);
@@ -137,17 +108,45 @@ public class BackendTestHabitTableActivity extends AppCompatActivity {
             tv.setText("No habits found.");
             tv.setPadding(16, 16, 16, 16);
             TableRow.LayoutParams params = new TableRow.LayoutParams();
-            params.span = 5; // Ensure this matches the number of columns
+            params.span = 6; // <<<< UPDATE SPAN TO MATCH NUMBER OF HEADERS
             tv.setLayoutParams(params);
             tv.setGravity(Gravity.CENTER_HORIZONTAL);
             dataRow.addView(tv);
             tableLayoutHabits.addView(dataRow);
             return;
         }
+
         for (Habit habit : habits) {
             TableRow dataRow = new TableRow(this);
             dataRow.setPadding(0, 4, 0, 4);
+            dataRow.setGravity(Gravity.CENTER_VERTICAL); // Align items vertically in the row
 
+            // --- Add ImageView for the Icon ---
+            ImageView ivIcon = new ImageView(this);
+            String iconName = habit.getImageResourceName();
+            if (iconName != null && !iconName.isEmpty()) {
+                int imageResId = getResources().getIdentifier(iconName, "drawable", getPackageName());
+                if (imageResId != 0) {
+                    ivIcon.setImageResource(imageResId);
+                } else {
+                    // Set a placeholder if icon not found or leave blank
+                    ivIcon.setImageResource(R.drawable.ic_launcher_foreground); // Example placeholder
+                    Log.w(TAG, "Drawable resource not found for table display: " + iconName);
+                }
+            } else {
+                // Set a placeholder if iconName is null or empty
+                ivIcon.setImageResource(R.drawable.ic_launcher_foreground); // Example placeholder
+            }
+            TableRow.LayoutParams imageParams = new TableRow.LayoutParams(
+                    100, // Fixed width for icon (e.g., 100 pixels)
+                    100  // Fixed height for icon
+            );
+            imageParams.setMargins(16, 8, 16, 8);
+            ivIcon.setLayoutParams(imageParams);
+            ivIcon.setScaleType(ImageView.ScaleType.FIT_CENTER); // Adjust scaling as needed
+            dataRow.addView(ivIcon);
+
+            // --- Add other TextViews ---
             TextView tvId = new TextView(this);
             tvId.setText(String.valueOf(habit.getId()));
             tvId.setPadding(16, 8, 16, 8);
@@ -180,12 +179,16 @@ public class BackendTestHabitTableActivity extends AppCompatActivity {
 
             tableLayoutHabits.addView(dataRow);
 
+            // --- Optional: Add a divider ---
             View divider = new View(this);
-            divider.setLayoutParams(new TableRow.LayoutParams(TableRow.LayoutParams.MATCH_PARENT, 1));
-            divider.setBackgroundColor(Color.DKGRAY);
+            TableRow.LayoutParams dividerParams = new TableRow.LayoutParams(TableRow.LayoutParams.MATCH_PARENT, 2); // height 2px
+            dividerParams.span = 6; // <<<< UPDATE SPAN
+            divider.setLayoutParams(dividerParams);
+            divider.setBackgroundColor(Color.parseColor("#D3D3D3")); // Light gray
             tableLayoutHabits.addView(divider);
         }
     }
+
 
     private static class LoadAndDisplayHabitsTask extends AsyncTask<Void, Void, List<Habit>> {
         private WeakReference<BackendTestHabitTableActivity> activityReference;
@@ -215,8 +218,8 @@ public class BackendTestHabitTableActivity extends AppCompatActivity {
             }
 
             Log.d(ASYNC_TAG, "LoadHabits: onPostExecute - Clearing and adding headers.");
-            activity.tableLayoutHabits.removeAllViews();
-            activity.addHeadersToTable();
+            activity.tableLayoutHabits.removeAllViews(); // Clear previous data
+            activity.addHeadersToTable(); // Add headers first
 
             if (habits != null) {
                 Log.d(ASYNC_TAG, "LoadHabits: Habits loaded for TableLayout: " + habits.size());
@@ -224,8 +227,7 @@ public class BackendTestHabitTableActivity extends AppCompatActivity {
             } else {
                 Log.e(ASYNC_TAG, "LoadHabits: Failed to load habits for TableLayout.");
                 Toast.makeText(activity, "Failed to load habits.", Toast.LENGTH_SHORT).show();
-                // Call addDataToTable with null to display "No habits found" if needed.
-                activity.addDataToTable(null);
+                activity.addDataToTable(null); // Display "No habits found"
             }
         }
     }
