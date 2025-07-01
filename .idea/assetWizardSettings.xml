@@ -11,26 +11,12 @@
                   <entry key="vectorAssetStep">
                     <value>
                       <PersistentState>
-                        <option name="children">
-                          <map>
-                            <entry key="clipartAsset">
-                              <value>
-                                <PersistentState>
-                                  <option name="values">
-                                    <map>
-                                      <entry key="url" value="file:/$USER_HOME$/AppData/Local/Android/Sdk/icons/material/materialicons/monitor_heart/baseline_monitor_heart_24.xml" />
-                                    </map>
-                                  </option>
-                                </PersistentState>
-                              </value>
-                            </entry>
-                          </map>
-                        </option>
                         <option name="values">
                           <map>
+                            <entry key="assetSourceType" value="FILE" />
                             <entry key="color" value="beb0a8" />
-                            <entry key="outputName" value="baseline_monitor_heart_24" />
-                            <entry key="sourceFile" value="C:\Users\newcombs\StudioProjects\HappyHabitsApp" />
+                            <entry key="outputName" value="emoji_laughing" />
+                            <entry key="sourceFile" value="$USER_HOME$/Downloads/emoji-laughing.svg" />
                           </map>
                         </option>
                       </PersistentState>
