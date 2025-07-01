@@ -1,6 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    tools:context=".TrainingActivity1">
+
+    <ImageView
+        android:id="@+id/haloPic"
+        android:layout_width="302dp"
+        android:layout_height="224dp"
+        android:layout_marginStart="71dp"
+        android:layout_marginTop="138dp"
+        android:layout_marginEnd="71dp"
+        android:layout_marginBottom="33dp"
+        app:layout_constraintBottom_toTopOf="@id/halo_intro_tutorial"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/halo" />
+
+    <TextView
+        android:id="@+id/halo_intro_tutorial"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="39dp"
+        android:layout_marginEnd="39dp"
+        android:layout_marginBottom="42dp"
+        android:text="@string/halo_intro_tutorial"
+        app:layout_constraintBottom_toTopOf="@+id/activityTrain1lNextBtn"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/haloPic" />
+
+    <Button
+        android:id="@+id/activityTrain1lNextBtn"
+        android:layout_width="210dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="73dp"
+        android:layout_marginEnd="73dp"
+        android:layout_marginBottom="67dp"
+        android:backgroundTint="@color/oxford_blue"
+        android:text="@string/nav_next"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/halo_intro_tutorial" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

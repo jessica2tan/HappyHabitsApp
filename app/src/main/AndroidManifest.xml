@@ -33,6 +33,9 @@
 
         <activity android:name=".BackendTestHabitTableActivity" />
         <activity android:name=".AddHabitActivity" />
+        <activity android:name=".TrainingActivity1" />
+        <activity android:name=".TrainingActivity2" />
+        <activity android:name=".TrainingActivity3" />
         <!-- Declare other activities like UserProfileActivity if you have them -->
         <!-- <activity android:name=".UserProfileActivity" /> -->
 
