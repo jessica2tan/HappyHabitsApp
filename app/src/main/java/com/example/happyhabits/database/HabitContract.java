@@ -13,6 +13,7 @@ public final class HabitContract {
         public static final String COLUMN_NAME_VIZ = "Viz";
         public static final String COLUMN_NAME_DESCRIPTION = "Description";
         public static final String COLUMN_NAME_GOAL = "Goal";
+        public static final String COLUMN_NAME_IMAGE_RESOURCE_NAME = "ImageResourceName";
     }
 
     /* Inner class that defining the score_table contents */

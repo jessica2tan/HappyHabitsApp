@@ -1,3 +1,22 @@
 <resources>
-    <string name="app_name">Happy Habits</string>
+    <string name="app_name">Happy Habits</string> <!-- Or your app name -->
+
+    <!-- Add other string resources here -->
+
+    <string-array name="visualization_options">
+        <item>bar</item>
+        <item>line</item>
+    </string-array>
+
+    // tutorial strings
+    <string name="halo_intro_tutorial">"Hello! Welcome to Happy Habits!&#10;&#10; My name is Halo, your AI-powered Happy Habits helping companion.&#10;&#10; I’ll help learn what works best for you, track your progress, and give you gentle reminders and motivation along the way. Think of me as your personal cheerleader, guide, and accountability partner. &#10;&#10; Let's start building happy habits together!" </string>
+    <string name="halo_jc_tutorial">"Happy Habits aims to assist users in developing life-long, data-driven habits to improve the wellbeing of any knowledge worker, student or other professional, such as yourself, as you pursue your lifelong goals.&#10;&#10; You will be able to enter a quantitative score from -2 to 2 (-2 indicating difficult days, and 2 indicating fulfilling days) followed by qualitative feedback on a daily basis. &#10;&#10; By the end of an extended period of time, you will be able to see a visualization of your daily scores, and I'll help you maximize the activities and happy habits that will help you reach your highest ambitions!" </string>
+    <string name="halo_add_habit_tutorial"> "Happy Habits also allows you to create your own custom habits. Start off by creating a habit name, choosing how you would like to visualize your progress, and adding a description, goal, and icon for your habit. &#10;&#10; Are you ready to get started?"</string>
+
+    <!-- <string name="app_name">HappyHabits</string> -->
+
+    <string name="nav_open">Open</string>
+    <string name="nav_close">Close</string>
+    <string name ="nav_next">Next</string>
+    <string name="nav_get_started">Get Started!</string>
 </resources>
