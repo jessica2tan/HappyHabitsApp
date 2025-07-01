@@ -5,8 +5,8 @@ import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
-import android.view.View; // Import View
-import android.widget.Button; // Import Button
+import android.view.View;
+import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -19,8 +19,10 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.happyhabits.database.DummyData;
 import com.example.happyhabits.database.HabitDbHelper;
 import com.example.happyhabits.model.Habit;
+
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationView;
 
@@ -30,14 +32,14 @@ import java.util.List;
 
 public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.OnHabitClickListener {
 
-    private static final String TAG = "HomeActivity_DEBUG"; // Consistent debug tag
+    private static final String TAG = "HomeActivity_DEBUG";
     private RecyclerView recyclerViewHomeHabits;
     private HabitHomeAdapter habitAdapter;
     private List<Habit> habitList = new ArrayList<>();
     private HabitDbHelper dbHelper;
-    private BottomNavigationView bottomNavigationView; // Keep if used
+    private BottomNavigationView bottomNavigationView;
 
-    private Button backendTestButton; // ADDED: Button from MainActivity
+    private Button backendTestButton;
 
     private DrawerLayout drawerLayout;
     private NavigationView navigationView;
@@ -54,69 +56,66 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         } catch (Exception e) {
             Log.e(TAG, "onCreate: setContentView FAILED. Check activity_home.xml.", e);
             Toast.makeText(this, "Error loading layout.", Toast.LENGTH_LONG).show();
-            finish(); // Critical error if layout fails
+            finish();
             return;
         }
 
         dbHelper = new HabitDbHelper(this);
         Log.d(TAG, "onCreate: dbHelper initialized");
 
+        // --- START: Unconditional Dummy Data Population (FOR DEVELOPMENT ONLY) ---
+        // WARNING: This will load dummy data EVERY TIME HomeActivity is created.
+        // This is suitable for development to ensure data is present.
+        // Your DummyData.populateDummyScores method should ideally check if data
+        // already exists to avoid duplication or errors.
+        // REMEMBER TO REMOVE OR GUARD THIS FOR RELEASE BUILDS.
+        Log.d(TAG, "onCreate: Populating dummy scores (unconditionally for development).");
+        try {
+            DummyData.populateDummyScores(dbHelper);
+            Log.d(TAG, "onCreate: Dummy scores population attempt finished.");
+        } catch (Exception e) {
+            Log.e(TAG, "onCreate: Error populating dummy scores.", e);
+            Toast.makeText(this, "Error populating dummy data.", Toast.LENGTH_SHORT).show();
+        }
+        // --- END: Unconditional Dummy Data Population ---
+
+
         drawerLayout = findViewById(R.id.drawer_layout);
         toolbar = findViewById(R.id.toolbar);
         navigationView = findViewById(R.id.nav_view);
 
-        // Create an ActionBarDrawerToggle to handle
-        // the drawer's open/close state
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
                 this, drawerLayout, toolbar, R.string.nav_open, R.string.nav_close);
-
-        // Add the toggle as a listener to the DrawerLayout
         drawerLayout.addDrawerListener(toggle);
-
-        // Synchronize the toggle's state with the linked DrawerLayout
         toggle.syncState();
 
-        // Set a listener for when an item in the NavigationView is selected
         navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
-
             @Override
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                // Handle the selected item based on its ID
                 if (item.getItemId() == R.id.nav_tutorial) {
                     try {
                         startActivity(new Intent(getApplicationContext(), TrainingActivity1.class));
                     } catch (Exception e) {
-                        throw new RuntimeException(e);
+                        Log.e(TAG, "Failed to start TrainingActivity1", e);
+                        Toast.makeText(HomeActivity.this, "Error opening tutorial.", Toast.LENGTH_SHORT).show();
                     }
                 }
-
-                // Close the drawer after selection
                 drawerLayout.closeDrawers();
-                // Indicate that the item selection has been handled
                 return true;
             }
-
-            // Called when an item in the NavigationView is selected.
         });
 
-        // Add a callback to handle the back button press
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            // Called when the back button is pressed.
             @Override
             public void handleOnBackPressed() {
-                // Check if the drawer is open
                 if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
-                    // Close the drawer if it's open
                     drawerLayout.closeDrawer(GravityCompat.START);
                 } else {
-                    // Finish the activity if the drawer is closed
                     finish();
                 }
             }
         });
 
-
-        // --- Setup for "Back-end tests" Button ---
         backendTestButton = findViewById(R.id.bttn_backEndTest);
         if (backendTestButton != null) {
             backendTestButton.setOnClickListener(new View.OnClickListener() {
@@ -131,7 +130,6 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         } else {
             Log.e(TAG, "onCreate: Button with ID 'bttn_backEndTest' not found in activity_home.xml.");
         }
-        // --- End of "Back-end tests" Button Setup ---
 
         recyclerViewHomeHabits = findViewById(R.id.recyclerViewHomeHabits);
         if (recyclerViewHomeHabits == null) {
@@ -150,10 +148,8 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         bottomNavigationView = findViewById(R.id.bottom_navigation_home);
         if (bottomNavigationView != null) {
             Log.d(TAG, "onCreate: bottomNavigationView FOUND.");
-            // Ensure R.id.navigation_home exists in your menu/bottom_navigation_menu.xml
-            // Check if menu is set for bottomNavigationView in XML: app:menu="@menu/bottom_navigation_menu"
-            if (bottomNavigationView.getMenu().size() > 0) { // Check if menu is populated
-                bottomNavigationView.setSelectedItemId(R.id.navigation_home); // Potential crash if menu empty or ID not found
+            if (bottomNavigationView.getMenu().size() > 0) {
+                bottomNavigationView.setSelectedItemId(R.id.navigation_home);
             } else {
                 Log.w(TAG, "onCreate: BottomNavigationView menu is empty. Check app:menu attribute or menu file.");
             }
@@ -163,7 +159,6 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 if (itemId == R.id.navigation_profile) {
                     Log.d(TAG, "BottomNav: Profile clicked");
                     Toast.makeText(HomeActivity.this, "Profile Clicked (Not Implemented)", Toast.LENGTH_SHORT).show();
-                    // Example: startActivity(new Intent(getApplicationContext(), UserProfileActivity.class));
                     return true;
                 } else if (itemId == R.id.navigation_home) {
                     Log.d(TAG, "BottomNav: Home clicked (already here)");
@@ -171,7 +166,6 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 } else if (itemId == R.id.navigation_add_habit) {
                     Log.d(TAG, "BottomNav: Add Habit clicked");
                     startActivity(new Intent(getApplicationContext(), AddHabitActivity.class));
-                    // overridePendingTransition(0,0); // Optional
                     return true;
                 }
                 return false;
@@ -180,15 +174,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             Log.w(TAG, "onCreate: bottomNavigationView NOT FOUND. This might be intentional.");
         }
 
-
-        // --- Database Operations Examples (from MainActivity) ---
-        // Decide if you want these to run every time HomeActivity starts
-        // For testing, it's fine. For production, these are usually triggered by user actions.
-        // new OldLoadHabitsTaskForMainActivity(this).execute(); // Renamed to avoid confusion
-        // new InsertHabitTask(this, "Morning Jog", "bar", "Track daily morning jogs.", "Jog for 30 minutes daily.").execute();
-        // new InsertScoreTask(this, 1, "Happy Life Tracker", 1, "Felt positive and productive!").execute();
-
-        Log.d(TAG, "onCreate: Finished");
+        Log.d(TAG, "onCreate: Finished setup logic. Habits will be loaded in onResume.");
     }
 
     @Override
@@ -204,10 +190,9 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
 
     private void loadHabits() {
         Log.d(TAG, "loadHabits: Called. Executing LoadHabitsTask.");
-        new LoadHabitsTask(this).execute(); // This is the AsyncTask defined within HomeActivity
+        new LoadHabitsTask(this).execute();
     }
 
-    // AsyncTask to load habits for HomeActivity's RecyclerView (already in HomeActivity)
     private static class LoadHabitsTask extends AsyncTask<Void, Void, List<Habit>> {
         private WeakReference<HomeActivity> activityReference;
 
@@ -241,23 +226,22 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 Log.d(TAG, "HomeActivity.LoadHabitsTask: Habits loaded. Count: " + habits.size());
                 activity.habitList.clear();
                 activity.habitList.addAll(habits);
-                activity.habitAdapter.setHabits(activity.habitList); // Assumes setHabits calls notifyDataSetChanged()
-                Log.d(TAG, "HomeActivity.LoadHabitsTask: Adapter data updated.");
+                activity.habitAdapter.setHabits(activity.habitList); // Use the updated method name if you changed it
+                Log.d(TAG, "HomeActivity.LoadHabitsTask: Adapter data updated for habits.");
             } else {
                 Log.e(TAG, "HomeActivity.LoadHabitsTask: Failed to load habits (habits list is null).");
-                if (activity.getApplicationContext() != null) { // Check context before Toast
+                if (activity.getApplicationContext() != null) {
                     Toast.makeText(activity, "Could not load habits.", Toast.LENGTH_SHORT).show();
                 }
             }
         }
     }
 
-    // Implementation of the click listener from the adapter (already in HomeActivity)
     @Override
     public void onHabitClick(Habit habit) {
         Toast.makeText(this, "Clicked on: " + habit.getName(), Toast.LENGTH_SHORT).show();
         Log.d(TAG, "Habit clicked: ID = " + habit.getId() + ", Name = " + habit.getName());
-        // TODO: Implement navigation or action for habit click
+        // TODO: Implement navigation to a screen where you can view scores for this habit.
     }
 
     @Override
@@ -268,84 +252,4 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         }
         super.onDestroy();
     }
-
-    // --- ASYNC TASKS THAT WERE ORIGINALLY IN MainActivity ---
-    // You can keep these here if HomeActivity needs to trigger these specific
-    // detailed logging tasks, or remove them if their functionality is covered
-    // or not needed directly from HomeActivity on launch.
-    // The LoadHabitsTask above is for populating the RecyclerView.
-    // The tasks below were for more verbose logging in MainActivity.
-
-    // Example: AsyncTask for Loading Habits with detailed score loading (from old MainActivity)
-    // If you need this specific logging behavior triggered from HomeActivity, keep it.
-    // Otherwise, the LoadHabitsTask above is sufficient for the RecyclerView.
-    /*
-    private static class OldLoadHabitsTaskForMainActivity extends AsyncTask<Void, Void, List<Habit>> {
-        private WeakReference<HomeActivity> activityReference; // Changed to HomeActivity
-
-        OldLoadHabitsTaskForMainActivity(HomeActivity context) { // Changed to HomeActivity
-            activityReference = new WeakReference<>(context);
-        }
-
-        @Override
-        protected List<Habit> doInBackground(Void... voids) {
-            HomeActivity activity = activityReference.get();
-            if (activity == null || activity.isFinishing() || activity.dbHelper == null) {
-                return null;
-            }
-            return activity.dbHelper.getAllHabits();
-        }
-
-        @Override
-        protected void onPostExecute(List<Habit> habits) {
-            HomeActivity activity = activityReference.get();
-            if (activity == null || activity.isFinishing()) {
-                return;
-            }
-            if (habits != null) {
-                if (habits.isEmpty()) {
-                    Log.i(TAG, "OldLoadHabitsTask: No habits found in the database.");
-                } else {
-                    Log.i(TAG, "OldLoadHabitsTask: --- Loaded Habits (" + habits.size() + ") ---");
-                    for (Habit habit : habits) {
-                        Log.d(TAG, "OldLoadHabitsTask: Habit: ID=" + habit.getId() + ", Name=" + habit.getName());
-                        new OldLoadScoresTaskForMainActivity(activity, habit.getId()).execute(); // Chain loading scores
-                    }
-                }
-            } else {
-                Log.e(TAG, "OldLoadHabitsTask: Failed to load habits or dbHelper was null.");
-            }
-        }
-    }
-
-    private static class OldLoadScoresTaskForMainActivity extends AsyncTask<Void, Void, List<HabitScore>> {
-        private WeakReference<HomeActivity> activityReference; // Changed to HomeActivity
-        private int habitId;
-
-        OldLoadScoresTaskForMainActivity(HomeActivity context, int habitId) { // Changed to HomeActivity
-            activityReference = new WeakReference<>(context);
-            this.habitId = habitId;
-        }
-
-        @Override
-        protected List<HabitScore> doInBackground(Void... voids) {
-            HomeActivity activity = activityReference.get();
-            if (activity == null || activity.isFinishing() || activity.dbHelper == null) {
-                return null;
-            }
-            return activity.dbHelper.getScoresForHabit(habitId);
-        }
-
-        @Override
-        protected void onPostExecute(List<HabitScore> scores) {
-            // Log scores as before
-            if (scores != null) {
-                Log.d(TAG, "OldLoadScoresTask: --- Scores for Habit ID " + habitId + " (" + scores.size() + ") ---");
-                // ... (rest of the logging for scores) ...
-            }
-        }
-    }
-    */
-    // You would also move InsertHabitTask and InsertScoreTask here if HomeActivity needs to directly trigger them.
-    // For now, I'll assume they are triggered from other parts of your app (e.g., AddHabitActivity).
 }

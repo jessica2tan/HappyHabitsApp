@@ -9,7 +9,6 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ImageView; // <<<< IMPORT ImageView
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
@@ -21,16 +20,17 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.happyhabits.database.HabitContract; // Make sure this import is correct
 import com.example.happyhabits.database.HabitDbHelper;
-import com.example.happyhabits.model.Habit;
+import com.example.happyhabits.model.HabitScore; // Ensure HabitScore model exists
 
 import java.lang.ref.WeakReference;
 import java.util.List;
 
 public class BackendTestHabitTableActivity extends AppCompatActivity {
 
-    private static final String TAG = "NAV_DEBUG";
-    private TableLayout tableLayoutHabits;
+    private static final String TAG = "NAV_DEBUG_SCORES";
+    private TableLayout tableLayoutScores;
     private HabitDbHelper dbHelper;
     private Button buttonNavigateToAddHabit;
     private Button buttonNavigateToAddDataScore;
@@ -39,6 +39,9 @@ public class BackendTestHabitTableActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // Ensure you have a layout file that this activity will use.
+        // If it's still named activity_z_backendtest_habittable.xml, that's fine,
+        // but the TableLayout within it should ideally have the ID @+id/tableLayoutScores
         setContentView(R.layout.activity_z_backendtest_habittable);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main_content_backendtest), (v, insets) -> {
@@ -47,7 +50,15 @@ public class BackendTestHabitTableActivity extends AppCompatActivity {
             return insets;
         });
 
-        tableLayoutHabits = findViewById(R.id.tableLayoutHabits);
+        // Make sure the ID in your XML layout is "tableLayoutScores"
+        tableLayoutScores = findViewById(R.id.tableLayoutScores);
+        if (tableLayoutScores == null) {
+            Log.e(TAG, "onCreate: tableLayoutScores is NULL. Check your XML ID (should be R.id.tableLayoutScores).");
+            Toast.makeText(this, "Error: Score table layout not found.", Toast.LENGTH_LONG).show();
+            // Consider finishing the activity or disabling functionality if the table isn't found
+            // finish();
+            // return;
+        }
         dbHelper = new HabitDbHelper(this);
 
         buttonNavigateToAddHabit = findViewById(R.id.buttonNavigateToAddHabit);
@@ -70,164 +81,138 @@ public class BackendTestHabitTableActivity extends AppCompatActivity {
             Log.e(TAG, "BackendTest: buttonNavigateToAddDataScore IS NULL.");
         }
 
-        new LoadAndDisplayHabitsTask(this).execute();
+        new LoadAndDisplayScoresTask(this).execute();
     }
 
-    private void refreshHabitTable() {
-        new LoadAndDisplayHabitsTask(this).execute();
+    private void refreshScoreTable() {
+        if (tableLayoutScores != null) { // Add null check before operating
+            new LoadAndDisplayScoresTask(this).execute();
+        } else {
+            Log.e(TAG, "refreshScoreTable: tableLayoutScores is null. Cannot refresh.");
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        Log.d(TAG, "BackendTest: onResume called, refreshing table.");
-        refreshHabitTable();
+        Log.d(TAG, "BackendTest: onResume called, refreshing score table.");
+        refreshScoreTable();
     }
 
-    private void addHeadersToTable() {
+    private void addScoreHeadersToTable() {
+        if (tableLayoutScores == null) {
+            Log.e(TAG, "addScoreHeadersToTable: tableLayoutScores is null. Cannot add headers.");
+            return;
+        }
         TableRow headerRow = new TableRow(this);
         headerRow.setBackgroundColor(Color.LTGRAY);
         headerRow.setPadding(0, 8, 0, 8);
-        // Added "Icon" header
-        String[] headers = {"Icon", "ID", "Name", "Viz", "Description", "Goal"}; // <<<< ADDED "Icon"
+
+        // Headers for the Score Table
+        String[] headers = {"Score ID", "Habit ID", "Habit Name", "Score", "Explanation", "Timestamp"};
         for (String header : headers) {
             TextView textView = new TextView(this);
             textView.setText(header);
             textView.setTypeface(null, Typeface.BOLD);
             textView.setPadding(16, 8, 16, 8);
-            textView.setGravity(Gravity.START); // Use START for LTR/RTL consistency
+            textView.setGravity(Gravity.START);
             headerRow.addView(textView);
         }
-        tableLayoutHabits.addView(headerRow);
+        tableLayoutScores.addView(headerRow);
     }
 
-    private void addDataToTable(List<Habit> habits) {
-        if (habits == null || habits.isEmpty()) {
+    private void addScoreDataToTable(List<HabitScore> scores) {
+        if (tableLayoutScores == null) {
+            Log.e(TAG, "addScoreDataToTable: tableLayoutScores is null. Cannot add data.");
+            return;
+        }
+        if (scores == null || scores.isEmpty()) {
             TableRow dataRow = new TableRow(this);
             TextView tv = new TextView(this);
-            tv.setText("No habits found.");
+            tv.setText("No scores found.");
             tv.setPadding(16, 16, 16, 16);
             TableRow.LayoutParams params = new TableRow.LayoutParams();
-            params.span = 6; // <<<< UPDATE SPAN TO MATCH NUMBER OF HEADERS
+            params.span = 6; // Match the number of headers
             tv.setLayoutParams(params);
             tv.setGravity(Gravity.CENTER_HORIZONTAL);
             dataRow.addView(tv);
-            tableLayoutHabits.addView(dataRow);
+            tableLayoutScores.addView(dataRow);
             return;
         }
 
-        for (Habit habit : habits) {
+        for (HabitScore score : scores) {
             TableRow dataRow = new TableRow(this);
             dataRow.setPadding(0, 4, 0, 4);
-            dataRow.setGravity(Gravity.CENTER_VERTICAL); // Align items vertically in the row
+            dataRow.setGravity(Gravity.CENTER_VERTICAL);
 
-            // --- Add ImageView for the Icon ---
-            ImageView ivIcon = new ImageView(this);
-            String iconName = habit.getImageResourceName();
-            if (iconName != null && !iconName.isEmpty()) {
-                int imageResId = getResources().getIdentifier(iconName, "drawable", getPackageName());
-                if (imageResId != 0) {
-                    ivIcon.setImageResource(imageResId);
-                } else {
-                    // Set a placeholder if icon not found or leave blank
-                    ivIcon.setImageResource(R.drawable.ic_launcher_foreground); // Example placeholder
-                    Log.w(TAG, "Drawable resource not found for table display: " + iconName);
-                }
-            } else {
-                // Set a placeholder if iconName is null or empty
-                ivIcon.setImageResource(R.drawable.ic_launcher_foreground); // Example placeholder
-            }
-            TableRow.LayoutParams imageParams = new TableRow.LayoutParams(
-                    100, // Fixed width for icon (e.g., 100 pixels)
-                    100  // Fixed height for icon
-            );
-            imageParams.setMargins(16, 8, 16, 8);
-            ivIcon.setLayoutParams(imageParams);
-            ivIcon.setScaleType(ImageView.ScaleType.FIT_CENTER); // Adjust scaling as needed
-            dataRow.addView(ivIcon);
+            addCellToRow(dataRow, String.valueOf(score.getScoreId()));
+            addCellToRow(dataRow, String.valueOf(score.getHabitIdFk()));
+            addCellToRow(dataRow, score.getHabitName() != null ? score.getHabitName() : "N/A");
+            addCellToRow(dataRow, String.valueOf(score.getScore()));
+            addCellToRow(dataRow, score.getExplanation() != null ? score.getExplanation() : "");
+            addCellToRow(dataRow, score.getTimestamp() != null ? score.getTimestamp() : "N/A");
 
-            // --- Add other TextViews ---
-            TextView tvId = new TextView(this);
-            tvId.setText(String.valueOf(habit.getId()));
-            tvId.setPadding(16, 8, 16, 8);
-            tvId.setGravity(Gravity.START);
-            dataRow.addView(tvId);
+            tableLayoutScores.addView(dataRow);
 
-            TextView tvName = new TextView(this);
-            tvName.setText(habit.getName());
-            tvName.setPadding(16, 8, 16, 8);
-            tvName.setGravity(Gravity.START);
-            dataRow.addView(tvName);
-
-            TextView tvViz = new TextView(this);
-            tvViz.setText(habit.getViz());
-            tvViz.setPadding(16, 8, 16, 8);
-            tvViz.setGravity(Gravity.START);
-            dataRow.addView(tvViz);
-
-            TextView tvDescription = new TextView(this);
-            tvDescription.setText(habit.getDescription());
-            tvDescription.setPadding(16, 8, 16, 8);
-            tvDescription.setGravity(Gravity.START);
-            dataRow.addView(tvDescription);
-
-            TextView tvGoal = new TextView(this);
-            tvGoal.setText(habit.getGoal() != null ? habit.getGoal() : "");
-            tvGoal.setPadding(16, 8, 16, 8);
-            tvGoal.setGravity(Gravity.START);
-            dataRow.addView(tvGoal);
-
-            tableLayoutHabits.addView(dataRow);
-
-            // --- Optional: Add a divider ---
             View divider = new View(this);
-            TableRow.LayoutParams dividerParams = new TableRow.LayoutParams(TableRow.LayoutParams.MATCH_PARENT, 2); // height 2px
-            dividerParams.span = 6; // <<<< UPDATE SPAN
+            TableRow.LayoutParams dividerParams = new TableRow.LayoutParams(TableRow.LayoutParams.MATCH_PARENT, 2);
+            dividerParams.span = 6; // Match the number of headers
             divider.setLayoutParams(dividerParams);
-            divider.setBackgroundColor(Color.parseColor("#D3D3D3")); // Light gray
-            tableLayoutHabits.addView(divider);
+            divider.setBackgroundColor(Color.parseColor("#D3D3D3"));
+            tableLayoutScores.addView(divider);
         }
     }
 
+    private void addCellToRow(TableRow dataRow, String text) {
+        TextView textView = new TextView(this);
+        textView.setText(text);
+        textView.setPadding(16, 8, 16, 8);
+        textView.setGravity(Gravity.START);
+        dataRow.addView(textView);
+    }
 
-    private static class LoadAndDisplayHabitsTask extends AsyncTask<Void, Void, List<Habit>> {
+    private static class LoadAndDisplayScoresTask extends AsyncTask<Void, Void, List<HabitScore>> {
         private WeakReference<BackendTestHabitTableActivity> activityReference;
-        private static final String ASYNC_TAG = "NAV_DEBUG_AsyncTask";
+        private static final String ASYNC_TAG = "NAV_DEBUG_ScoresTask";
 
-        LoadAndDisplayHabitsTask(BackendTestHabitTableActivity context) {
+        LoadAndDisplayScoresTask(BackendTestHabitTableActivity context) {
             activityReference = new WeakReference<>(context);
         }
 
         @Override
-        protected List<Habit> doInBackground(Void... voids) {
+        protected List<HabitScore> doInBackground(Void... voids) {
             BackendTestHabitTableActivity activity = activityReference.get();
             if (activity == null || activity.isFinishing() || activity.dbHelper == null) {
-                Log.w(ASYNC_TAG, "LoadHabits: Activity or dbHelper null or finishing in doInBackground.");
+                Log.w(ASYNC_TAG, "LoadScores: Activity or dbHelper null or finishing in doInBackground.");
                 return null;
             }
-            Log.d(ASYNC_TAG, "LoadHabits: doInBackground - Loading all habits.");
-            return activity.dbHelper.getAllHabits();
+            Log.d(ASYNC_TAG, "LoadScores: doInBackground - Loading all scores.");
+            // This is where dbHelper.getAllScores() is called.
+            // Ensure getAllScores() is correctly implemented in HabitDbHelper
+            return activity.dbHelper.getAllScores();
         }
 
         @Override
-        protected void onPostExecute(List<Habit> habits) {
+        protected void onPostExecute(List<HabitScore> scores) {
             BackendTestHabitTableActivity activity = activityReference.get();
-            if (activity == null || activity.isFinishing() || activity.tableLayoutHabits == null) {
-                Log.w(ASYNC_TAG, "LoadHabits: Activity or tableLayout null or finishing in onPostExecute.");
+            if (activity == null || activity.isFinishing() || activity.tableLayoutScores == null) {
+                Log.w(ASYNC_TAG, "LoadScores: Activity or tableLayoutScores null or finishing in onPostExecute.");
                 return;
             }
 
-            Log.d(ASYNC_TAG, "LoadHabits: onPostExecute - Clearing and adding headers.");
-            activity.tableLayoutHabits.removeAllViews(); // Clear previous data
-            activity.addHeadersToTable(); // Add headers first
+            Log.d(ASYNC_TAG, "LoadScores: onPostExecute - Clearing and adding headers for scores.");
+            activity.tableLayoutScores.removeAllViews();
+            activity.addScoreHeadersToTable();
 
-            if (habits != null) {
-                Log.d(ASYNC_TAG, "LoadHabits: Habits loaded for TableLayout: " + habits.size());
-                activity.addDataToTable(habits);
+            if (scores != null) {
+                Log.d(ASYNC_TAG, "LoadScores: Scores loaded for TableLayout: " + scores.size());
+                activity.addScoreDataToTable(scores);
             } else {
-                Log.e(ASYNC_TAG, "LoadHabits: Failed to load habits for TableLayout.");
-                Toast.makeText(activity, "Failed to load habits.", Toast.LENGTH_SHORT).show();
-                activity.addDataToTable(null); // Display "No habits found"
+                Log.e(ASYNC_TAG, "LoadScores: Failed to load scores for TableLayout.");
+                if (activity.getApplicationContext() != null) { // Check context before Toast
+                    Toast.makeText(activity, "Failed to load scores.", Toast.LENGTH_SHORT).show();
+                }
+                activity.addScoreDataToTable(null); // Display "No scores found"
             }
         }
     }
