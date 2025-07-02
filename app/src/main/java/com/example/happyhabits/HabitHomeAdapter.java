@@ -22,6 +22,8 @@ public class HabitHomeAdapter extends RecyclerView.Adapter<HabitHomeAdapter.Habi
     // Interface for click events
     public interface OnHabitClickListener {
         void onHabitClick(Habit habit);
+
+        void onHabitClick(int position);
     }
 
     public HabitHomeAdapter(Context context, List<Habit> habitList, OnHabitClickListener listener) {

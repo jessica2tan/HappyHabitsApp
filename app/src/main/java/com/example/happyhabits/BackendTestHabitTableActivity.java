@@ -20,9 +20,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.happyhabits.database.HabitContract; // Make sure this import is correct
 import com.example.happyhabits.database.HabitDbHelper;
-import com.example.happyhabits.model.HabitScore; // Ensure HabitScore model exists
+import com.example.happyhabits.model.HabitScore;
 
 import java.lang.ref.WeakReference;
 import java.util.List;

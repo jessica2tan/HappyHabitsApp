@@ -9,15 +9,14 @@
     app:showAsAction="ifRoom" />
 
     <item
+        android:id="@+id/navigation_record_data"
+        android:icon="@drawable/icn_plus"
+        android:title="Record Habit Data"
+        app:showAsAction="ifRoom" />
+
+    <item
         android:id="@+id/navigation_add_habit"
         android:icon="@drawable/icn_add_circle"
     android:title="Add Habit"
     app:showAsAction="ifRoom" />
-
-    <item
-        android:id="@+id/navigation_profile"
-        android:icon="@drawable/icn_person"
-    android:title="Profile"
-    app:showAsAction="ifRoom" />
-
 </menu>

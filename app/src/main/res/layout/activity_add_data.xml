@@ -1,62 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp"
     tools:context=".AddDataActivity">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Select Habit:"
-        android:textSize="16sp" />
+    <!-- Toolbar -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar_add_data"
+        android:layout_width="0dp"
+        android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorPrimary"
+        android:elevation="4dp"
+        android:theme="@style/ThemeOverlay.AppCompat.ActionBar"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+    <!-- You might want a different title or no title by default here,
+         can be set programmatically -->
 
-    <Spinner
-        android:id="@+id/spinnerSelectHabitForScore"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp" />
-
-    <EditText
-        android:id="@+id/editTextScoreValue"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Score (e.g., 0, 1, -1)"
-        android:inputType="numberSigned"
-        android:layout_marginBottom="8dp" />
-
-    <EditText
-        android:id="@+id/editTextScoreExplanation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Explanation (optional)"
-        android:inputType="textCapSentences|textMultiLine"
-        android:minLines="2"
-        android:gravity="top"
-        android:layout_marginBottom="16dp" />
-
+    <!-- Your existing LinearLayout content -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_horizontal">
+        android:id="@+id/content_add_data"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        android:padding="16dp"
+        app:layout_constraintTop_toBottomOf="@id/toolbar_add_data"
+        app:layout_constraintBottom_toTopOf="@+id/bottom_navigation_add_data"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
-        <Button
-            android:id="@+id/buttonSubmitScore"
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Submit Score"
-            android:layout_marginEnd="16dp" />
+            android:text="Select Habit:"
+            android:textSize="16sp" />
 
-        <Button
-            android:id="@+id/buttonBackToHabitTableFromData"
+        <Spinner
+            android:id="@+id/spinnerSelectHabitForScore"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp" />
+
+        <EditText
+            android:id="@+id/editTextScoreValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Score (e.g., 0, 1, -1)"
+            android:inputType="numberSigned"
+            android:layout_marginBottom="8dp" />
+
+        <EditText
+            android:id="@+id/editTextScoreExplanation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Explanation (optional)"
+            android:inputType="textCapSentences|textMultiLine"
+            android:minLines="2"
+            android:gravity="top"
+            android:layout_marginBottom="16dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_horizontal">
+
+            <Button
+                android:id="@+id/buttonSubmitScore"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Submit Score"
+                android:layout_marginEnd="16dp" />
+
+            <Button
+                android:id="@+id/buttonViewData"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Back to Habit List" />
+            android:text="View Data" />
+        </LinearLayout>
     </LinearLayout>
 
-</LinearLayout>
+    <!-- BottomNavigationView -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation_add_data"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:menu="@menu/bottom_navigation_menu" />
+    <!-- Ensure this menu is the same one used by HomeActivity if you want identical items -->
+
+</androidx.constraintlayout.widget.ConstraintLayout>
