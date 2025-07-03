@@ -64,10 +64,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         Log.d(TAG, "Upgrading database from version " + oldVersion + " to " + newVersion);
-        // This is a simple upgrade strategy. For production apps, you'd implement data migration.
         if (oldVersion < 2) {
-            // Example: Add a new column if upgrading from version 1 to 2
-            // This matches your existing onUpgrade logic for the image resource name
             String alterTableSQL = "ALTER TABLE " + HabitContract.HabitEntry.TABLE_NAME +
                     " ADD COLUMN " + HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME + " TEXT";
             try {
@@ -75,13 +72,8 @@ public class HabitDbHelper extends SQLiteOpenHelper {
                 Log.d(TAG, "Column " + HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME + " added to " + HabitContract.HabitEntry.TABLE_NAME);
             } catch (Exception e) {
                 Log.e(TAG, "Error upgrading database by adding column: " + e.getMessage());
-                // Fallback: drop and recreate (loses data)
-                // db.execSQL(SQL_DELETE_SCORE_TABLE);
-                // db.execSQL(SQL_DELETE_HABIT_TABLE);
-                // onCreate(db);
             }
         }
-        // If further upgrades are needed for future versions, add more `if (oldVersion < X)` blocks.
     }
 
     @Override
@@ -174,6 +166,88 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         return habits;
     }
 
+
+    public Habit getHabitById(int id) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        Habit habit = null;
+
+        String selection = HabitContract.HabitEntry._ID + " = ?";
+        String[] selectionArgs = { String.valueOf(id) };
+
+        try {
+            cursor = db.query(
+                    HabitContract.HabitEntry.TABLE_NAME, // The table to query
+                    null,                         // The array of columns to return (null to return all)
+                    selection,                    // The columns for the WHERE clause
+                    selectionArgs,                // The values for the WHERE clause
+                    null,                         // Don't group the rows
+                    null,                         // Don't filter by row groups
+                    null                          // The sort order
+            );
+
+            if (cursor != null && cursor.moveToFirst()) {
+                // Assuming your Habit constructor matches these parameters and order
+                int habitId = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry._ID));
+                String name = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_NAME));
+                String viz = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_VIZ));
+                String description = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION));
+                String goal = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_GOAL));
+                String imageResourceName = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME));
+
+                if (imageResourceName == null) {
+                    imageResourceName = "default_icon"; // Fallback, consistent with getAllHabits
+                }
+                habit = new Habit(habitId, name, viz, description, goal, imageResourceName);
+                Log.d(TAG, "getHabitById: Found habit: " + name + " with ID: " + habitId);
+            } else {
+                Log.w(TAG, "getHabitById: No habit found with ID: " + id);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error while trying to get habit by ID from database", e);
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+            // db.close(); // Do not close the db here if the helper is managed by an Activity/Service
+        }
+        return habit;
+    }
+
+    public int updateHabit(int id, String name, String vizType, String description, String goal, String iconName) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(HabitContract.HabitEntry.COLUMN_NAME_NAME, name);
+        values.put(HabitContract.HabitEntry.COLUMN_NAME_VIZ, vizType);
+        values.put(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION, description);
+        values.put(HabitContract.HabitEntry.COLUMN_NAME_GOAL, goal);
+        values.put(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME, iconName);
+
+        // Which row to update, based on the ID
+        String selection = HabitContract.HabitEntry._ID + " = ?";
+        String[] selectionArgs = { String.valueOf(id) };
+
+        int rowsAffected = 0;
+        try {
+            rowsAffected = db.update(
+                    HabitContract.HabitEntry.TABLE_NAME,
+                    values,
+                    selection,
+                    selectionArgs);
+
+            if (rowsAffected > 0) {
+                Log.d(TAG, "updateHabit: Successfully updated habit with ID: " + id + ". Name: " + name);
+            } else {
+                Log.w(TAG, "updateHabit: Failed to update habit with ID: " + id + ". No rows affected (habit might not exist).");
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "updateHabit: Error updating habit with ID: " + id, e);
+        }
+        // db.close(); // Do not close the db here if the helper is managed by an Activity/Service
+        return rowsAffected;
+    }
+
+
     // --- Helper Methods for Scores ---
     public long insertScore(int habitIdFk, String habitName, int score, String explanation) {
         SQLiteDatabase db = this.getWritableDatabase();
@@ -239,32 +313,27 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         List<HabitScore> scoreList = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = null;
-
-        // Define which columns you want to retrieve from the score_table
-        // All columns are retrieved by passing 'null' for the projection argument in db.query
-        String sortOrder = HabitContract.ScoreEntry.COLUMN_NAME_TIMESTAMP + " DESC"; // Optional: order by timestamp
+        String sortOrder = HabitContract.ScoreEntry.COLUMN_NAME_TIMESTAMP + " DESC";
 
         try {
             cursor = db.query(
-                    HabitContract.ScoreEntry.TABLE_NAME,   // The table to query
-                    null,                         // The array of columns to return (null to return all)
-                    null,                         // The columns for the WHERE clause
-                    null,                         // The values for the WHERE clause
-                    null,                         // Don't group the rows
-                    null,                         // Don't filter by row groups
-                    sortOrder                     // The sort order
+                    HabitContract.ScoreEntry.TABLE_NAME,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    sortOrder
             );
 
             if (cursor != null && cursor.moveToFirst()) {
                 do {
                     int scoreId = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry._ID));
                     int habitIdFk = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_ID_FK));
-                    String habitName = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_NAME)); // From score_table
+                    String habitName = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_NAME));
                     int scoreValue = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_SCORE));
                     String explanation = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_EXPLANATION));
                     String timestamp = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_TIMESTAMP));
-
-                    // Construct the HabitScore object
                     HabitScore habitScore = new HabitScore(scoreId, habitIdFk, habitName, scoreValue, explanation, timestamp);
                     scoreList.add(habitScore);
                 } while (cursor.moveToNext());
@@ -277,8 +346,6 @@ public class HabitDbHelper extends SQLiteOpenHelper {
             if (cursor != null) {
                 cursor.close();
             }
-            // Do not close 'db' here if the HabitDbHelper instance is managed by an Activity or Service.
-            // The database connection should be managed by the lifecycle of the component using the helper.
         }
         Log.d(TAG, "getAllScores: Returning " + scoreList.size() + " scores.");
         return scoreList;

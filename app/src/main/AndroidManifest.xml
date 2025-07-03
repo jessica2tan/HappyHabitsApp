@@ -23,7 +23,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".BackendTestHabitTableActivity" />
+
         <activity android:name=".AddHabitActivity" />
         <activity android:name=".TrainingActivity1" />
         <activity android:name=".TrainingActivity2" />

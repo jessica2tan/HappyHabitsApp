@@ -40,8 +40,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
     private HabitDbHelper dbHelper;
     private BottomNavigationView bottomNavigationView;
 
-    private Button backendTestButton;
-    private ImageView imageViewAIConvNav; // Declare the ImageView
+    private ImageView imageViewAIConvNav;
 
     private DrawerLayout drawerLayout;
     private NavigationView navigationView;
@@ -137,26 +136,6 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             Log.e(TAG, "onCreate: ImageView with ID 'imageViewAIConvNav' not found in activity_home.xml.");
         }
         // --- End of AI Conversation ImageView setup ---
-
-        backendTestButton = findViewById(R.id.bttn_backEndTest);
-        if (backendTestButton != null) {
-            backendTestButton.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Log.d(TAG, "Back-end test button clicked");
-                    try {
-                        Intent intent = new Intent(HomeActivity.this, BackendTestHabitTableActivity.class);
-                        startActivity(intent);
-                    } catch (Exception e) {
-                        Log.e(TAG, "Failed to start BackendTestHabitTableActivity", e);
-                        Toast.makeText(HomeActivity.this, "Error opening backend tests.", Toast.LENGTH_SHORT).show();
-                    }
-                }
-            });
-            Log.d(TAG, "onCreate: backendTestButton listener set.");
-        } else {
-            Log.e(TAG, "onCreate: Button with ID 'bttn_backEndTest' not found in activity_home.xml.");
-        }
 
         recyclerViewHomeHabits = findViewById(R.id.recyclerViewHomeHabits);
         if (recyclerViewHomeHabits == null) {
