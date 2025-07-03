@@ -14,6 +14,7 @@
         android:id="@+id/main_home_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
+
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
@@ -35,7 +36,7 @@
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toBottomOf="@+id/toolbar" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerViewHomeHabits"
@@ -69,6 +70,21 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:menu="@menu/bottom_navigation_menu" />
+
+        <!-- ImageView for AI Conversation Navigation - CENTERED -->
+        <ImageView
+            android:id="@+id/imageViewAIConvNav"
+            android:layout_width="204dp"
+            android:layout_height="200dp"
+            android:clickable="true"
+            android:contentDescription="@string/navigate_to_ai_conversation"
+            android:focusable="true"
+            android:padding="8dp"
+            android:src="@drawable/halo"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

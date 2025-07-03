@@ -7,6 +7,7 @@ import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView; // Added this import
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -40,6 +41,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
     private BottomNavigationView bottomNavigationView;
 
     private Button backendTestButton;
+    private ImageView imageViewAIConvNav; // Declare the ImageView
 
     private DrawerLayout drawerLayout;
     private NavigationView navigationView;
@@ -79,7 +81,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         toolbar = findViewById(R.id.toolbar);
         navigationView = findViewById(R.id.nav_view);
 
-          setSupportActionBar(toolbar);
+        setSupportActionBar(toolbar);
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
                 this, drawerLayout, toolbar, R.string.nav_open, R.string.nav_close);
         drawerLayout.addDrawerListener(toggle);
@@ -112,6 +114,29 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 }
             }
         });
+
+        // --- Initialize and set OnClickListener for the AI Conversation ImageView ---
+        imageViewAIConvNav = findViewById(R.id.imageViewAIConvNav);
+        if (imageViewAIConvNav != null) {
+            imageViewAIConvNav.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Log.d(TAG, "AI Conversation image clicked");
+                    try {
+                        // Assuming your AI Conversation Activity is named AIConvActivity
+                        Intent intent = new Intent(HomeActivity.this, AIConvActivity.class);
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        Log.e(TAG, "Failed to start AIConvActivity", e);
+                        Toast.makeText(HomeActivity.this, "Error opening AI Conversation.", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+            Log.d(TAG, "onCreate: imageViewAIConvNav listener set.");
+        } else {
+            Log.e(TAG, "onCreate: ImageView with ID 'imageViewAIConvNav' not found in activity_home.xml.");
+        }
+        // --- End of AI Conversation ImageView setup ---
 
         backendTestButton = findViewById(R.id.bttn_backEndTest);
         if (backendTestButton != null) {
@@ -223,14 +248,14 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             HomeActivity activity = activityReference.get();
             if (activity == null || activity.isFinishing() || activity.dbHelper == null) {
                 Log.w(TAG, "HomeActivity.LoadHabitsTask: Activity/dbHelper null in doInBackground.");
-                return null; // Return null or an empty list, handle in onPostExecute
+                return null;
             }
             Log.d(TAG, "HomeActivity.LoadHabitsTask: Fetching all habits.");
             try {
                 return activity.dbHelper.getAllHabits();
             } catch (Exception e) {
                 Log.e(TAG, "HomeActivity.LoadHabitsTask: Error fetching habits in background.", e);
-                return null; // Return null on error
+                return null;
             }
         }
 
@@ -243,7 +268,6 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             }
             if (activity.habitAdapter == null) {
                 Log.e(TAG, "HomeActivity.LoadHabitsTask: habitAdapter is null. Cannot update UI.");
-                // Potentially re-initialize adapter or show an error
                 return;
             }
 
@@ -251,75 +275,66 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 Log.d(TAG, "HomeActivity.LoadHabitsTask: Habits loaded. Count: " + habits.size());
                 activity.habitList.clear();
                 activity.habitList.addAll(habits);
-                activity.habitAdapter.setHabits(activity.habitList); // Ensure HabitHomeAdapter has a setHabits method
-                // Or if your adapter updates differently:
-                // activity.habitAdapter.notifyDataSetChanged(); // if habitList is the direct source for the adapter
+                activity.habitAdapter.setHabits(activity.habitList);
                 Log.d(TAG, "HomeActivity.LoadHabitsTask: Adapter data updated for habits.");
             } else {
                 Log.e(TAG, "HomeActivity.LoadHabitsTask: Failed to load habits (habits list is null or empty).");
-                // Clear existing items if the list is truly empty to reflect this in UI
                 activity.habitList.clear();
-                activity.habitAdapter.setHabits(activity.habitList); // Update adapter with empty list
-                if (activity.getApplicationContext() != null) { // Check context before Toast
+                activity.habitAdapter.setHabits(activity.habitList);
+                if (activity.getApplicationContext() != null) {
                     Toast.makeText(activity, "Could not load habits.", Toast.LENGTH_SHORT).show();
                 }
             }
         }
     }
 
-
+    // This implementation of onHabitClick takes a Habit object
+    // It's good if your adapter directly passes the Habit object.
     @Override
-    public void onHabitClick(Habit clickedHabit) { // Renamed parameter for clarity
-        if (clickedHabit != null) {
-            Log.d(TAG, "Habit clicked: " + clickedHabit.getName() + " with ID: " + clickedHabit.getId());
-            Intent intent = new Intent(HomeActivity.this, AddDataActivity.class);
-            intent.putExtra(AddDataActivity.EXTRA_SELECTED_HABIT_ID, clickedHabit.getId()); // Use the constant
-            startActivity(intent);
-        } else {
-            Log.e(TAG, "Clicked habit is null."); // Log if the passed habit object is null
-            Toast.makeText(this, "Error: Could not get habit details.", Toast.LENGTH_SHORT).show();
-        }
+    public void onHabitClick(Habit clickedHabit) {
+    if (clickedHabit != null) {
+    Log.d(TAG, "Habit clicked: " + clickedHabit.getName() + " with ID: " + clickedHabit.getId());
+    Intent intent = new Intent(HomeActivity.this, AddDataActivity.class);
+    intent.putExtra(AddDataActivity.EXTRA_SELECTED_HABIT_ID, clickedHabit.getId());
+    startActivity(intent);
+    } else {
+    Log.e(TAG, "Clicked habit is null.");
+    Toast.makeText(this, "Error: Could not get habit details.", Toast.LENGTH_SHORT).show();
+    }
     }
 
     @Override
     public void onHabitClick(int position) {
-        Habit clickedHabit = habitList.get(position); // Get the clicked habit
-        if (clickedHabit != null) {
+        if (position >= 0 && position < habitList.size()) { // Add bounds check
+            Habit clickedHabit = habitList.get(position);
             Log.d(TAG, "Habit clicked: " + clickedHabit.getName() + " with ID: " + clickedHabit.getId());
             Intent intent = new Intent(HomeActivity.this, AddDataActivity.class);
-            intent.putExtra("SELECTED_HABIT_ID", clickedHabit.getId());
+            // Using AddDataActivity.EXTRA_SELECTED_HABIT_ID for consistency is good practice
+            intent.putExtra(AddDataActivity.EXTRA_SELECTED_HABIT_ID, clickedHabit.getId());
             startActivity(intent);
         } else {
-            Log.e(TAG, "Clicked habit at position " + position + " is null.");
-            Toast.makeText(this, "Error: Could not get habit details.", Toast.LENGTH_SHORT).show();
+            Log.e(TAG, "Clicked habit at invalid position " + position);
+            Toast.makeText(this, "Error: Invalid habit selection.", Toast.LENGTH_SHORT).show();
         }
     }
-
 
     @Override
     protected void onDestroy() {
         Log.d(TAG, "onDestroy: Closing dbHelper if not null.");
         if (dbHelper != null) {
-            dbHelper.close(); // Ensure database resources are released
+            dbHelper.close();
         }
         super.onDestroy();
     }
 
-    // Optional: Override onOptionsItemSelected for the toolbar menu items (if any, like settings)
-    // The navigation drawer toggle is handled by ActionBarDrawerToggle.
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        // If you have other menu items in your toolbar (overflow menu), handle them here.
-        // The ActionBarDrawerToggle will handle clicks on the Home/Up button for the drawer.
-        // if (actionBarDrawerToggle.onOptionsItemSelected(item)) { // This line is usually not needed if toggle is setup correctly
+        // The ActionBarDrawerToggle handles navigation drawer icon clicks.
+        // If you have other menu items in the toolbar's overflow menu, handle them here.
+        // Example:
+        // if (item.getItemId() == R.id.action_settings) {
+        //     // Handle settings action
         //     return true;
-        // }
-        // switch (item.getItemId()) {
-        //    case R.id.action_settings:
-        //        // Handle settings click
-        //        return true;
-        //    default:
-        //        return super.onOptionsItemSelected(item);
         // }
         return super.onOptionsItemSelected(item);
     }

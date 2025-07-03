@@ -19,4 +19,5 @@
     <string name="nav_close">Close</string>
     <string name ="nav_next">Next</string>
     <string name="nav_get_started">Get Started!</string>
+    <string name="navigate_to_ai_conversation">Navigate to AI Conversation</string>"
 </resources>

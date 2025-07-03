@@ -86,7 +86,6 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- BottomNavigationView -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation_add_data"
         android:layout_width="0dp"
@@ -95,6 +94,5 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:menu="@menu/bottom_navigation_menu" />
-    <!-- Ensure this menu is the same one used by HomeActivity if you want identical items -->
 
 </androidx.constraintlayout.widget.ConstraintLayout>
