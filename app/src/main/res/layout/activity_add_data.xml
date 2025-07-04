@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -6,7 +5,6 @@
     android:layout_height="match_parent"
     tools:context=".AddDataActivity">
 
-    <!-- Toolbar -->
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar_add_data"
         android:layout_width="0dp"
@@ -19,7 +17,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
 
-    <!-- Your existing LinearLayout content -->
     <LinearLayout
         android:id="@+id/content_add_data"
         android:layout_width="0dp"
@@ -51,7 +48,63 @@
             android:layout_height="wrap_content"
             android:hint="Score (e.g., 0, 1, -1)"
             android:inputType="numberSigned"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/emoji_score_layout"
+            android:layout_width="match_parent"
+            android:layout_height="71dp"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp"
+            android:visibility="gone"> <!-- Initially hidden -->
+
+            <ImageButton
+                android:id="@+id/emojiTear"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:backgroundTint="@color/deep_red"
+                android:contentDescription="-2"
+                app:srcCompat="@drawable/emoji_tear" />
+
+            <ImageButton
+                android:id="@+id/emojiFrown"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:backgroundTint="@color/rust"
+                android:contentDescription="-1"
+                app:srcCompat="@drawable/emoji_frown" />
+
+            <ImageButton
+                android:id="@+id/emojiNeutral"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:backgroundTint="@color/orange_web"
+                android:contentDescription="0"
+                app:srcCompat="@drawable/emoji_neutral" />
+
+            <ImageButton
+                android:id="@+id/emojiSmile"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:backgroundTint="@color/olivine_scale"
+                android:contentDescription="1"
+                app:srcCompat="@drawable/emoji_smile" />
+
+            <ImageButton
+                android:id="@+id/emojiLaughing"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:backgroundTint="@color/hunter_green"
+                android:contentDescription="2"
+                app:srcCompat="@drawable/emoji_laughing" />
+
+        </LinearLayout>
 
         <EditText
             android:id="@+id/editTextScoreExplanation"
@@ -64,6 +117,7 @@
             android:layout_marginBottom="16dp" />
 
         <LinearLayout
+            android:id="@+id/buttons_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -91,6 +145,31 @@
                 android:text="Edit Habit"
                 android:visibility="gone" />
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/imageViewAiAgent"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:src="@drawable/halo"
+            android:contentDescription="AI Agent"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/textViewAiResponse"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
+            android:padding="8dp"
+            android:background="@android:color/darker_gray"
+            android:textColor="@android:color/black"
+            android:text="AI Response will appear here..."
+            android:gravity="center_vertical"
+            android:minLines="3"
+            android:visibility="gone" />
 
     </LinearLayout>
 
