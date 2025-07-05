@@ -1,3 +1,21 @@
+import java.util.Properties
+
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+
+if (localPropertiesFile.exists() && localPropertiesFile.isFile) {
+    try {
+        localPropertiesFile.inputStream().use { input ->
+            localProperties.load(input)
+        }
+        println("Successfully loaded local.properties.")
+    } catch (e: Exception) {
+        println("Warning: Could not load local.properties: ${e.message}")
+    }
+} else {
+    println("Warning: local.properties file not found at ${localPropertiesFile.absolutePath}. API key (GEMINI_API_KEY) will be missing or empty.")
+}
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -7,6 +25,12 @@ android {
     namespace = "com.example.happyhabits"
     compileSdk = 35
 
+    // --- ENABLE buildConfig HERE ---
+    buildFeatures {
+        buildConfig = true
+    }
+    // --- END ---
+
     defaultConfig {
         applicationId = "com.example.happyhabits"
         minSdk = 24
@@ -15,6 +39,16 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        val geminiApiKey = localProperties.getProperty("GEMINI_API_KEY", "")
+
+        if (geminiApiKey.isNullOrEmpty()) {
+            println("Warning from build.gradle: GEMINI_API_KEY is not set in local.properties or is empty.")
+        } else {
+            println("Info from build.gradle: GEMINI_API_KEY was found in local.properties.")
+        }
+
+        buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
     }
 
     buildTypes {
@@ -26,6 +60,7 @@ android {
             )
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -36,7 +71,6 @@ android {
 }
 
 dependencies {
-
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.activity)
