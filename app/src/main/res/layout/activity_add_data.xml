@@ -54,59 +54,144 @@
         <LinearLayout
             android:id="@+id/emoji_score_layout"
             android:layout_width="match_parent"
-            android:layout_height="71dp"
+            android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:layout_marginBottom="8dp"
-            android:visibility="gone"> <!-- Initially hidden -->
+            android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
 
             <ImageButton
                 android:id="@+id/emojiTear"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
                 android:backgroundTint="@color/deep_red"
                 android:contentDescription="-2"
-                app:srcCompat="@drawable/emoji_tear" />
+                app:srcCompat="@drawable/emoji_tear"
+                android:scaleType="fitCenter"
+                android:padding="8dp"/>
+
+            <TextView
+                android:id="@+id/scaleNeg2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="-2"
+                android:layout_marginTop="4dp"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
 
             <ImageButton
                 android:id="@+id/emojiFrown"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
                 android:backgroundTint="@color/rust"
                 android:contentDescription="-1"
-                app:srcCompat="@drawable/emoji_frown" />
+                app:srcCompat="@drawable/emoji_frown"
+                android:scaleType="fitCenter"
+                android:padding="8dp"/>
+
+            <TextView
+                android:id="@+id/scaleNeg1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="-1"
+                android:layout_marginTop="4dp"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
 
             <ImageButton
                 android:id="@+id/emojiNeutral"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
                 android:backgroundTint="@color/orange_web"
                 android:contentDescription="0"
-                app:srcCompat="@drawable/emoji_neutral" />
+                app:srcCompat="@drawable/emoji_neutral"
+                android:scaleType="fitCenter"
+                android:padding="8dp"/>
+
+            <TextView
+                android:id="@+id/scale0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="0"
+                android:layout_marginTop="4dp"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
 
             <ImageButton
                 android:id="@+id/emojiSmile"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
                 android:backgroundTint="@color/olivine_scale"
                 android:contentDescription="1"
-                app:srcCompat="@drawable/emoji_smile" />
+                app:srcCompat="@drawable/emoji_smile"
+                android:scaleType="fitCenter"
+                android:padding="8dp"/>
+
+            <TextView
+                android:id="@+id/scalePos1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="1"
+                android:layout_marginTop="4dp"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
 
             <ImageButton
                 android:id="@+id/emojiLaughing"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
                 android:backgroundTint="@color/hunter_green"
                 android:contentDescription="2"
-                app:srcCompat="@drawable/emoji_laughing" />
+                app:srcCompat="@drawable/emoji_laughing"
+                android:scaleType="fitCenter"
+                android:padding="8dp"/>
 
+            <TextView
+                android:id="@+id/scalePos2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="2"
+                android:layout_marginTop="4dp"/>
         </LinearLayout>
 
-        <EditText
+    </LinearLayout>
+
+<EditText
             android:id="@+id/editTextScoreExplanation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -146,30 +231,51 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <ImageView
-            android:id="@+id/imageViewAiAgent"
-            android:layout_width="100dp"
-            android:layout_height="100dp"
+        <!-- ... Your existing Spinner and EditText for score ... -->
+
+        <!-- MODIFIED SECTION for AI Agent Image and Tap Text -->
+        <FrameLayout
+            android:id="@+id/aiAgentContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="16dp"
-            android:src="@drawable/halo"
-            android:contentDescription="AI Agent"
             android:clickable="true"
-            android:focusable="true" />
+            android:focusable="true"
+            android:foreground="?android:attr/selectableItemBackground" > <!-- For ripple effect on tap -->
 
+            <ImageView
+                android:id="@+id/imageViewAiAgent"
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:src="@drawable/halo"
+                android:contentDescription="AI Agent - Tap to analyze habit data" />
+
+            <TextView
+                android:id="@+id/textViewTapToAnalyze"
+                android:layout_width="wrap_content"
+                android:layout_height="62dp"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:padding="4dp"
+                android:text="analyze \nhabit data"
+                android:textColor="@android:color/darker_gray"
+                android:textSize="10sp" />
+
+        </FrameLayout>
         <TextView
             android:id="@+id/textViewAiResponse"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:layout_marginBottom="16dp"
             android:padding="8dp"
-            android:background="@android:color/darker_gray"
-            android:textColor="@android:color/black"
             android:text="AI Response will appear here..."
-            android:gravity="center_vertical"
+            android:textAppearance="?android:attr/textAppearanceSmall"
             android:minLines="3"
+            android:gravity="top|start"
             android:visibility="gone" />
+
 
     </LinearLayout>
 
