@@ -100,4 +100,7 @@ dependencies {
 
     // Lifecycle KTX for lifecycleScope (recommended for coroutines in Activities/Fragments)
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.2")
+
+    //RecyclerView dependency
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
 }

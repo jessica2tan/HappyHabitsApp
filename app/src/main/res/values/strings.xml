@@ -20,4 +20,21 @@
     <string name ="nav_next">Next</string>
     <string name="nav_get_started">Get Started!</string>
     <string name="navigate_to_ai_conversation">Navigate to AI Conversation</string>"
+
+    <string-array name="reminder_cadence_options">
+        <item>Daily</item>
+        <item>Weekly</item>
+        <item>Monthly</item>
+    </string-array>
+
+    <string-array name="days_of_week">
+        <item>Sunday</item>
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+    </string-array>
+
 </resources>

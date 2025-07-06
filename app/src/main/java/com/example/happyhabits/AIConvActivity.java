@@ -2,168 +2,254 @@ package com.example.happyhabits;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
-import android.view.MenuItem; // Required for OnNavigationItemSelectedListener
-import android.widget.Button;
+import android.view.View;
 import android.widget.EditText;
-import android.widget.TextView;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull; // Required for OnNavigationItemSelectedListener
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-// androidx.lifecycle.lifecycleScope is Kotlin specific, will be handled differently
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.happyhabits.adapters.ChatAdapter;
+import com.example.happyhabits.model.ChatMessage;
+
+import com.example.happyhabits.ai.HabitConversationAgent;
+import com.example.happyhabits.ai.ConversationMessage;
+import com.example.happyhabits.ai.ConversationResult;
+
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-// Imports for GenerativeModel and kotlinx.coroutines.launch are removed
-// as that logic will move to a separate Kotlin AI Agent class.
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
 
 public class AIConvActivity extends AppCompatActivity {
 
+    private static final String TAG = "AIConvActivity";
+    private static final String THINKING_MESSAGE = "Thinking... 🤔"; // Constant for thinking message
+    private static final int MAX_HISTORY_MESSAGES = 10; // Max messages to keep in history for AI
+
     private Toolbar toolbar;
     private BottomNavigationView bottomNavigationView;
-    private Button sendButton; // Assuming you'll add a send button in your XML
-    private EditText inputEditText; // Assuming an input field in your XML
-    private TextView responseTextView; // Assuming a field to display AI's response in your XML
+    private RecyclerView conversationRecyclerView;
+    private EditText userInputEditText;
+    private ImageButton sendButton;
+    private ImageView haloImageView;
 
-    // The Gemini Model and API Key will be handled in your separate Kotlin AI agent class.
+    private ChatAdapter chatAdapter;
+    private List<ChatMessage> chatMessages; // For UI display
+
+    // AI Agent and threading
+    private HabitConversationAgent habitConvAgent;
+    private ExecutorService executorService;
+    private Handler mainThreadHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_aiconv); // Your XML layout file
+        setContentView(R.layout.activity_aiconv);
 
         toolbar = findViewById(R.id.toolbar_aiconv);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle("Habit Insights AI");
-            // getSupportActionBar().setDisplayHomeAsUpEnabled(true); // If you want a back button
         }
 
         bottomNavigationView = findViewById(R.id.bottom_navigation_aiconv);
-        // TODO: Set selected item if applicable, for example:
-        // bottomNavigationView.setSelectedItemId(R.id.navigation_ai_chat);
         setupBottomNavigationBar();
 
-        // --- Initialize UI Elements for Chat ---
-        // Make sure these IDs exist in your activity_aiconv.xml
-        // sendButton = findViewById(R.id.buttonSendQuery);
-        // inputEditText = findViewById(R.id.editTextQuery);
-        // responseTextView = findViewById(R.id.textViewAIResponse);
+        // Initialize UI Elements for Chat
+        conversationRecyclerView = findViewById(R.id.recyclerViewConversation);
+        userInputEditText = findViewById(R.id.user_input_edittext);
+        sendButton = findViewById(R.id.send_button);
+        haloImageView = findViewById(R.id.halo_image);
 
-        // The AI Model initialization is removed from here.
-        // It will be handled by your dedicated Kotlin AI agent class.
+        // Initialize Chat
+        chatMessages = new ArrayList<>();
+        chatAdapter = new ChatAdapter(chatMessages);
+        LinearLayoutManager layoutManager = new LinearLayoutManager(this);
+        layoutManager.setStackFromEnd(true); // So new messages are at the bottom and visible
+        conversationRecyclerView.setLayoutManager(layoutManager);
+        conversationRecyclerView.setAdapter(chatAdapter);
 
-        // --- Example: Send Button Click Listener (Conceptual) ---
-        // if (sendButton != null) {
-        //     sendButton.setOnClickListener(view -> {
-        //         if (inputEditText != null) {
-        //             String userQuery = inputEditText.getText().toString().trim();
-        //             if (!userQuery.isEmpty()) {
-        //                 // Call your new Kotlin AI agent here
-        //                 fetchHabitInsights(userQuery);
-        //             } else {
-        //                 Toast.makeText(this, "Please enter a question.", Toast.LENGTH_SHORT).show();
-        //             }
-        //         }
-        //     });
-        // }
+        // Initialize AI Agent and threading
+        habitConvAgent = new HabitConversationAgent(this);
+        executorService = Executors.newSingleThreadExecutor();
+        mainThreadHandler = new Handler(Looper.getMainLooper());
+
+        updateHaloVisibility();
+
+        sendButton.setOnClickListener(view -> {
+            String userQuery = userInputEditText.getText().toString().trim();
+            if (!userQuery.isEmpty()) {
+                addUserMessage(userQuery);
+                userInputEditText.setText("");
+                fetchAIResponse(userQuery);
+            } else {
+                Toast.makeText(this, "Please enter a question.", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        if (chatMessages.isEmpty()) {
+            addAIMessage("Hello! I'm your Habit Insights AI. How can I help you today? 😊");
+        }
     }
 
     private void setupBottomNavigationBar() {
-        bottomNavigationView.setOnItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {
-            @Override
-            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                int itemId = item.getItemId();
-                if (itemId == R.id.navigation_home) {
-                    startActivity(new Intent(AIConvActivity.this, HomeActivity.class)
-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-                    finish();
-                    return true;
-                } else if (itemId == R.id.navigation_record_data) {
-                    startActivity(new Intent(AIConvActivity.this, AddDataActivity.class)
-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-                    finish();
-                    return true;
-                } else if (itemId == R.id.navigation_add_habit) {
-                    startActivity(new Intent(AIConvActivity.this, AddHabitActivity.class)
-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-                    finish();
-                    return true;
-                }
-                // Assuming you might add an ID for AI Conversation in your menu:
-                // else if (itemId == R.id.navigation_ai_conv) {
-                //    return true; // Already on this screen
-                // }
-                return false;
+        // Set the AI Conversation item as selected if this activity is active
+        // This assumes you have an ID like 'navigation_ai_conversation' in your menu
+        // If not, this line might cause an error or do nothing.
+        // For now, let's keep it simple as the other activities set their own selected item.
+        // bottomNavigationView.setSelectedItemId(R.id.navigation_ai_conversation); // Example
+
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+            if (itemId == R.id.navigation_home) {
+                startActivityWithFlags(HomeActivity.class);
+                return true;
+            } else if (itemId == R.id.navigation_record_data) {
+                startActivityWithFlags(AddDataActivity.class);
+                return true;
+            } else if (itemId == R.id.navigation_add_habit) {
+                startActivityWithFlags(AddHabitActivity.class);
+                return true;
             }
+            // Add case for AI Conversation if it's in the bottom nav and you want to "refresh" it
+            // else if (itemId == R.id.navigation_ai_conversation) {
+            //     return true; // Already here
+            // }
+            return false;
         });
     }
 
-    /**
-     * This method will be responsible for initiating the process of getting insights.
-     * It will now call your dedicated Kotlin AI Agent class to handle the
-     * actual API interaction and prompt engineering.
-     *
-     * @param userQuery The query entered by the user.
-     */
-    private void fetchHabitInsights(String userQuery) {
-        Log.d("AIConvActivity", "fetchHabitInsights called with query: " + userQuery);
-
-        // TODO:
-        // 1. Instantiate your new Kotlin AI Agent class here.
-        //    (e.g., YourAIAgentKotlin habitAgent = new YourAIAgentKotlin(this); // 'this' if context is needed)
-        //
-        // 2. Prepare any necessary data (e.g., from a local database or user input).
-        //    (e.g., String habitData = getHabitDataFromDb(); )
-        //
-        // 3. Call a method on your Kotlin AI agent to get the insights.
-        //    This method in your Kotlin agent will handle coroutines internally.
-        //    You'll likely need a callback mechanism or LiveData/Flow to get the
-        //    asynchronous result back to this Java Activity to update the UI.
-        //
-        //    Example (conceptual, assuming a callback):
-        //    habitAgent.getInsights(userQuery, habitData, new AIAgentCallback() {
-        //        @Override
-        //        public void onSuccess(String insightText) {
-        //            Log.d("AIConvActivity", "Gemini Response: " + insightText);
-        //            if (responseTextView != null) {
-        //                responseTextView.setText(insightText);
-        //            }
-        //        }
-        //
-        //        @Override
-        //        public void onError(String error) {
-        //            Log.e("AIConvActivity", "Error fetching insights: " + error);
-        //            if (responseTextView != null) {
-        //                responseTextView.setText("Error: Could not get insights.");
-        //            }
-        //            Toast.makeText(AIConvActivity.this, "Error communicating with AI.", Toast.LENGTH_SHORT).show();
-        //        }
-        //    });
-
-        // For now, let's just update the UI with a placeholder
-        if (responseTextView != null) {
-            // responseTextView.setText("Fetching insights for: " + userQuery + "..."); // Update UI
+    private void startActivityWithFlags(Class<?> activityClass) {
+        Intent intent = new Intent(AIConvActivity.this, activityClass);
+        if (activityClass.equals(HomeActivity.class)) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         }
-        Toast.makeText(this, "Placeholder: AI logic will be called here.", Toast.LENGTH_LONG).show();
+        startActivity(intent);
+        if (activityClass.equals(HomeActivity.class) || activityClass.equals(AddDataActivity.class) || activityClass.equals(AddHabitActivity.class)) {
+            finish();
+        }
+    }
+
+    private void addUserMessage(String message) {
+        ChatMessage chatMessage = new ChatMessage(message, ChatMessage.Sender.USER);
+        chatMessages.add(chatMessage);
+        chatAdapter.notifyItemInserted(chatMessages.size() - 1);
+        scrollToBottom();
+        updateHaloVisibility();
+    }
+
+    private void addAIMessage(String message) {
+        ChatMessage chatMessage = new ChatMessage(message, ChatMessage.Sender.AI);
+        chatMessages.add(chatMessage);
+        chatAdapter.notifyItemInserted(chatMessages.size() - 1);
+        scrollToBottom();
+        updateHaloVisibility();
+    }
+
+    private void fetchAIResponse(String userQuery) {
+        Log.d(TAG, "fetchAIResponse called with query: " + userQuery);
+        addAIMessage(THINKING_MESSAGE);
+        List<ConversationMessage> agentHistory = chatMessages.stream()
+                .filter(cm -> !cm.getMessage().equals(THINKING_MESSAGE))
+                .map(cm -> {
+                    String role = (cm.getSender() == ChatMessage.Sender.USER) ? "user" : "model";
+                    return new ConversationMessage(role, cm.getMessage());
+                })
+                .collect(Collectors.toList());
+
+        // Limit the history to avoid overly long prompts
+        List<ConversationMessage> effectiveHistory = takeLastNMessages(agentHistory, MAX_HISTORY_MESSAGES -1); // -1 because the current query is not yet in chatMessages list for role mapping
+
+        executorService.execute(() -> {
+            // This runs on a background thread
+            // The last userQuery is passed separately and agent will add it with "user" role
+            ConversationResult result = habitConvAgent.getConversationalResponseBlocking(userQuery, effectiveHistory);
+
+            mainThreadHandler.post(() -> {
+                // This runs back on the main UI thread
+                removeThinkingMessage();
+
+                if (result.getSuccess() && result.getResponse() != null) {
+                    addAIMessage(result.getResponse());
+                } else {
+                    String errorMsg = "Sorry, I had trouble understanding that.";
+                    if (result.getError() != null && !result.getError().isEmpty()) {
+                        errorMsg += " (" + result.getError() + ")";
+                        Log.e(TAG, "AI Error: " + result.getError());
+                    } else {
+                        Log.e(TAG, "AI Error: Unknown error or no response text.");
+                    }
+                    addAIMessage(errorMsg);
+                    Toast.makeText(AIConvActivity.this, "Error: " + (result.getError() != null ? result.getError() : "AI communication failed"), Toast.LENGTH_LONG).show();
+                }
+            });
+        });
+    }
+
+    private void removeThinkingMessage() {
+        if (!chatMessages.isEmpty()) {
+            int lastIndex = chatMessages.size() - 1;
+            if (chatMessages.get(lastIndex).getMessage().equals(THINKING_MESSAGE) &&
+                    chatMessages.get(lastIndex).getSender() == ChatMessage.Sender.AI) {
+                chatMessages.remove(lastIndex);
+                chatAdapter.notifyItemRemoved(lastIndex);
+            }
+        }
     }
 
 
-    // The methods for handling API key securely (BuildConfig, local.properties, backend proxy)
-    // will now primarily be the concern of your dedicated Kotlin AI agent class,
-    // as it will be the one initializing and using the GenerativeModel.
+    private List<ConversationMessage> takeLastNMessages(List<ConversationMessage> history, int n) {
+        if (history.size() <= n) {
+            return history;
+        }
+        return new ArrayList<>(history.subList(history.size() - n, history.size()));
+    }
 
-    // private val dbHelper by lazy { HabitDbHelper(this) } // Example instantiation
-    // If you need dbHelper here, you'd initialize it in Java style:
-    // private HabitDbHelper dbHelper;
-    // In onCreate: dbHelper = new HabitDbHelper(this);
+
+    private void updateHaloVisibility() {
+        if (haloImageView != null) {
+            // Show halo only if there's exactly one message and it's the initial AI greeting.
+            // Or if chatMessages is completely empty
+            boolean showHalo = chatMessages.isEmpty() ||
+                    (chatMessages.size() == 1 && chatMessages.get(0).getSender() == ChatMessage.Sender.AI);
+            haloImageView.setVisibility(showHalo ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void scrollToBottom() {
+        if (chatAdapter.getItemCount() > 0) {
+            conversationRecyclerView.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
+        }
+    }
 
     @Override
     public boolean onSupportNavigateUp() {
-        // Handle the Up button (back arrow) if you enable it in the toolbar
-        // finish();
-        // return true;
-        return super.onSupportNavigateUp();
+        // If you've enabled the back button in the toolbar, this handles its action.
+        // Example: navigate back to HomeActivity or simply finish this activity.
+        // Intent intent = new Intent(this, HomeActivity.class);
+        // intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        // startActivity(intent);
+        finish(); // Finishes current activity and goes to the previous one in the stack
+        return true;
+        // return super.onSupportNavigateUp(); // Default behavior
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (executorService != null && !executorService.isShutdown()) {
+            executorService.shutdown();
+        }
     }
 }
