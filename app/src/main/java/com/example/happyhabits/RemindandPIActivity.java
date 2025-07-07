@@ -6,8 +6,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
-import android.view.MenuItem; // Required for Toolbar back button
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -19,7 +20,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar; // Correct import
+import androidx.appcompat.widget.Toolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.google.android.material.textfield.TextInputEditText;
@@ -37,20 +38,21 @@ public class RemindandPIActivity extends AppCompatActivity {
 
     private static final String TAG = "RemindPIActivity";
     private static final String PREFS_NAME = "RemindAndPIPrefs";
+    private static final String DATE_FORMAT_STRING = "yyyy-MM-dd"; // Define for consistency
 
-    // Reminder IDs (Must be unique across your app for AlarmManager)
-    private static final int REMINDER_ID_HAPPY_LIFE_TRACKER = 1001; // Example ID
-    private static final int REMINDER_ID_CUSTOM_2 = 1002;          // Example ID
-    private static final int REMINDER_ID_CUSTOM_3 = 1003;          // Example ID
+    // Reminder IDs
+    private static final int REMINDER_ID_HAPPY_LIFE_TRACKER = 1001;
+    private static final int REMINDER_ID_CUSTOM_2 = 1002;
+    private static final int REMINDER_ID_CUSTOM_3 = 1003;
 
     // Personal Info
     private TextInputEditText etName, etBirthdate, etAboutMe;
-    private Calendar birthdateCalendar;
+    private Calendar birthdateCalendar; // This will hold the successfully parsed/selected birthdate
 
-    // Reminder 1 (Happy Life Tracker)
+    // Reminder 1
     private SwitchMaterial switchReminder1;
     private TextView tvReminder1Time;
-    private int reminder1Hour = 18, reminder1Minute = 0; // Default 6:00 PM
+    private int reminder1Hour = 18, reminder1Minute = 0;
 
     // Reminder 2
     private SwitchMaterial switchReminder2;
@@ -77,9 +79,7 @@ public class RemindandPIActivity extends AppCompatActivity {
     private Button btnSaveRemindersPI;
     private HabitAlarmScheduler alarmScheduler;
     private SharedPreferences sharedPreferences;
-
     private BottomNavigationView bottomNavigationView;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,31 +89,28 @@ public class RemindandPIActivity extends AppCompatActivity {
         Toolbar toolbar = findViewById(R.id.toolbar_remind_pi);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true); // Show back button
-            getSupportActionBar().setTitle("Profile & Reminders"); // Set title if not set in XML
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setTitle("Profile & Reminders");
         }
 
         alarmScheduler = new HabitAlarmScheduler(this);
         sharedPreferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        birthdateCalendar = Calendar.getInstance();
+        birthdateCalendar = Calendar.getInstance(); // Initialize, will be updated from prefs or picker
 
         initializeViews();
-        loadPreferences();
+        loadPreferences(); // Load preferences before setting up listeners that might depend on them
         setupListeners();
         setupBottomNavigationView();
     }
 
     private void initializeViews() {
-        // Personal Info
         etName = findViewById(R.id.etName);
         etBirthdate = findViewById(R.id.etBirthdate);
         etAboutMe = findViewById(R.id.etAboutMe);
 
-        // Reminder 1
         switchReminder1 = findViewById(R.id.switchReminder1);
         tvReminder1Time = findViewById(R.id.tvReminder1Time);
 
-        // Reminder 2
         switchReminder2 = findViewById(R.id.switchReminder2);
         layoutReminder2Controls = findViewById(R.id.layoutReminder2Controls);
         tvReminder2Time = findViewById(R.id.tvReminder2Time);
@@ -123,7 +120,6 @@ public class RemindandPIActivity extends AppCompatActivity {
         etReminder2Message = findViewById(R.id.etReminder2Message);
         populateDayOfMonthSpinner(spinnerReminder2DayOfMonth);
 
-        // Reminder 3
         switchReminder3 = findViewById(R.id.switchReminder3);
         layoutReminder3Controls = findViewById(R.id.layoutReminder3Controls);
         tvReminder3Time = findViewById(R.id.tvReminder3Time);
@@ -148,20 +144,30 @@ public class RemindandPIActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        etBirthdate.setOnClickListener(v -> showDatePickerDialog());
+        // Birthdate Field Listeners
+        etBirthdate.setOnClickListener(v -> showBirthdatePickerDialog());
+        etBirthdate.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus) { // Validate when focus is lost
+                validateAndSetBirthdate(etBirthdate.getText().toString());
+            }
+        });
 
+
+        // Reminder 1 Listeners
         switchReminder1.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            // UI update for time picker can be implicit, or you can disable tvReminder1Time if !isChecked
+            // Can add logic here if needed, e.g., disable time text view if not checked
         });
         tvReminder1Time.setOnClickListener(v -> {
-            if (switchReminder1.isChecked()) { // Only show if enabled
+            if (switchReminder1.isChecked()) {
                 showTimePickerDialog(REMINDER_ID_HAPPY_LIFE_TRACKER, reminder1Hour, reminder1Minute);
             }
         });
 
+        // Reminder 2 Listeners
         setupCustomReminderListeners(REMINDER_ID_CUSTOM_2, switchReminder2, layoutReminder2Controls, tvReminder2Time,
                 spinnerReminder2Cadence, spinnerReminder2DayOfWeek, spinnerReminder2DayOfMonth);
 
+        // Reminder 3 Listeners
         setupCustomReminderListeners(REMINDER_ID_CUSTOM_3, switchReminder3, layoutReminder3Controls, tvReminder3Time,
                 spinnerReminder3Cadence, spinnerReminder3DayOfWeek, spinnerReminder3DayOfMonth);
 
@@ -174,23 +180,25 @@ public class RemindandPIActivity extends AppCompatActivity {
         switchControl.setOnCheckedChangeListener((buttonView, isChecked) -> {
             controlsLayout.setVisibility(isChecked ? View.VISIBLE : View.GONE);
             if (!isChecked) {
-                // Optionally reset the time if the reminder is disabled
                 if (reminderId == REMINDER_ID_CUSTOM_2) {
-                    reminder2Hour = -1; reminder2Minute = -1; timeTextView.setText("Not Set");
+                    reminder2Hour = -1; reminder2Minute = -1; updateTextViewTime(timeTextView, -1, -1);
                 } else if (reminderId == REMINDER_ID_CUSTOM_3) {
-                    reminder3Hour = -1; reminder3Minute = -1; timeTextView.setText("Not Set");
+                    reminder3Hour = -1; reminder3Minute = -1; updateTextViewTime(timeTextView, -1, -1);
                 }
             }
         });
 
         timeTextView.setOnClickListener(v -> {
             if (switchControl.isChecked()) {
-                int currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-                int currentMinute = Calendar.getInstance().get(Calendar.MINUTE);
+                int currentHour, currentMinute;
                 if (reminderId == REMINDER_ID_CUSTOM_2 && reminder2Hour != -1) {
                     currentHour = reminder2Hour; currentMinute = reminder2Minute;
                 } else if (reminderId == REMINDER_ID_CUSTOM_3 && reminder3Hour != -1) {
                     currentHour = reminder3Hour; currentMinute = reminder3Minute;
+                } else {
+                    Calendar cal = Calendar.getInstance();
+                    currentHour = cal.get(Calendar.HOUR_OF_DAY);
+                    currentMinute = cal.get(Calendar.MINUTE);
                 }
                 showTimePickerDialog(reminderId, currentHour, currentMinute);
             }
@@ -207,10 +215,7 @@ public class RemindandPIActivity extends AppCompatActivity {
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
         });
-        // Day of week/month spinners are handled by their visibility and saved values.
-        // Their selected item listeners will trigger if you need to react to changes immediately.
     }
-
 
     private void updateReminderCadenceVisibility(String cadence, Spinner dayOfWeekSpinner, Spinner dayOfMonthSpinner) {
         switch (cadence.toLowerCase(Locale.ROOT)) {
@@ -230,33 +235,89 @@ public class RemindandPIActivity extends AppCompatActivity {
         }
     }
 
-    private void showDatePickerDialog() {
-        Calendar calToShow = (Calendar) birthdateCalendar.clone(); // Use current or saved date
-        if (etBirthdate.getText().toString().isEmpty()) { // If no date set, use today
-            calToShow = Calendar.getInstance();
+    // --- Birthdate Handling ---
+    private void showBirthdatePickerDialog() {
+        // Use the current date in birthdateCalendar if valid, otherwise current system date
+        Calendar initialCalendar = Calendar.getInstance();
+        if (birthdateCalendar.getTimeInMillis() != 0 && !etBirthdate.getText().toString().isEmpty()) {
+            initialCalendar = (Calendar) birthdateCalendar.clone();
         }
+
+
+        // Set a reasonable default starting year for the picker (e.g., 25 years ago)
+        int reasonableStartYear = initialCalendar.get(Calendar.YEAR) - 25;
+        // If birthdateCalendar has a valid year, use that instead of the default 25 years ago,
+        // but ensure it's not the default "today" if nothing was set.
+        if (birthdateCalendar.isSet(Calendar.YEAR) && birthdateCalendar.get(Calendar.YEAR) < Calendar.getInstance().get(Calendar.YEAR) -1 ) {
+            reasonableStartYear = birthdateCalendar.get(Calendar.YEAR);
+        }
+
 
         DatePickerDialog.OnDateSetListener dateSetListener = (view, year, month, dayOfMonth) -> {
             birthdateCalendar.set(Calendar.YEAR, year);
             birthdateCalendar.set(Calendar.MONTH, month);
             birthdateCalendar.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-            updateBirthdateLabel();
+            updateBirthdateLabelInView();
+            etBirthdate.setError(null); // Clear error if successfully set by picker
         };
 
-        new DatePickerDialog(this, dateSetListener,
-                calToShow.get(Calendar.YEAR),
-                calToShow.get(Calendar.MONTH),
-                calToShow.get(Calendar.DAY_OF_MONTH)).show();
+        DatePickerDialog datePickerDialog = new DatePickerDialog(this, dateSetListener,
+                initialCalendar.get(Calendar.YEAR), // Use the year from initialCalendar
+                initialCalendar.get(Calendar.MONTH),
+                initialCalendar.get(Calendar.DAY_OF_MONTH));
+
+        datePickerDialog.getDatePicker().setMaxDate(System.currentTimeMillis()); // Cannot select future date
+        // Update the datePicker to the reasonableStartYear if it's different from initialCalendar's year
+        // This ensures the year view starts at a more relevant point.
+        datePickerDialog.updateDate(reasonableStartYear, initialCalendar.get(Calendar.MONTH), initialCalendar.get(Calendar.DAY_OF_MONTH));
+
+
+        datePickerDialog.show();
     }
 
-    private void updateBirthdateLabel() {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+    private void updateBirthdateLabelInView() {
+        SimpleDateFormat sdf = new SimpleDateFormat(DATE_FORMAT_STRING, Locale.US);
         etBirthdate.setText(sdf.format(birthdateCalendar.getTime()));
     }
 
+    private boolean validateAndSetBirthdate(String dateString) {
+        if (TextUtils.isEmpty(dateString)) {
+            // birthdateCalendar.clear(); // Or set to a default/invalid state if needed
+            // etBirthdate.setText(""); // Already empty
+            etBirthdate.setError(null); // Clear error if user deleted text
+            return true; // Consider empty as valid or handle as needed
+        }
+
+        SimpleDateFormat sdf = new SimpleDateFormat(DATE_FORMAT_STRING, Locale.US);
+        sdf.setLenient(false); // Strict parsing
+
+        try {
+            java.util.Date parsedDate = sdf.parse(dateString);
+            if (parsedDate != null) {
+                if (parsedDate.after(new java.util.Date())) { // Check if date is in the future
+                    etBirthdate.setError("Birthdate cannot be in the future.");
+                    return false;
+                }
+                birthdateCalendar.setTime(parsedDate);
+                // Re-format to ensure consistency if user typed e.g. 2023-1-1
+                etBirthdate.setText(sdf.format(parsedDate));
+                etBirthdate.setError(null); // Clear any previous error
+                return true;
+            } else {
+                etBirthdate.setError("Invalid date format. Use " + DATE_FORMAT_STRING);
+                return false;
+            }
+        } catch (ParseException e) {
+            etBirthdate.setError("Invalid date format. Use " + DATE_FORMAT_STRING);
+            return false;
+        }
+    }
+    // --- End Birthdate Handling ---
+
+
     private void showTimePickerDialog(final int reminderId, int initialHour, int initialMinute) {
         TimePickerDialog.OnTimeSetListener timeSetListener = (view, hourOfDay, minute) -> {
-            String timeString = String.format(Locale.getDefault(), "%02d:%02d %s", (hourOfDay == 0 || hourOfDay == 12) ? 12 : hourOfDay % 12, minute, hourOfDay < 12 ? "AM" : "PM");
+            String timeString = formatTime(hourOfDay, minute);
             switch (reminderId) {
                 case REMINDER_ID_HAPPY_LIFE_TRACKER:
                     reminder1Hour = hourOfDay;
@@ -275,28 +336,40 @@ public class RemindandPIActivity extends AppCompatActivity {
                     break;
             }
         };
-        new TimePickerDialog(this, timeSetListener, initialHour, initialMinute, false).show(); // false for AM/PM, true for 24hr
+        new TimePickerDialog(this, timeSetListener, initialHour, initialMinute, false).show(); // false for AM/PM
     }
 
-    private void loadPreferences() {
-        SharedPreferences.Editor editor = sharedPreferences.edit(); // Used for applying defaults if not set
+    private String formatTime(int hourOfDay, int minute) {
+        return String.format(Locale.getDefault(), "%02d:%02d %s",
+                (hourOfDay == 0 || hourOfDay == 12) ? 12 : hourOfDay % 12,
+                minute,
+                hourOfDay < 12 ? "AM" : "PM");
+    }
 
+
+    private void loadPreferences() {
         etName.setText(sharedPreferences.getString("userName", ""));
-        String savedBirthdate = sharedPreferences.getString("userBirthdate", "");
-        if (!savedBirthdate.isEmpty()) {
-            try {
-                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-                birthdateCalendar.setTime(sdf.parse(savedBirthdate)); // Ensure sdf.parse is not null
-                updateBirthdateLabel();
-            } catch (ParseException e) { Log.e(TAG, "Error parsing saved birthdate", e);}
+
+        String savedBirthdateStr = sharedPreferences.getString("userBirthdate", "");
+        if (!savedBirthdateStr.isEmpty()) {
+            if (validateAndSetBirthdate(savedBirthdateStr)) { // Validate and also sets birthdateCalendar
+                updateBirthdateLabelInView(); // Ensure view is updated if validation passed
+            } else {
+                // Handle case where saved birthdate is invalid - maybe log or clear it
+                Log.w(TAG, "Loaded invalid birthdate from preferences: " + savedBirthdateStr);
+                etBirthdate.setText(""); // Clear the field
+            }
+        } else {
+            birthdateCalendar.setTimeInMillis(0); // Explicitly clear if no saved date
         }
+
         etAboutMe.setText(sharedPreferences.getString("userAboutMe", ""));
 
         // Reminder 1
         switchReminder1.setChecked(sharedPreferences.getBoolean("reminder1Enabled", true));
-        reminder1Hour = sharedPreferences.getInt("reminder1Hour", 18); // Default 6 PM
+        reminder1Hour = sharedPreferences.getInt("reminder1Hour", 18);
         reminder1Minute = sharedPreferences.getInt("reminder1Minute", 0);
-        tvReminder1Time.setText(String.format(Locale.getDefault(), "%02d:%02d %s", (reminder1Hour == 0 || reminder1Hour == 12) ? 12 : reminder1Hour % 12, reminder1Minute, reminder1Hour < 12 ? "AM" : "PM"));
+        tvReminder1Time.setText(formatTime(reminder1Hour, reminder1Minute));
 
         // Reminder 2
         switchReminder2.setChecked(sharedPreferences.getBoolean("reminder2Enabled", false));
@@ -306,10 +379,10 @@ public class RemindandPIActivity extends AppCompatActivity {
         updateTextViewTime(tvReminder2Time, reminder2Hour, reminder2Minute);
         reminder2Cadence = sharedPreferences.getString("reminder2Cadence", "Daily");
         setSpinnerSelection(spinnerReminder2Cadence, getResources().getStringArray(R.array.reminder_cadence_options), reminder2Cadence);
-        reminder2DayOfWeek = sharedPreferences.getInt("reminder2DayOfWeek", Calendar.SUNDAY); // Calendar.SUNDAY is 1
-        spinnerReminder2DayOfWeek.setSelection(Math.max(0, reminder2DayOfWeek -1)); // Spinner is 0-indexed
-        reminder2DayOfMonth = sharedPreferences.getInt("reminder2DayOfMonth", 1); // Day 1-31
-        spinnerReminder2DayOfMonth.setSelection(Math.max(0, reminder2DayOfMonth -1)); // Spinner is 0-indexed
+        reminder2DayOfWeek = sharedPreferences.getInt("reminder2DayOfWeek", Calendar.SUNDAY);
+        spinnerReminder2DayOfWeek.setSelection(Math.max(0, reminder2DayOfWeek - 1));
+        reminder2DayOfMonth = sharedPreferences.getInt("reminder2DayOfMonth", 1);
+        spinnerReminder2DayOfMonth.setSelection(Math.max(0, reminder2DayOfMonth - 1));
         etReminder2Message.setText(sharedPreferences.getString("reminder2Message", "Time to log your Habit!"));
         updateReminderCadenceVisibility(reminder2Cadence, spinnerReminder2DayOfWeek, spinnerReminder2DayOfMonth);
 
@@ -322,18 +395,16 @@ public class RemindandPIActivity extends AppCompatActivity {
         reminder3Cadence = sharedPreferences.getString("reminder3Cadence", "Daily");
         setSpinnerSelection(spinnerReminder3Cadence, getResources().getStringArray(R.array.reminder_cadence_options), reminder3Cadence);
         reminder3DayOfWeek = sharedPreferences.getInt("reminder3DayOfWeek", Calendar.SUNDAY);
-        spinnerReminder3DayOfWeek.setSelection(Math.max(0, reminder3DayOfWeek -1));
+        spinnerReminder3DayOfWeek.setSelection(Math.max(0, reminder3DayOfWeek - 1));
         reminder3DayOfMonth = sharedPreferences.getInt("reminder3DayOfMonth", 1);
-        spinnerReminder3DayOfMonth.setSelection(Math.max(0, reminder3DayOfMonth -1));
+        spinnerReminder3DayOfMonth.setSelection(Math.max(0, reminder3DayOfMonth - 1));
         etReminder3Message.setText(sharedPreferences.getString("reminder3Message", "Time to log your Habit!"));
         updateReminderCadenceVisibility(reminder3Cadence, spinnerReminder3DayOfWeek, spinnerReminder3DayOfMonth);
-
-        editor.apply(); // Apply any defaults if this was the first load
     }
 
     private void updateTextViewTime(TextView textView, int hour, int minute) {
         if (hour != -1 && minute != -1) {
-            textView.setText(String.format(Locale.getDefault(), "%02d:%02d %s", (hour == 0 || hour == 12) ? 12 : hour % 12, minute, hour < 12 ? "AM" : "PM"));
+            textView.setText(formatTime(hour, minute));
         } else {
             textView.setText("Not Set");
         }
@@ -346,55 +417,59 @@ public class RemindandPIActivity extends AppCompatActivity {
                 return;
             }
         }
-        spinner.setSelection(0); // Default to first item if not found
+        spinner.setSelection(0); // Default if not found
     }
 
-
     private void saveSettingsAndScheduleAlarms() {
+        // Validate birthdate before saving
+        String birthdateStr = etBirthdate.getText().toString();
+        if (!TextUtils.isEmpty(birthdateStr) && !validateAndSetBirthdate(birthdateStr)) {
+            Toast.makeText(this, "Please enter a valid birthdate.", Toast.LENGTH_LONG).show();
+            etBirthdate.requestFocus(); // Request focus on the field with error
+            return; // Stop saving if birthdate is invalid
+        }
+
+
         SharedPreferences.Editor editor = sharedPreferences.edit();
 
-        // Save Personal Info
         editor.putString("userName", etName.getText().toString());
+        // Save the validated and formatted birthdate string
         editor.putString("userBirthdate", etBirthdate.getText().toString());
         editor.putString("userAboutMe", etAboutMe.getText().toString());
 
-        // Save and Schedule/Cancel Reminder 1
+        // Reminder 1
         editor.putBoolean("reminder1Enabled", switchReminder1.isChecked());
         editor.putInt("reminder1Hour", reminder1Hour);
         editor.putInt("reminder1Minute", reminder1Minute);
         if (switchReminder1.isChecked()) {
-            // NOTE: For the "Happy Life Tracker" habit, the title and message are fixed.
-            // If this needs to open a specific habit, you'd pass a habitId or other identifier here.
             alarmScheduler.scheduleDailyAlarm(REMINDER_ID_HAPPY_LIFE_TRACKER,
                     reminder1Hour, reminder1Minute,
                     "Happy Life Tracker", "Time to add data to your Happy Life Tracker Habit",
-                    -1L); // -1L for generic, or actual habit ID
+                    -1L);
         } else {
             alarmScheduler.cancelAlarm(REMINDER_ID_HAPPY_LIFE_TRACKER);
         }
 
-        // Save and Schedule/Cancel Reminder 2
+        // Reminder 2
         editor.putBoolean("reminder2Enabled", switchReminder2.isChecked());
         editor.putInt("reminder2Hour", reminder2Hour);
         editor.putInt("reminder2Minute", reminder2Minute);
         editor.putString("reminder2Cadence", reminder2Cadence);
-        reminder2DayOfWeek = spinnerReminder2DayOfWeek.getSelectedItemPosition() + 1; // Store as 1-7 (Calendar.SUNDAY-SATURDAY)
+        reminder2DayOfWeek = spinnerReminder2DayOfWeek.getSelectedItemPosition() + 1;
         editor.putInt("reminder2DayOfWeek", reminder2DayOfWeek);
-        reminder2DayOfMonth = spinnerReminder2DayOfMonth.getSelectedItemPosition() + 1; // Store as 1-31
+        reminder2DayOfMonth = spinnerReminder2DayOfMonth.getSelectedItemPosition() + 1;
         editor.putInt("reminder2DayOfMonth", reminder2DayOfMonth);
-        String r2Message = etReminder2Message.getText().toString().isEmpty() ? "Time to log your Habit!" : etReminder2Message.getText().toString();
+        String r2Message = TextUtils.isEmpty(etReminder2Message.getText()) ? "Time to log your Habit!" : etReminder2Message.getText().toString();
         editor.putString("reminder2Message", r2Message);
-
         if (switchReminder2.isChecked() && reminder2Hour != -1) {
             scheduleCustomAlarm(REMINDER_ID_CUSTOM_2, reminder2Hour, reminder2Minute,
                     reminder2Cadence, reminder2DayOfWeek, reminder2DayOfMonth,
-                    "Custom Reminder", r2Message, -1L); // -1L or a habitId for this reminder
+                    "Custom Reminder", r2Message, -1L);
         } else {
             alarmScheduler.cancelAlarm(REMINDER_ID_CUSTOM_2);
         }
 
-
-        // Save and Schedule/Cancel Reminder 3
+        // Reminder 3
         editor.putBoolean("reminder3Enabled", switchReminder3.isChecked());
         editor.putInt("reminder3Hour", reminder3Hour);
         editor.putInt("reminder3Minute", reminder3Minute);
@@ -403,9 +478,8 @@ public class RemindandPIActivity extends AppCompatActivity {
         editor.putInt("reminder3DayOfWeek", reminder3DayOfWeek);
         reminder3DayOfMonth = spinnerReminder3DayOfMonth.getSelectedItemPosition() + 1;
         editor.putInt("reminder3DayOfMonth", reminder3DayOfMonth);
-        String r3Message = etReminder3Message.getText().toString().isEmpty() ? "Time to log your Habit!" : etReminder3Message.getText().toString();
+        String r3Message = TextUtils.isEmpty(etReminder3Message.getText()) ? "Time to log your Habit!" : etReminder3Message.getText().toString();
         editor.putString("reminder3Message", r3Message);
-
         if (switchReminder3.isChecked() && reminder3Hour != -1) {
             scheduleCustomAlarm(REMINDER_ID_CUSTOM_3, reminder3Hour, reminder3Minute,
                     reminder3Cadence, reminder3DayOfWeek, reminder3DayOfMonth,
@@ -434,40 +508,43 @@ public class RemindandPIActivity extends AppCompatActivity {
     }
 
     private void setupBottomNavigationView() {
-        // You might want to set a selected item if this screen corresponds to one
-        // For example, if you have a "profile" or "settings" item in your menu:
-        // bottomNavigationView.setSelectedItemId(R.id.navigation_profile); // <<-- YOUR ITEM ID HERE
+        // Assuming no specific item needs to be "selected" on this screen initially,
+        // unless it is a direct target of a bottom nav item.
+        // If it is, for example, a "Profile" screen:
+        // bottomNavigationView.setSelectedItemId(R.id.navigation_profile); // Replace with your ID
 
         bottomNavigationView.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
-            // IMPORTANT: Replace with your actual Activity classes and Menu Item IDs
-            if (itemId == R.id.navigation_home) { // From bottom_navigation_menu.xml
+            // Ensure you are using the correct IDs from your bottom_navigation_menu.xml
+            if (itemId == R.id.navigation_home) {
                 startActivity(new Intent(RemindandPIActivity.this, HomeActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
-                // finish(); // Optional: finish if you don't want RemindPIActivity in backstack for this nav
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+                // finish(); // Optional: if you want to remove this activity from back stack
                 return true;
-            } else if (itemId == R.id.navigation_record_data) { // From bottom_navigation_menu.xml
+            } else if (itemId == R.id.navigation_record_data) {
                 startActivity(new Intent(RemindandPIActivity.this, AddDataActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); // Or CLEAR_TOP if appropriate
                 return true;
-            } else if (itemId == R.id.navigation_add_habit) { // From bottom_navigation_menu.xml
+            } else if (itemId == R.id.navigation_add_habit) {
                 startActivity(new Intent(RemindandPIActivity.this, AddHabitActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); // Or CLEAR_TOP
                 return true;
             }
-            // Add other cases for your bottom navigation items
-            // If this page itself is a destination in bottom nav, you might just return true
-            // and ensure it's selected (e.g., if R.id.navigation_profile == itemId)
-            Log.d(TAG, "Bottom Nav item selected: " + item.getTitle());
-            return false; // Return false if item is not handled or you want default behavior
+            // If RemindandPIActivity is itself a destination, for example, a "profile" tab:
+            // else if (itemId == R.id.navigation_profile) { // (Your ID for this screen)
+            //    return true; // Already on this screen
+            // }
+            Log.d(TAG, "Bottom Nav item selected: " + item.getTitle() + " (ID: " + itemId + ") - Not handled or current screen.");
+            return false;
         });
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        // Handle Toolbar back button
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed(); // Or finish();
+            // Consider using NavController if using Jetpack Navigation component
+            // For simple cases, onBackPressed() or finish() is fine.
+            onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -476,10 +553,11 @@ public class RemindandPIActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Example: if you have a 'profile' or 'settings' item for this page in bottom nav
-        // Make sure the correct item is selected in the BottomNavigationView
-        // if (bottomNavigationView.getSelectedItemId() != R.id.navigation_profile) { // <<-- YOUR ITEM ID
-        //    bottomNavigationView.setSelectedItemId(R.id.navigation_profile);      // <<-- YOUR ITEM ID
+        // If this screen is a destination in the bottom nav,
+        // you might want to ensure its corresponding item is selected here.
+        // For example, if it's the "profile" item:
+        // if (bottomNavigationView.getSelectedItemId() != R.id.navigation_profile) {
+        //     bottomNavigationView.setSelectedItemId(R.id.navigation_profile);
         // }
     }
 }

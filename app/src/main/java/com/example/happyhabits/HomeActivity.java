@@ -96,6 +96,14 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                         Log.e(TAG, "Failed to start TrainingActivity1", e);
                         Toast.makeText(HomeActivity.this, "Error opening tutorial.", Toast.LENGTH_SHORT).show();
                     }
+                } else if (item.getItemId() == R.id.nav_reminders_pi) {
+                    try {
+                        Log.d(TAG, "Navigation drawer: Reminders & PI selected");
+                        startActivity(new Intent(getApplicationContext(), RemindandPIActivity.class));
+                    } catch (Exception e) {
+                        Log.e(TAG, "Failed to start RemindandPIActivity", e);
+                        Toast.makeText(HomeActivity.this, "Error opening Reminders & PI.", Toast.LENGTH_SHORT).show();
+                    }
                 }
                 // Add other navigation drawer item handling here if needed
                 drawerLayout.closeDrawer(GravityCompat.START); // Close drawer after selection
