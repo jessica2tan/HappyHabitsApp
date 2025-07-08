@@ -38,7 +38,7 @@ public class RemindandPIActivity extends AppCompatActivity {
 
     private static final String TAG = "RemindPIActivity";
     private static final String PREFS_NAME = "RemindAndPIPrefs";
-    private static final String DATE_FORMAT_STRING = "yyyy-MM-dd"; // Define for consistency
+    private static final String DATE_FORMAT_STRING = "yyyy-MM-dd";
 
     // Reminder IDs
     private static final int REMINDER_ID_HAPPY_LIFE_TRACKER = 1001;
@@ -47,7 +47,7 @@ public class RemindandPIActivity extends AppCompatActivity {
 
     // Personal Info
     private TextInputEditText etName, etBirthdate, etAboutMe;
-    private Calendar birthdateCalendar; // This will hold the successfully parsed/selected birthdate
+    private Calendar birthdateCalendar;
 
     // Reminder 1
     private SwitchMaterial switchReminder1;
@@ -95,10 +95,10 @@ public class RemindandPIActivity extends AppCompatActivity {
 
         alarmScheduler = new HabitAlarmScheduler(this);
         sharedPreferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        birthdateCalendar = Calendar.getInstance(); // Initialize, will be updated from prefs or picker
+        birthdateCalendar = Calendar.getInstance();
 
         initializeViews();
-        loadPreferences(); // Load preferences before setting up listeners that might depend on them
+        loadPreferences();
         setupListeners();
         setupBottomNavigationView();
     }
@@ -144,10 +144,9 @@ public class RemindandPIActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        // Birthdate Field Listeners
         etBirthdate.setOnClickListener(v -> showBirthdatePickerDialog());
         etBirthdate.setOnFocusChangeListener((v, hasFocus) -> {
-            if (!hasFocus) { // Validate when focus is lost
+            if (!hasFocus) {
                 validateAndSetBirthdate(etBirthdate.getText().toString());
             }
         });
@@ -155,7 +154,6 @@ public class RemindandPIActivity extends AppCompatActivity {
 
         // Reminder 1 Listeners
         switchReminder1.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            // Can add logic here if needed, e.g., disable time text view if not checked
         });
         tvReminder1Time.setOnClickListener(v -> {
             if (switchReminder1.isChecked()) {
@@ -235,19 +233,16 @@ public class RemindandPIActivity extends AppCompatActivity {
         }
     }
 
-    // --- Birthdate Handling ---
+    // Birthdate capabilities
     private void showBirthdatePickerDialog() {
-        // Use the current date in birthdateCalendar if valid, otherwise current system date
         Calendar initialCalendar = Calendar.getInstance();
         if (birthdateCalendar.getTimeInMillis() != 0 && !etBirthdate.getText().toString().isEmpty()) {
             initialCalendar = (Calendar) birthdateCalendar.clone();
         }
 
 
-        // Set a reasonable default starting year for the picker (e.g., 25 years ago)
+        // Default starting year of 25 year ago
         int reasonableStartYear = initialCalendar.get(Calendar.YEAR) - 25;
-        // If birthdateCalendar has a valid year, use that instead of the default 25 years ago,
-        // but ensure it's not the default "today" if nothing was set.
         if (birthdateCalendar.isSet(Calendar.YEAR) && birthdateCalendar.get(Calendar.YEAR) < Calendar.getInstance().get(Calendar.YEAR) -1 ) {
             reasonableStartYear = birthdateCalendar.get(Calendar.YEAR);
         }
@@ -258,20 +253,16 @@ public class RemindandPIActivity extends AppCompatActivity {
             birthdateCalendar.set(Calendar.MONTH, month);
             birthdateCalendar.set(Calendar.DAY_OF_MONTH, dayOfMonth);
             updateBirthdateLabelInView();
-            etBirthdate.setError(null); // Clear error if successfully set by picker
+            etBirthdate.setError(null);
         };
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(this, dateSetListener,
-                initialCalendar.get(Calendar.YEAR), // Use the year from initialCalendar
+                initialCalendar.get(Calendar.YEAR),
                 initialCalendar.get(Calendar.MONTH),
                 initialCalendar.get(Calendar.DAY_OF_MONTH));
 
-        datePickerDialog.getDatePicker().setMaxDate(System.currentTimeMillis()); // Cannot select future date
-        // Update the datePicker to the reasonableStartYear if it's different from initialCalendar's year
-        // This ensures the year view starts at a more relevant point.
+        datePickerDialog.getDatePicker().setMaxDate(System.currentTimeMillis());
         datePickerDialog.updateDate(reasonableStartYear, initialCalendar.get(Calendar.MONTH), initialCalendar.get(Calendar.DAY_OF_MONTH));
-
-
         datePickerDialog.show();
     }
 
@@ -282,26 +273,23 @@ public class RemindandPIActivity extends AppCompatActivity {
 
     private boolean validateAndSetBirthdate(String dateString) {
         if (TextUtils.isEmpty(dateString)) {
-            // birthdateCalendar.clear(); // Or set to a default/invalid state if needed
-            // etBirthdate.setText(""); // Already empty
-            etBirthdate.setError(null); // Clear error if user deleted text
-            return true; // Consider empty as valid or handle as needed
+            etBirthdate.setError(null);
+            return true;
         }
 
         SimpleDateFormat sdf = new SimpleDateFormat(DATE_FORMAT_STRING, Locale.US);
-        sdf.setLenient(false); // Strict parsing
+        sdf.setLenient(false);
 
         try {
             java.util.Date parsedDate = sdf.parse(dateString);
             if (parsedDate != null) {
-                if (parsedDate.after(new java.util.Date())) { // Check if date is in the future
+                if (parsedDate.after(new java.util.Date())) {
                     etBirthdate.setError("Birthdate cannot be in the future.");
                     return false;
                 }
                 birthdateCalendar.setTime(parsedDate);
-                // Re-format to ensure consistency if user typed e.g. 2023-1-1
                 etBirthdate.setText(sdf.format(parsedDate));
-                etBirthdate.setError(null); // Clear any previous error
+                etBirthdate.setError(null);
                 return true;
             } else {
                 etBirthdate.setError("Invalid date format. Use " + DATE_FORMAT_STRING);
@@ -312,8 +300,6 @@ public class RemindandPIActivity extends AppCompatActivity {
             return false;
         }
     }
-    // --- End Birthdate Handling ---
-
 
     private void showTimePickerDialog(final int reminderId, int initialHour, int initialMinute) {
         TimePickerDialog.OnTimeSetListener timeSetListener = (view, hourOfDay, minute) -> {
@@ -336,7 +322,7 @@ public class RemindandPIActivity extends AppCompatActivity {
                     break;
             }
         };
-        new TimePickerDialog(this, timeSetListener, initialHour, initialMinute, false).show(); // false for AM/PM
+        new TimePickerDialog(this, timeSetListener, initialHour, initialMinute, false).show();
     }
 
     private String formatTime(int hourOfDay, int minute) {
@@ -352,15 +338,14 @@ public class RemindandPIActivity extends AppCompatActivity {
 
         String savedBirthdateStr = sharedPreferences.getString("userBirthdate", "");
         if (!savedBirthdateStr.isEmpty()) {
-            if (validateAndSetBirthdate(savedBirthdateStr)) { // Validate and also sets birthdateCalendar
-                updateBirthdateLabelInView(); // Ensure view is updated if validation passed
+            if (validateAndSetBirthdate(savedBirthdateStr)) {
+                updateBirthdateLabelInView();
             } else {
-                // Handle case where saved birthdate is invalid - maybe log or clear it
                 Log.w(TAG, "Loaded invalid birthdate from preferences: " + savedBirthdateStr);
-                etBirthdate.setText(""); // Clear the field
+                etBirthdate.setText("");
             }
         } else {
-            birthdateCalendar.setTimeInMillis(0); // Explicitly clear if no saved date
+            birthdateCalendar.setTimeInMillis(0);
         }
 
         etAboutMe.setText(sharedPreferences.getString("userAboutMe", ""));
@@ -417,23 +402,21 @@ public class RemindandPIActivity extends AppCompatActivity {
                 return;
             }
         }
-        spinner.setSelection(0); // Default if not found
+        spinner.setSelection(0);
     }
 
     private void saveSettingsAndScheduleAlarms() {
-        // Validate birthdate before saving
         String birthdateStr = etBirthdate.getText().toString();
         if (!TextUtils.isEmpty(birthdateStr) && !validateAndSetBirthdate(birthdateStr)) {
             Toast.makeText(this, "Please enter a valid birthdate.", Toast.LENGTH_LONG).show();
-            etBirthdate.requestFocus(); // Request focus on the field with error
-            return; // Stop saving if birthdate is invalid
+            etBirthdate.requestFocus(); // focus on the error field
+            return;
         }
 
 
         SharedPreferences.Editor editor = sharedPreferences.edit();
 
         editor.putString("userName", etName.getText().toString());
-        // Save the validated and formatted birthdate string
         editor.putString("userBirthdate", etBirthdate.getText().toString());
         editor.putString("userAboutMe", etAboutMe.getText().toString());
 
@@ -508,32 +491,21 @@ public class RemindandPIActivity extends AppCompatActivity {
     }
 
     private void setupBottomNavigationView() {
-        // Assuming no specific item needs to be "selected" on this screen initially,
-        // unless it is a direct target of a bottom nav item.
-        // If it is, for example, a "Profile" screen:
-        // bottomNavigationView.setSelectedItemId(R.id.navigation_profile); // Replace with your ID
-
         bottomNavigationView.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
-            // Ensure you are using the correct IDs from your bottom_navigation_menu.xml
             if (itemId == R.id.navigation_home) {
                 startActivity(new Intent(RemindandPIActivity.this, HomeActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-                // finish(); // Optional: if you want to remove this activity from back stack
                 return true;
             } else if (itemId == R.id.navigation_record_data) {
                 startActivity(new Intent(RemindandPIActivity.this, AddDataActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); // Or CLEAR_TOP if appropriate
+                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
                 return true;
             } else if (itemId == R.id.navigation_add_habit) {
                 startActivity(new Intent(RemindandPIActivity.this, AddHabitActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); // Or CLEAR_TOP
+                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
                 return true;
             }
-            // If RemindandPIActivity is itself a destination, for example, a "profile" tab:
-            // else if (itemId == R.id.navigation_profile) { // (Your ID for this screen)
-            //    return true; // Already on this screen
-            // }
             Log.d(TAG, "Bottom Nav item selected: " + item.getTitle() + " (ID: " + itemId + ") - Not handled or current screen.");
             return false;
         });
@@ -542,8 +514,6 @@ public class RemindandPIActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            // Consider using NavController if using Jetpack Navigation component
-            // For simple cases, onBackPressed() or finish() is fine.
             onBackPressed();
             return true;
         }
@@ -553,11 +523,5 @@ public class RemindandPIActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // If this screen is a destination in the bottom nav,
-        // you might want to ensure its corresponding item is selected here.
-        // For example, if it's the "profile" item:
-        // if (bottomNavigationView.getSelectedItemId() != R.id.navigation_profile) {
-        //     bottomNavigationView.setSelectedItemId(R.id.navigation_profile);
-        // }
     }
 }

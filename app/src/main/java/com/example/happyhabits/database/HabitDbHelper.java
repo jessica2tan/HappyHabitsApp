@@ -350,4 +350,90 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         Log.d(TAG, "getAllScores: Returning " + scoreList.size() + " scores.");
         return scoreList;
     }
+    public List<String> getAllHabitNames() {
+        List<String> habitNames = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.query(
+                    HabitContract.HabitEntry.TABLE_NAME,
+                    new String[]{HabitContract.HabitEntry.COLUMN_NAME_NAME},
+                    null, // No selection criteria, get all
+                    null, // No selection arguments
+                    null, // No group by
+                    null, // No filter by row groups
+                    HabitContract.HabitEntry.COLUMN_NAME_NAME + " ASC" // Optional: order them
+            );
+
+            if (cursor != null) {
+                int nameColumnIndex = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_NAME);
+                while (cursor.moveToNext()) {
+                    String name = cursor.getString(nameColumnIndex);
+                    if (name != null && !name.isEmpty()) {
+                        habitNames.add(name);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e("HabitDbHelper", "Error fetching all habit names", e);
+            // Optionally, handle or rethrow
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+            // db.close(); // Generally not recommended to close here if dbHelper is a singleton or long-lived
+        }
+        Log.d("HabitDbHelper", "Fetched habit names: " + habitNames.toString());
+        return habitNames;
+    }
+
+    // In your HabitDbHelper.java
+
+// ... (other methods) ...
+
+    /**
+     * Retrieves the ID of a habit given its name.
+     *
+     * @param habitName The name of the habit to search for.
+     * @return The ID of the habit, or -1 if not found.
+     */
+    public int getHabitIdByName(String habitName) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        int habitId = -1;
+
+        String selection = HabitContract.HabitEntry.COLUMN_NAME_NAME + " = ?";
+        String[] selectionArgs = { habitName };
+
+        try {
+            cursor = db.query(
+                    HabitContract.HabitEntry.TABLE_NAME, // The table to query
+                    new String[]{HabitContract.HabitEntry._ID}, // Only get the ID
+                    selection,                    // The columns for the WHERE clause
+                    selectionArgs,                // The values for the WHERE clause
+                    null,                         // Don't group the rows
+                    null,                         // Don't filter by row groups
+                    null                          // The sort order
+            );
+
+            if (cursor != null && cursor.moveToFirst()) {
+                habitId = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry._ID));
+                Log.d(TAG, "getHabitIdByName: Found habit ID: " + habitId + " for name: " + habitName);
+            } else {
+                Log.w(TAG, "getHabitIdByName: No habit found with name: " + habitName);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error while trying to get habit ID by name from database", e);
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+            // db.close(); // Generally not recommended here
+        }
+        return habitId;
+    }
+
+// ... (rest of your HabitDbHelper.java)
+
+
 }
