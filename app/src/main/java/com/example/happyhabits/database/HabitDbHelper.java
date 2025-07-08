@@ -166,6 +166,65 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         return habits;
     }
 
+    public ArrayList<HabitScore> getHabitScoresByHabitIdAndTimeRange(int id, String startTimeStamp, String endTimeStamp) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        ArrayList<HabitScore> habitScores = new ArrayList<>();
+
+        List<String> selectionParts = new ArrayList<>();
+        List<String> selectionArgsList = new ArrayList<>();
+
+// Always filter by habit ID
+        selectionParts.add(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_ID_FK + " = ?");
+        selectionArgsList.add(String.valueOf(id));
+
+// Conditionally add timestamp filters
+        if (startTimeStamp != null) {
+            selectionParts.add(HabitContract.ScoreEntry.COLUMN_NAME_TIMESTAMP + " >= ?");
+            selectionArgsList.add(startTimeStamp);
+        }
+
+        if (endTimeStamp != null) {
+            selectionParts.add(HabitContract.ScoreEntry.COLUMN_NAME_TIMESTAMP + " <= ?");
+            selectionArgsList.add(endTimeStamp);
+        }
+
+// Join conditions with AND
+        String selection = String.join(" AND ", selectionParts);
+        String[] selectionArgs = selectionArgsList.toArray(new String[0]);
+
+        try {
+            cursor = db.query(
+                    HabitContract.ScoreEntry.TABLE_NAME,
+                    null,
+                    selection,
+                    selectionArgs,
+                    null,
+                    null,
+                    null
+            );
+
+            while (cursor.moveToNext()) {
+                int habitScoreId = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry._ID));
+                int habitId = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_ID_FK));
+                String habitName = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_NAME));
+                int score = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_SCORE));
+                String explanation = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_EXPLANATION));
+                String timestamp = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_TIMESTAMP));
+
+                HabitScore habitScore = new HabitScore(habitScoreId, habitId, habitName, score, explanation, timestamp);
+                habitScores.add(habitScore);
+                Log.d(TAG, "getHabitById: Found habit: " + habitName + " with ID: " + habitScoreId);
+            }
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error while trying to get habit by ID from database", e);
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return habitScores;
+    }
+
 
     public Habit getHabitById(int id) {
         SQLiteDatabase db = this.getReadableDatabase();
