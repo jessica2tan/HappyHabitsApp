@@ -83,6 +83,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         setSupportActionBar(toolbar);
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
                 this, drawerLayout, toolbar, R.string.nav_open, R.string.nav_close);
+        toggle.getDrawerArrowDrawable().setColor(getColor(R.color.white));
         drawerLayout.addDrawerListener(toggle);
         toggle.syncState();
 
@@ -95,6 +96,27 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to start TrainingActivity1", e);
                         Toast.makeText(HomeActivity.this, "Error opening tutorial.", Toast.LENGTH_SHORT).show();
+                    }
+                } else if (item.getItemId() == R.id.nav_halo_chat) {
+                    try {
+                        startActivity(new Intent(getApplicationContext(), AIConvActivity.class));
+                    } catch (Exception e) {
+                        Log.e(TAG, "Failed to start AI Conversation Activity", e);
+                        Toast.makeText(HomeActivity.this, "Error opening AI Conversation Activity.", Toast.LENGTH_SHORT).show();
+                    }
+                } else if (item.getItemId() == R.id.nav_add_score) {
+                    try {
+                        startActivity(new Intent(getApplicationContext(), AddDataActivity.class));
+                    } catch (Exception e) {
+                        Log.e(TAG, "Failed to start Happy Life Score Activity", e);
+                        Toast.makeText(HomeActivity.this, "Error opening Happy Life Score Activity.", Toast.LENGTH_SHORT).show();
+                    }
+                } else if (item.getItemId() == R.id.nav_add_habit) {
+                    try {
+                        startActivity(new Intent(getApplicationContext(), AddHabitActivity.class));
+                    } catch (Exception e) {
+                        Log.e(TAG, "Failed to start Add Habit Activity", e);
+                        Toast.makeText(HomeActivity.this, "Error opening Add Habit Activity.", Toast.LENGTH_SHORT).show();
                     }
                 } else if (item.getItemId() == R.id.nav_reminders_pi) {
                     try {

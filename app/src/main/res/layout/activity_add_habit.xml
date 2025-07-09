@@ -74,13 +74,15 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Save Habit"
+                        android:backgroundTint="@color/oxford_blue"
                         android:layout_marginEnd="16dp"/>
 
                     <Button
                         android:id="@+id/buttonCancelAddHabit"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Cancel"/>
+                        android:text="Cancel"
+                        android:backgroundTint="@color/oxford_blue"/>
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>

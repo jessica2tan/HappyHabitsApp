@@ -20,6 +20,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:background="?attr/colorPrimary"
+            app:titleTextColor="@color/white"
             app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -44,34 +45,38 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Bar / Linear Chart"/>
-        <TextView
-            android:id="@+id/graphFilterSeekBarText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Filter Date Range"/>
-        <com.google.android.material.slider.RangeSlider
-            android:id="@+id/chartSlider"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:valueFrom="0"
-            android:valueTo="24"
-            android:stepSize="1"
-            app:labelBehavior="gone"/>
+
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="496dp">
+
             <com.github.mikephil.charting.charts.LineChart
                 android:id="@+id/lineChart"
                 android:layout_width="match_parent"
-                android:layout_height="519dp"
+                android:layout_height="446dp"
                 android:visibility="visible" />
 
             <com.github.mikephil.charting.charts.BarChart
                 android:id="@+id/barChart"
                 android:layout_width="match_parent"
-                android:layout_height="519dp"
-                android:visibility="invisible"/>
+                android:layout_height="451dp"
+                android:visibility="invisible" />
         </FrameLayout>
+        <TextView
+            android:id="@+id/graphFilterSeekBarText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Filter Date Range"/>
+
+        <com.google.android.material.slider.RangeSlider
+            android:id="@+id/chartSlider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/cambridge_blue"
+            android:valueFrom="0"
+            android:valueTo="24"
+            android:stepSize="1"
+            app:labelBehavior="gone"/>
 
     </LinearLayout>
 
