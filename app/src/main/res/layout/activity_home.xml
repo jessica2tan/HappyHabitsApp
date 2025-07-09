@@ -46,21 +46,11 @@
             android:layout_marginTop="16dp"
             android:layout_marginEnd="8dp"
             android:layout_marginBottom="8dp"
-            app:layout_constraintBottom_toTopOf="@+id/bttn_backEndTest"
+            app:layout_constraintBottom_toTopOf="@+id/bottom_navigation_home"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/textViewWelcome"
             tools:listitem="@layout/item_habit_home" />
-
-        <Button
-            android:id="@+id/bttn_backEndTest"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="Back-end tests"
-            app:layout_constraintBottom_toTopOf="@+id/bottom_navigation_home"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottom_navigation_home"

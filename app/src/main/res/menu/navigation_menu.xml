@@ -6,5 +6,7 @@
     <item
         android:id="@+id/nav_tutorial"
         android:title="Tutorial" />
-
+    <item
+        android:id="@+id/nav_reminders_pi"
+        android:title="@string/menu_reminders_pi" />
 </menu>
