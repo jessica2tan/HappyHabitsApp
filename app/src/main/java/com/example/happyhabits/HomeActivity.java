@@ -7,7 +7,7 @@ import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ImageView; // Added this import
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -122,7 +122,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             }
         });
 
-        // --- Initialize and set OnClickListener for the AI Conversation ImageView ---
+        // Initialize and set OnClickListener for the AI Conversation
         imageViewAIConvNav = findViewById(R.id.imageViewAIConvNav);
         if (imageViewAIConvNav != null) {
             imageViewAIConvNav.setOnClickListener(new View.OnClickListener() {
@@ -130,7 +130,6 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 public void onClick(View v) {
                     Log.d(TAG, "AI Conversation image clicked");
                     try {
-                        // Assuming your AI Conversation Activity is named AIConvActivity
                         Intent intent = new Intent(HomeActivity.this, AIConvActivity.class);
                         startActivity(intent);
                     } catch (Exception e) {
@@ -143,7 +142,6 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         } else {
             Log.e(TAG, "onCreate: ImageView with ID 'imageViewAIConvNav' not found in activity_home.xml.");
         }
-        // --- End of AI Conversation ImageView setup ---
 
         recyclerViewHomeHabits = findViewById(R.id.recyclerViewHomeHabits);
         if (recyclerViewHomeHabits == null) {
@@ -275,8 +273,6 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         }
     }
 
-    // This implementation of onHabitClick takes a Habit object
-    // It's good if your adapter directly passes the Habit object.
     @Override
     public void onHabitClick(Habit clickedHabit) {
     if (clickedHabit != null) {
@@ -292,11 +288,10 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
 
     @Override
     public void onHabitClick(int position) {
-        if (position >= 0 && position < habitList.size()) { // Add bounds check
+        if (position >= 0 && position < habitList.size()) {
             Habit clickedHabit = habitList.get(position);
             Log.d(TAG, "Habit clicked: " + clickedHabit.getName() + " with ID: " + clickedHabit.getId());
             Intent intent = new Intent(HomeActivity.this, AddDataActivity.class);
-            // Using AddDataActivity.EXTRA_SELECTED_HABIT_ID for consistency is good practice
             intent.putExtra(AddDataActivity.EXTRA_SELECTED_HABIT_ID, clickedHabit.getId());
             startActivity(intent);
         } else {

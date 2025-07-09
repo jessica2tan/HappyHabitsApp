@@ -48,7 +48,6 @@ public class AddHabitActivity extends AppCompatActivity {
         dbHelper = new HabitDbHelper(this);
 
         editTextHabitName = findViewById(R.id.editTextHabitName);
-        spinnerHabitViz = findViewById(R.id.spinnerHabitViz);
         editTextHabitDescription = findViewById(R.id.editTextHabitDescription);
         editTextHabitGoal = findViewById(R.id.editTextHabitGoal);
         spinnerHabitIcon = findViewById(R.id.spinnerHabitIcon);

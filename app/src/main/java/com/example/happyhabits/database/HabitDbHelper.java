@@ -446,10 +446,6 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         return habitNames;
     }
 
-    // In your HabitDbHelper.java
-
-// ... (other methods) ...
-
     /**
      * Retrieves the ID of a habit given its name.
      *
@@ -487,12 +483,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
             if (cursor != null) {
                 cursor.close();
             }
-            // db.close(); // Generally not recommended here
         }
         return habitId;
     }
-
-// ... (rest of your HabitDbHelper.java)
-
-
 }
