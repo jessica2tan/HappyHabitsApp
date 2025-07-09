@@ -6,6 +6,8 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.Switch;
 // Toast can be removed if not used for debugging the ID, or kept for future use.
 // import android.widget.Toast;
 
@@ -14,23 +16,66 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
+import com.example.happyhabits.database.HabitDbHelper;
+import com.example.happyhabits.model.HabitScore;
+import com.github.mikephil.charting.charts.BarChart;
+import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.components.XAxis;
+import com.github.mikephil.charting.data.BarData;
+import com.github.mikephil.charting.data.BarDataSet;
+import com.github.mikephil.charting.data.BarEntry;
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.data.LineData;
+import com.github.mikephil.charting.data.LineDataSet;
+import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
+import com.google.android.material.slider.RangeSlider;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class VizActivity extends AppCompatActivity {
 
     private static final String TAG = "VizActivity";
     public static final String EXTRA_SELECTED_HABIT_NAME = "SELECTED_HABIT_NAME"; // Key for habit name
     public static final String EXTRA_SELECTED_HABIT_ID = "SELECTED_HABIT_ID";   // Key for habit ID
+    private int preselectedHabitId = -1;
 
     private Toolbar toolbar;
     private String selectedHabitName = "Selected Habit"; // Default title
     private int selectedHabitId = -1; // Variable to store the received habit ID
 
+    private BarChart barChart;
+
+    private LineChart lineChart;
+
+    private RangeSlider chartSlider;
+    private HabitDbHelper habitDbHelper;
+
+    private Switch graphLayoutSwitch;
+    private ArrayList<HabitScore> habitScores;
+    private String startTimeStamp;
+    private String endTimeStamp;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_viz);
+        barChart = findViewById(R.id.barChart);
+        lineChart = findViewById(R.id.lineChart);
+        chartSlider = findViewById(R.id.chartSlider);
+
+        graphLayoutSwitch = findViewById(R.id.graphLayoutSwitch);
 
         toolbar = findViewById(R.id.toolbar_viz);
         setSupportActionBar(toolbar);
+        habitDbHelper = new HabitDbHelper(this);
+        getHabitScores();
+        setupLineChart();
+        setupBarChart();
+        setupGraphSwitch();
+        setupChartSlider();
+
+
 
         Intent intent = getIntent();
         if (intent != null) {
@@ -110,6 +155,128 @@ public class VizActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void getHabitScores() {
+        Intent intent = getIntent();
+        if (intent != null && intent.hasExtra(EXTRA_SELECTED_HABIT_ID)) {
+            preselectedHabitId = intent.getIntExtra(EXTRA_SELECTED_HABIT_ID, -1);
+        }
+
+        habitScores = habitDbHelper.getHabitScoresByHabitIdAndTimeRange(preselectedHabitId, startTimeStamp, endTimeStamp);
+    }
+
+    private void setupBarChart() {
+        try {
+            ArrayList<String> timeStamps = new ArrayList<>();
+            habitScores.forEach(habitScore -> {
+                timeStamps.add(habitScore.getTimestamp());
+            });
+            ArrayList<BarEntry> entries = new ArrayList<>();
+
+            for (int i = 0; i < habitScores.size(); i++) {
+                entries.add(new BarEntry(i, habitScores.get(i).getScore()));
+            }
+
+            BarDataSet dataSet = new BarDataSet(entries, "Habit Scores");
+            BarData barData = new BarData(dataSet);
+            barData.setBarWidth(0.9f);
+
+            XAxis xAxis = barChart.getXAxis();
+            xAxis.setValueFormatter(new IndexAxisValueFormatter(timeStamps));
+            xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+            xAxis.setGranularity(1f);
+            xAxis.setLabelCount(timeStamps.size());
+            xAxis.setDrawGridLines(false);
+
+            barChart.setData(barData);
+            barChart.setFitBars(true); // make the x-axis fit exactly all bars
+            barChart.getDescription().setEnabled(false);
+            barChart.animateY(1000);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void setupLineChart() {
+        try {
+            ArrayList<String> timeStamps = new ArrayList<>();
+            habitScores.forEach(habitScore -> {
+                timeStamps.add(habitScore.getTimestamp());
+            });
+            ArrayList<Entry> entries = new ArrayList<>();
+
+            for (int i = 0; i < habitScores.size(); i++) {
+                entries.add(new Entry(i, habitScores.get(i).getScore()));
+            }
+
+            LineDataSet dataSet = new LineDataSet(entries, "Habit Scores");
+            LineData lineData = new LineData(dataSet);
+            lineChart.setData(lineData);
+
+            XAxis xAxis = lineChart.getXAxis();
+            xAxis.setValueFormatter(new IndexAxisValueFormatter(timeStamps));
+            xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+            xAxis.setGranularity(1f);
+            xAxis.setLabelCount(timeStamps.size());
+            xAxis.setDrawGridLines(false);
+
+            lineChart.getDescription().setEnabled(false);
+            lineChart.animateY(1000);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void setupGraphSwitch() {
+        graphLayoutSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                barChart.setVisibility(View.VISIBLE);
+                lineChart.setVisibility(View.GONE);
+            }else {
+                barChart.setVisibility(View.GONE);
+                lineChart.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
+    private void setupChartSlider() {
+        try {
+            chartSlider.setValueTo(habitScores.size());
+            chartSlider.setValues(0f, (float) habitScores.size());
+            ArrayList<String> timeStamps = new ArrayList<>();
+            for (int i = 0; i < habitScores.size(); i++) {
+                timeStamps.add(habitScores.get(i).getTimestamp());
+            }
+
+        chartSlider.setLabelFormatter(value -> {
+            int index = Math.round(value);
+            if (index >= 0 && index < timeStamps.size()) {
+                return timeStamps.get(index);
+            } else {
+                return "";
+            }
+        });
+
+        chartSlider.addOnChangeListener((slider, value, fromUser) -> {
+            List<Float> timeStampValues = slider.getValues();
+            int timeStampStart = Math.round(timeStampValues.get(0));
+            int timeStampEnd = Math.round(timeStampValues.get(1));
+
+            String timeStampStartLabel = timeStamps.get(timeStampStart - 1);
+            String timeStampEndLabel = timeStamps.get(timeStampEnd - 1);
+
+            startTimeStamp = timeStampStartLabel;
+            endTimeStamp = timeStampEndLabel;
+
+            getHabitScores();
+            setupLineChart();
+            setupBarChart();
+        });
+        }
+        catch (Exception e) {
+            Log.e("Failed", e.toString());
+        }
     }
 
     // Example placeholder for where you'd load data using the ID:

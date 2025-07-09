@@ -160,13 +160,17 @@ public class AddDataActivity extends AppCompatActivity {
 
         if (buttonViewData != null) {
             buttonViewData.setOnClickListener(v -> {
-                if (currentlySelectedHabitInSpinner != null) {
-                    Intent vizIntent = new Intent(AddDataActivity.this, VizActivity.class);
-                    vizIntent.putExtra(VizActivity.EXTRA_SELECTED_HABIT_NAME, currentlySelectedHabitInSpinner.getName());
-                    vizIntent.putExtra(VizActivity.EXTRA_SELECTED_HABIT_ID, currentlySelectedHabitInSpinner.getId());
-                    startActivity(vizIntent);
-                } else {
-                    Toast.makeText(this, "Please select a habit to view its data.", Toast.LENGTH_SHORT).show();
+                try {
+                    if (currentlySelectedHabitInSpinner != null) {
+                        Intent vizIntent = new Intent(AddDataActivity.this, VizActivity.class);
+                        vizIntent.putExtra(VizActivity.EXTRA_SELECTED_HABIT_NAME, currentlySelectedHabitInSpinner.getName());
+                        vizIntent.putExtra(VizActivity.EXTRA_SELECTED_HABIT_ID, currentlySelectedHabitInSpinner.getId());
+                        startActivity(vizIntent);
+                    } else {
+                        Toast.makeText(this, "Please select a habit to view its data.", Toast.LENGTH_SHORT).show();
+                    }
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
                 }
             });
         }
