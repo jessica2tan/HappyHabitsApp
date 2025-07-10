@@ -6,7 +6,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.Button;
+import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.Toast;
 
@@ -47,6 +47,19 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
     private Toolbar toolbar;
 
     @Override
+    public void onHabitClick(int position) {
+
+        if (habitList != null && position >= 0 && position < habitList.size()) {
+            Habit clickedHabit = habitList.get(position);
+            Log.d(TAG, "Habit clicked: " + clickedHabit.getName() + " at position " + position);
+
+            Toast.makeText(this, "Clicked: " + clickedHabit.getName(), Toast.LENGTH_SHORT).show();
+        } else {
+            Log.w(TAG, "onHabitClick: Invalid position or habitList is null/empty. Position: " + position);
+        }
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate: Starting");
@@ -64,7 +77,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         dbHelper = new HabitDbHelper(this);
         Log.d(TAG, "onCreate: dbHelper initialized");
 
-        // --- START: Unconditional Dummy Data Population (FOR DEVELOPMENT ONLY) ---
+        // Dummy data for development
         Log.d(TAG, "onCreate: Populating dummy scores (unconditionally for development).");
         try {
             DummyData.populateDummyScores(dbHelper);
@@ -73,7 +86,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             Log.e(TAG, "onCreate: Error populating dummy scores.", e);
             Toast.makeText(this, "Error populating dummy data.", Toast.LENGTH_SHORT).show();
         }
-        // --- END: Unconditional Dummy Data Population ---
+        // End dummy data
 
 
         drawerLayout = findViewById(R.id.drawer_layout);
@@ -83,42 +96,45 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         setSupportActionBar(toolbar);
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
                 this, drawerLayout, toolbar, R.string.nav_open, R.string.nav_close);
-        toggle.getDrawerArrowDrawable().setColor(getColor(R.color.white));
+        if (toolbar.getNavigationIcon() != null) {
+            toggle.getDrawerArrowDrawable().setColor(getColor(R.color.white));
+        }
         drawerLayout.addDrawerListener(toggle);
         toggle.syncState();
 
         navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
             @Override
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                if (item.getItemId() == R.id.nav_tutorial) {
+                int itemId = item.getItemId();
+                if (itemId == R.id.nav_tutorial) {
                     try {
                         startActivity(new Intent(getApplicationContext(), TrainingActivity1.class));
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to start TrainingActivity1", e);
                         Toast.makeText(HomeActivity.this, "Error opening tutorial.", Toast.LENGTH_SHORT).show();
                     }
-                } else if (item.getItemId() == R.id.nav_halo_chat) {
+                } else if (itemId == R.id.nav_halo_chat) {
                     try {
                         startActivity(new Intent(getApplicationContext(), AIConvActivity.class));
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to start AI Conversation Activity", e);
                         Toast.makeText(HomeActivity.this, "Error opening AI Conversation Activity.", Toast.LENGTH_SHORT).show();
                     }
-                } else if (item.getItemId() == R.id.nav_add_score) {
+                } else if (itemId == R.id.nav_add_score) {
                     try {
                         startActivity(new Intent(getApplicationContext(), AddDataActivity.class));
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to start Happy Life Score Activity", e);
                         Toast.makeText(HomeActivity.this, "Error opening Happy Life Score Activity.", Toast.LENGTH_SHORT).show();
                     }
-                } else if (item.getItemId() == R.id.nav_add_habit) {
+                } else if (itemId == R.id.nav_add_habit) {
                     try {
                         startActivity(new Intent(getApplicationContext(), AddHabitActivity.class));
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to start Add Habit Activity", e);
                         Toast.makeText(HomeActivity.this, "Error opening Add Habit Activity.", Toast.LENGTH_SHORT).show();
                     }
-                } else if (item.getItemId() == R.id.nav_reminders_pi) {
+                } else if (itemId == R.id.nav_reminders_pi) {
                     try {
                         Log.d(TAG, "Navigation drawer: Reminders & PI selected");
                         startActivity(new Intent(getApplicationContext(), RemindandPIActivity.class));
@@ -127,8 +143,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                         Toast.makeText(HomeActivity.this, "Error opening Reminders & PI.", Toast.LENGTH_SHORT).show();
                     }
                 }
-                // Add other navigation drawer item handling here if needed
-                drawerLayout.closeDrawer(GravityCompat.START); // Close drawer after selection
+                drawerLayout.closeDrawer(GravityCompat.START);
                 return true;
             }
         });
@@ -144,7 +159,6 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             }
         });
 
-        // Initialize and set OnClickListener for the AI Conversation
         imageViewAIConvNav = findViewById(R.id.imageViewAIConvNav);
         if (imageViewAIConvNav != null) {
             imageViewAIConvNav.setOnClickListener(new View.OnClickListener() {
@@ -161,6 +175,18 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 }
             });
             Log.d(TAG, "onCreate: imageViewAIConvNav listener set.");
+
+            // FUN ANIMATIONS!!!
+            imageViewAIConvNav.setAlpha(0f);
+            imageViewAIConvNav.setScaleX(0.1f);
+            imageViewAIConvNav.setScaleY(0.1f);
+            imageViewAIConvNav.post(new Runnable() {
+                @Override
+                public void run() {
+                    animateHaloImage();
+                }
+            });
+
         } else {
             Log.e(TAG, "onCreate: ImageView with ID 'imageViewAIConvNav' not found in activity_home.xml.");
         }
@@ -173,7 +199,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             Log.d(TAG, "onCreate: recyclerViewHomeHabits FOUND.");
             habitAdapter = new HabitHomeAdapter(this, habitList, this);
             Log.d(TAG, "onCreate: HabitHomeAdapter initialized.");
-            recyclerViewHomeHabits.setLayoutManager(new GridLayoutManager(this, 3)); // Adjust span count as needed
+            recyclerViewHomeHabits.setLayoutManager(new GridLayoutManager(this, 3));
             Log.d(TAG, "onCreate: LayoutManager set.");
             recyclerViewHomeHabits.setAdapter(habitAdapter);
             Log.d(TAG, "onCreate: Adapter set.");
@@ -195,8 +221,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 } else if (itemId == R.id.navigation_record_data) {
                     Log.d(TAG, "BottomNav: Record Data clicked");
                     try {
-                        Intent intent = new Intent(HomeActivity.this, AddDataActivity.class);
-                        startActivity(intent);
+                        startActivity(new Intent(HomeActivity.this, AddDataActivity.class));
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to start AddDataActivity for Record Data", e);
                         Toast.makeText(HomeActivity.this, "Error opening Record Data.", Toast.LENGTH_SHORT).show();
@@ -205,8 +230,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 } else if (itemId == R.id.navigation_add_habit) {
                     Log.d(TAG, "BottomNav: Add Habit clicked");
                     try {
-                        Intent intent = new Intent(HomeActivity.this, AddHabitActivity.class);
-                        startActivity(intent);
+                        startActivity(new Intent(HomeActivity.this, AddHabitActivity.class));
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to start AddHabitActivity", e);
                         Toast.makeText(HomeActivity.this, "Error opening Add Habit.", Toast.LENGTH_SHORT).show();
@@ -222,6 +246,28 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
 
         Log.d(TAG, "onCreate: Finished setup logic. Habits will be loaded in onResume.");
     }
+
+    private void animateHaloImage() {
+        if (imageViewAIConvNav == null) return;
+
+        long animationDuration = 1500L; // 1.5 seconds
+
+        imageViewAIConvNav.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .rotationBy(360f * 3) // Spin 3 full circles
+                .setInterpolator(new OvershootInterpolator(1.5f))
+                .setDuration(animationDuration)
+                .withEndAction(new Runnable() {
+                    @Override
+                    public void run() {
+                        Log.d(TAG, "Halo image animation finished.");
+                    }
+                })
+                .start();
+    }
+    // No more fun - animations over
 
     @Override
     protected void onResume() {
@@ -243,6 +289,34 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         new LoadHabitsTask(this).execute();
     }
 
+    @Override
+    public void onHabitClick(Habit clickedHabit) {
+        if (clickedHabit != null) {
+            Log.d(TAG, "Habit clicked: " + clickedHabit.getName() + " with ID: " + clickedHabit.getId());
+            Intent intent = new Intent(HomeActivity.this, AddDataActivity.class);
+            intent.putExtra(AddDataActivity.EXTRA_SELECTED_HABIT_ID, clickedHabit.getId());
+            intent.putExtra("HABIT_NAME", clickedHabit.getName());
+            startActivity(intent);
+        } else {
+            Log.e(TAG, "Clicked habit is null.");
+            Toast.makeText(this, "Error: Could not get habit details.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        Log.d(TAG, "onDestroy: Closing dbHelper if not null.");
+        if (dbHelper != null) {
+            dbHelper.close();
+        }
+        super.onDestroy();
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        return super.onOptionsItemSelected(item);
+    }
+
     private static class LoadHabitsTask extends AsyncTask<Void, Void, List<Habit>> {
         private WeakReference<HomeActivity> activityReference;
 
@@ -255,14 +329,15 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             HomeActivity activity = activityReference.get();
             if (activity == null || activity.isFinishing() || activity.dbHelper == null) {
                 Log.w(TAG, "HomeActivity.LoadHabitsTask: Activity/dbHelper null in doInBackground.");
-                return null;
+                return new ArrayList<>();
             }
             Log.d(TAG, "HomeActivity.LoadHabitsTask: Fetching all habits.");
             try {
-                return activity.dbHelper.getAllHabits();
+                List<Habit> habits = activity.dbHelper.getAllHabits();
+                return habits != null ? habits : new ArrayList<>();
             } catch (Exception e) {
                 Log.e(TAG, "HomeActivity.LoadHabitsTask: Error fetching habits in background.", e);
-                return null;
+                return new ArrayList<>();
             }
         }
 
@@ -278,68 +353,15 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 return;
             }
 
-            if (habits != null) {
-                Log.d(TAG, "HomeActivity.LoadHabitsTask: Habits loaded. Count: " + habits.size());
-                activity.habitList.clear();
-                activity.habitList.addAll(habits);
-                activity.habitAdapter.setHabits(activity.habitList);
-                Log.d(TAG, "HomeActivity.LoadHabitsTask: Adapter data updated for habits.");
-            } else {
-                Log.e(TAG, "HomeActivity.LoadHabitsTask: Failed to load habits (habits list is null or empty).");
-                activity.habitList.clear();
-                activity.habitAdapter.setHabits(activity.habitList);
-                if (activity.getApplicationContext() != null) {
-                    Toast.makeText(activity, "Could not load habits.", Toast.LENGTH_SHORT).show();
-                }
+            Log.d(TAG, "HomeActivity.LoadHabitsTask: Habits loaded. Count: " + habits.size());
+            activity.habitList.clear();
+            activity.habitList.addAll(habits);
+            activity.habitAdapter.setHabits(new ArrayList<>(activity.habitList));
+            Log.d(TAG, "HomeActivity.LoadHabitsTask: Adapter data updated for habits.");
+
+            if (habits.isEmpty() && activity.getApplicationContext() != null) {
+                Log.d(TAG, "HomeActivity.LoadHabitsTask: No habits were found or loaded.");
             }
         }
-    }
-
-    @Override
-    public void onHabitClick(Habit clickedHabit) {
-    if (clickedHabit != null) {
-    Log.d(TAG, "Habit clicked: " + clickedHabit.getName() + " with ID: " + clickedHabit.getId());
-    Intent intent = new Intent(HomeActivity.this, AddDataActivity.class);
-    intent.putExtra(AddDataActivity.EXTRA_SELECTED_HABIT_ID, clickedHabit.getId());
-    startActivity(intent);
-    } else {
-    Log.e(TAG, "Clicked habit is null.");
-    Toast.makeText(this, "Error: Could not get habit details.", Toast.LENGTH_SHORT).show();
-    }
-    }
-
-    @Override
-    public void onHabitClick(int position) {
-        if (position >= 0 && position < habitList.size()) {
-            Habit clickedHabit = habitList.get(position);
-            Log.d(TAG, "Habit clicked: " + clickedHabit.getName() + " with ID: " + clickedHabit.getId());
-            Intent intent = new Intent(HomeActivity.this, AddDataActivity.class);
-            intent.putExtra(AddDataActivity.EXTRA_SELECTED_HABIT_ID, clickedHabit.getId());
-            startActivity(intent);
-        } else {
-            Log.e(TAG, "Clicked habit at invalid position " + position);
-            Toast.makeText(this, "Error: Invalid habit selection.", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    @Override
-    protected void onDestroy() {
-        Log.d(TAG, "onDestroy: Closing dbHelper if not null.");
-        if (dbHelper != null) {
-            dbHelper.close();
-        }
-        super.onDestroy();
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        // The ActionBarDrawerToggle handles navigation drawer icon clicks.
-        // If you have other menu items in the toolbar's overflow menu, handle them here.
-        // Example:
-        // if (item.getItemId() == R.id.action_settings) {
-        //     // Handle settings action
-        //     return true;
-        // }
-        return super.onOptionsItemSelected(item);
     }
 }
