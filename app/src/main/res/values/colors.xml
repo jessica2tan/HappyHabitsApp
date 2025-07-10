@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
@@ -16,7 +15,13 @@
     <color name="olivine_scale">#8BB174</color>
     <color name="hunter_green">#3F6C51</color>
 
-
-
+    // app Theme colors
+    <color name="theme_darkgrey">#666666</color>
+    <color name="theme_yellow">#D9BC5F</color>
+    <color name="theme_blue">#84A2A1</color>
+    <color name="theme_green">#A2C394</color>
+    <color name="theme_pink">#BEB0A8</color>
+    <color name="theme_navy">#011935</color>
+    <color name="theme_offwhite">#F4F3EF</color>
 
 </resources>
