@@ -63,7 +63,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:menu="@menu/bottom_navigation_menu" />
 
-        <!-- ImageView for AI Conversation Navigation - CENTERED -->
         <ImageView
             android:id="@+id/imageViewAIConvNav"
             android:layout_width="204dp"
@@ -73,6 +72,7 @@
             android:focusable="true"
             android:padding="8dp"
             android:src="@drawable/halo"
+            android:background="@drawable/circular_ripple"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -88,3 +88,4 @@
         app:menu="@menu/navigation_menu" />
 
 </androidx.drawerlayout.widget.DrawerLayout>
+   
