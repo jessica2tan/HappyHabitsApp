@@ -4,8 +4,16 @@
     tools:ignore="HardcodedText">
 
     <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/icn_home"
+        android:title="Home" />
+    <item
         android:id="@+id/nav_halo_chat"
         android:title="Chat with Halo" />
+    <item
+        android:id="@+id/nav_edit_data"
+        android:title="Edit Score Data" />
+
     <item
         android:id="@+id/nav_add_score"
         android:title="Add Happy Life Entry" />
@@ -18,4 +26,5 @@
     <item
         android:id="@+id/nav_reminders_pi"
         android:title="@string/menu_reminders_pi" />
+
 </menu>

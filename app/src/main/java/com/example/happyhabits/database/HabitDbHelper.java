@@ -5,6 +5,7 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.provider.BaseColumns;
 import android.util.Log;
 
 import com.example.happyhabits.model.Habit;
@@ -305,6 +306,125 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         // db.close(); // Do not close the db here if the helper is managed by an Activity/Service
         return rowsAffected;
     }
+
+    // In HabitDbHelper.java
+
+// ... (other methods)
+
+    /**
+     * Retrieves a single HabitScore by its ID.
+     * @param scoreId The ID of the score to retrieve.
+     * @return The HabitScore object, or null if not found.
+     */
+    public HabitScore getScoreById(int scoreId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        HabitScore habitScore = null;
+
+        String selection = HabitContract.ScoreEntry._ID + " = ?";
+        String[] selectionArgs = { String.valueOf(scoreId) };
+
+        try {
+            cursor = db.query(
+                    HabitContract.ScoreEntry.TABLE_NAME,
+                    null, // All columns
+                    selection,
+                    selectionArgs,
+                    null, null, null
+            );
+
+            if (cursor != null && cursor.moveToFirst()) {
+                int id = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry._ID));
+                int habitIdFk = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_ID_FK));
+                String habitName = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_NAME));
+                int scoreValue = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_SCORE));
+                String explanation = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_EXPLANATION));
+                String timestamp = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_TIMESTAMP));
+                habitScore = new HabitScore(id, habitIdFk, habitName, scoreValue, explanation, timestamp);
+                Log.d(TAG, "getScoreById: Found score ID: " + id + " for habit: " + habitName);
+            } else {
+                Log.w(TAG, "getScoreById: No score found with ID: " + scoreId);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error while trying to get score by ID from database", e);
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+        }
+        return habitScore;
+    }
+
+
+    /**
+     * Deletes a specific score entry from the database.
+     *
+     * @param scoreId The ID of the score to delete.
+     * @return true if the score was deleted successfully, false otherwise.
+     */
+    public boolean deleteScore(int scoreId) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        String whereClause = BaseColumns._ID + " = ?";
+        String[] whereArgs = {String.valueOf(scoreId)};
+        int rowsDeleted = 0;
+
+        Log.d("HabitDbHelper_DEBUG", "Attempting to delete score with ID: " + scoreId);
+
+        try {
+            db.beginTransaction();
+            rowsDeleted = db.delete(HabitContract.ScoreEntry.TABLE_NAME, whereClause, whereArgs); // Use your actual table name
+            if (rowsDeleted > 0) {
+                db.setTransactionSuccessful();
+                Log.d("HabitDbHelper_DEBUG", "Successfully deleted " + rowsDeleted + " row(s) for score ID: " + scoreId);
+            } else {
+                Log.w("HabitDbHelper_DEBUG", "No rows deleted for score ID: " + scoreId + ". Score might not exist.");
+            }
+        } catch (Exception e) {
+            Log.e("HabitDbHelper_DEBUG", "Error deleting score with ID: " + scoreId, e);
+        } finally {
+            db.endTransaction();
+        }
+        return rowsDeleted > 0;
+    }
+
+    /**
+     * Updates an existing score in the database.
+     * @param scoreId The ID of the score to update.
+     * @param newScore The new score value.
+     * @param newExplanation The new explanation.
+     * @return The number of rows affected (should be 1 if successful, 0 otherwise).
+     */
+    public int updateScore(int scoreId, int newScore, String newExplanation) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(HabitContract.ScoreEntry.COLUMN_NAME_SCORE, newScore);
+        values.put(HabitContract.ScoreEntry.COLUMN_NAME_EXPLANATION, newExplanation);
+        // You might also want to update a "last_modified_timestamp" here if you add such a column
+
+        String selection = HabitContract.ScoreEntry._ID + " = ?";
+        String[] selectionArgs = { String.valueOf(scoreId) };
+
+        int rowsAffected = 0;
+        try {
+            rowsAffected = db.update(
+                    HabitContract.ScoreEntry.TABLE_NAME,
+                    values,
+                    selection,
+                    selectionArgs
+            );
+            if (rowsAffected > 0) {
+                Log.d(TAG, "updateScore: Successfully updated score ID: " + scoreId);
+            } else {
+                Log.w(TAG, "updateScore: Failed to update score ID: " + scoreId + ". Score not found or data unchanged.");
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "updateScore: Error updating score ID: " + scoreId, e);
+        }
+        return rowsAffected;
+    }
+
+// ... (rest of HabitDbHelper.java)
+
 
 
     // --- Helper Methods for Scores ---

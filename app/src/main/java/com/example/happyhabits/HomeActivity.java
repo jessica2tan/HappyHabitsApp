@@ -106,30 +106,36 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             @Override
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
                 int itemId = item.getItemId();
+                Intent intent = null; // Declare intent here to be used by multiple branches
+
                 if (itemId == R.id.nav_tutorial) {
                     try {
-                        startActivity(new Intent(getApplicationContext(), TrainingActivity1.class));
+                        intent = new Intent(getApplicationContext(), TrainingActivity1.class);
+                        startActivity(intent);
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to start TrainingActivity1", e);
                         Toast.makeText(HomeActivity.this, "Error opening tutorial.", Toast.LENGTH_SHORT).show();
                     }
                 } else if (itemId == R.id.nav_halo_chat) {
                     try {
-                        startActivity(new Intent(getApplicationContext(), AIConvActivity.class));
+                        intent = new Intent(getApplicationContext(), AIConvActivity.class);
+                        startActivity(intent);
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to start AI Conversation Activity", e);
                         Toast.makeText(HomeActivity.this, "Error opening AI Conversation Activity.", Toast.LENGTH_SHORT).show();
                     }
                 } else if (itemId == R.id.nav_add_score) {
                     try {
-                        startActivity(new Intent(getApplicationContext(), AddDataActivity.class));
+                        intent = new Intent(getApplicationContext(), AddDataActivity.class);
+                        startActivity(intent);
                     } catch (Exception e) {
-                        Log.e(TAG, "Failed to start Happy Life Score Activity", e);
+                        Log.e(TAG, "Failed to start AddDataActivity (Happy Life Score)", e); // Clarified log
                         Toast.makeText(HomeActivity.this, "Error opening Happy Life Score Activity.", Toast.LENGTH_SHORT).show();
                     }
                 } else if (itemId == R.id.nav_add_habit) {
                     try {
-                        startActivity(new Intent(getApplicationContext(), AddHabitActivity.class));
+                        intent = new Intent(getApplicationContext(), AddHabitActivity.class);
+                        startActivity(intent);
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to start Add Habit Activity", e);
                         Toast.makeText(HomeActivity.this, "Error opening Add Habit Activity.", Toast.LENGTH_SHORT).show();
@@ -137,12 +143,24 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 } else if (itemId == R.id.nav_reminders_pi) {
                     try {
                         Log.d(TAG, "Navigation drawer: Reminders & PI selected");
-                        startActivity(new Intent(getApplicationContext(), RemindandPIActivity.class));
+                        intent = new Intent(getApplicationContext(), RemindandPIActivity.class);
+                        startActivity(intent);
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to start RemindandPIActivity", e);
                         Toast.makeText(HomeActivity.this, "Error opening Reminders & PI.", Toast.LENGTH_SHORT).show();
                     }
                 }
+                else if (itemId == R.id.nav_edit_data) {
+                    try {
+                        Log.d(TAG, "Navigation drawer: Edit Data selected from HomeActivity");
+                        intent = new Intent(getApplicationContext(), EditDataActivity.class);
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        Log.e(TAG, "Failed to start EditDataActivity", e);
+                        Toast.makeText(HomeActivity.this, "Error opening Edit Score Data.", Toast.LENGTH_SHORT).show();
+                    }
+                }
+
                 drawerLayout.closeDrawer(GravityCompat.START);
                 return true;
             }

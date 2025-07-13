@@ -38,7 +38,16 @@
         <activity android:name=".AddDataActivity" />
         <activity android:name=".VizActivity" />
         <activity android:name=".AIConvActivity" />
+        <activity android:name=".EditDataActivity" />
         <activity android:name=".RemindandPIActivity" />
+        <activity
+            android:name=".UpdateScoreActivity"
+            android:label="Update Score"
+            android:parentActivityName=".EditDataActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".EditDataActivity" />
+        </activity>
 
         <receiver
             android:name=".alarms.AlarmReceiver"

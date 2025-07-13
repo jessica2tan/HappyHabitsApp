@@ -8,7 +8,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout; // Import FrameLayout
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
@@ -18,12 +18,11 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.lifecycle.ViewModelProvider; // Import ViewModelProvider
-import androidx.lifecycle.ViewModel;          // Import ViewModel
-import androidx.lifecycle.MutableLiveData;  // Import MutableLiveData
-import androidx.lifecycle.Observer;        // Import Observer
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
 
-// Import your AI classes
 import com.example.happyhabits.ai.HabitAnalyzerAgent;
 import com.example.happyhabits.ai.AnalysisResult;
 
@@ -34,11 +33,6 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-// Import kotlinx.coroutines if your AI agent uses them (it does)
-// For Java, you'd typically handle this within the ViewModel with LiveData or callbacks.
-// The HabitAnalyzerAgent is in Kotlin, so its suspend functions are handled by Kotlin coroutines.
-// The ViewModel will bridge this.
 
 public class AddDataActivity extends AppCompatActivity {
 
