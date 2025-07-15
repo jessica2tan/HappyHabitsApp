@@ -16,7 +16,7 @@
 
     <item
         android:id="@+id/navigation_add_habit"
-        android:icon="@drawable/icn_add_circle"
+        android:icon="@drawable/icn_plus_circle"
     android:title="Add Habit"
     app:showAsAction="ifRoom" />
 </menu>

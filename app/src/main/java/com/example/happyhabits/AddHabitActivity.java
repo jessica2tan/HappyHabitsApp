@@ -23,7 +23,7 @@ public class AddHabitActivity extends AppCompatActivity {
     private static final String TAG = "AddHabitActivity";
 
     private EditText editTextHabitName;
-    private Spinner spinnerHabitViz;
+    private Spinner spinnerHabitViz; // This is the problematic spinner
     private EditText editTextHabitDescription;
     private EditText editTextHabitGoal;
     private Spinner spinnerHabitIcon;
@@ -47,6 +47,7 @@ public class AddHabitActivity extends AppCompatActivity {
 
         dbHelper = new HabitDbHelper(this);
 
+        // Initialize all views from the layout
         editTextHabitName = findViewById(R.id.editTextHabitName);
         editTextHabitDescription = findViewById(R.id.editTextHabitDescription);
         editTextHabitGoal = findViewById(R.id.editTextHabitGoal);
@@ -55,40 +56,42 @@ public class AddHabitActivity extends AppCompatActivity {
         buttonSaveHabit = findViewById(R.id.buttonSaveHabit);
         buttonCancelAddHabit = findViewById(R.id.buttonCancelAddHabit);
 
+        // *** THIS IS THE CRITICAL PART - Ensure spinnerHabitViz is initialized ***
+        spinnerHabitViz = findViewById(R.id.spinnerHabitViz); // <<<=== ADD THIS LINE IF MISSING, OR VERIFY THE ID
+
+        // Check if spinnerHabitViz was found. If not, the ID in your XML is likely wrong.
+        if (spinnerHabitViz == null) {
+            Log.e(TAG, "FATAL ERROR: spinnerHabitViz not found. Check R.id.spinnerHabitViz in activity_add_habit.xml");
+            Toast.makeText(this, "Error: Visualization spinner component is missing.", Toast.LENGTH_LONG).show();
+            // Optionally, you could finish the activity if this is a critical component
+            // finish();
+            // return; // Prevent further execution that relies on this spinner
+        }
+
+
         // Initialize spinners first, then potentially populate them
-        setupVizSpinner();
+        setupVizSpinner(); // Now it's safe to call this
         setupIconSpinner();
 
         // Check if we are in edit mode or add mode
         if (getIntent().hasExtra(EXTRA_EDIT_HABIT_ID)) {
             currentHabitId = getIntent().getIntExtra(EXTRA_EDIT_HABIT_ID, -1);
             if (currentHabitId != -1) {
-                // We are in edit mode
-                setTitle("Edit Habit"); // Optional: Change activity title
-                buttonSaveHabit.setText("Update Habit"); // Optional: Change button text
+                setTitle("Edit Habit");
+                buttonSaveHabit.setText("Update Habit");
                 Log.d(TAG, "Edit mode for Habit ID: " + currentHabitId);
                 loadHabitData(currentHabitId);
             } else {
-                // ID was passed as -1, treat as add mode
                 setTitle("Add New Habit");
                 buttonSaveHabit.setText("Save Habit");
                 Log.d(TAG, "Add mode (invalid ID received).");
+                setDefaultSpinnerSelectionsForAddMode(); // Helper method for clarity
             }
         } else {
-            // No ID passed, we are in add mode
             setTitle("Add New Habit");
             buttonSaveHabit.setText("Save Habit");
             Log.d(TAG, "Add mode (no ID received).");
-            // Set default selections for spinners in add mode if not already set by setup methods
-            if (vizTypesArray != null && vizTypesArray.length > 0 && selectedVizType == null) {
-                selectedVizType = vizTypesArray[0]; // Default to first viz type
-                spinnerHabitViz.setSelection(0);
-            }
-            if (!availableIconNames.isEmpty() && selectedIconName == null) {
-                selectedIconName = availableIconNames.get(0); // Default to first icon
-                spinnerHabitIcon.setSelection(0);
-                updateIconPreview(selectedIconName);
-            }
+            setDefaultSpinnerSelectionsForAddMode(); // Helper method for clarity
         }
 
         buttonSaveHabit.setOnClickListener(v -> saveOrUpdateHabit());
@@ -99,21 +102,33 @@ public class AddHabitActivity extends AppCompatActivity {
         });
     }
 
+    private void setDefaultSpinnerSelectionsForAddMode() {
+        if (spinnerHabitViz != null && vizTypesArray != null && vizTypesArray.length > 0 && selectedVizType == null) {
+            selectedVizType = vizTypesArray[0]; // Default to first viz type
+            spinnerHabitViz.setSelection(0);
+        }
+        if (spinnerHabitIcon != null && availableIconNames != null && !availableIconNames.isEmpty() && selectedIconName == null) {
+            selectedIconName = availableIconNames.get(0); // Default to first icon
+            spinnerHabitIcon.setSelection(0);
+            updateIconPreview(selectedIconName);
+        }
+    }
+
+
     private void loadHabitData(int habitId) {
-        Habit habit = dbHelper.getHabitById(habitId); // You will need to create this method in HabitDbHelper
+        Habit habit = dbHelper.getHabitById(habitId);
         if (habit != null) {
             editTextHabitName.setText(habit.getName());
             editTextHabitDescription.setText(habit.getDescription());
             editTextHabitGoal.setText(habit.getGoal());
 
-            // Set spinner selections for vizType
-            if (vizTypesArray != null) {
+            if (spinnerHabitViz != null && vizTypesArray != null) { // Null check for safety
                 int vizPosition = Arrays.asList(vizTypesArray).indexOf(habit.getVizType());
                 if (vizPosition >= 0) {
                     spinnerHabitViz.setSelection(vizPosition);
-                    selectedVizType = habit.getVizType(); // Explicitly set selectedVizType
+                    selectedVizType = habit.getVizType();
                 } else {
-                    Log.w(TAG, "Viz type from DB ('" + habit.getVizType() + "') not found in spinner options. Defaulting.");
+                    Log.w(TAG, "Viz type from DB ('" + habit.getVizType() + "') not found. Defaulting.");
                     if (vizTypesArray.length > 0) {
                         spinnerHabitViz.setSelection(0);
                         selectedVizType = vizTypesArray[0];
@@ -121,35 +136,40 @@ public class AddHabitActivity extends AppCompatActivity {
                 }
             }
 
-
-            // Set spinner selections for iconName
-            if (availableIconNames != null && !availableIconNames.isEmpty()) {
+            if (spinnerHabitIcon != null && availableIconNames != null && !availableIconNames.isEmpty()) { // Null check
                 int iconPosition = availableIconNames.indexOf(habit.getImageResourceName());
                 if (iconPosition >= 0) {
                     spinnerHabitIcon.setSelection(iconPosition);
                     selectedIconName = habit.getImageResourceName();
                     updateIconPreview(selectedIconName);
                 } else {
-                    Log.w(TAG, "Icon name from DB ('" + habit.getImageResourceName() + "') not found in spinner options. Defaulting.");
-                    spinnerHabitIcon.setSelection(0); // Default to the first icon
-                    selectedIconName = availableIconNames.get(0);
-                    updateIconPreview(selectedIconName);
+                    Log.w(TAG, "Icon name from DB ('" + habit.getImageResourceName() + "') not found. Defaulting.");
+                    if (!availableIconNames.isEmpty()) { // Ensure not empty before getting 0
+                        spinnerHabitIcon.setSelection(0);
+                        selectedIconName = availableIconNames.get(0);
+                        updateIconPreview(selectedIconName);
+                    }
                 }
             }
         } else {
             Toast.makeText(this, "Error loading habit details.", Toast.LENGTH_SHORT).show();
             Log.e(TAG, "Could not load habit with ID: " + habitId + ". Finishing activity.");
-            finish(); // Finish if habit can't be loaded
+            finish();
         }
     }
 
     private void setupVizSpinner() {
-        // Defined vizTypesArray at class level for use in loadHabitData
-        vizTypesArray = new String[]{"line", "bar"}; // Consider moving to R.array.viz_types if you use it elsewhere
+        // Ensure spinnerHabitViz is not null before proceeding
+        if (spinnerHabitViz == null) {
+            Log.e(TAG, "setupVizSpinner: spinnerHabitViz is null. Cannot setup adapter.");
+            return; // Exit if the spinner wasn't found
+        }
+
+        vizTypesArray = new String[]{"line", "bar"};
         ArrayAdapter<String> vizAdapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item, vizTypesArray);
         vizAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerHabitViz.setAdapter(vizAdapter);
+        spinnerHabitViz.setAdapter(vizAdapter); // This line was causing the crash
 
         spinnerHabitViz.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -160,20 +180,30 @@ public class AddHabitActivity extends AppCompatActivity {
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
-                if (vizTypesArray.length > 0) {
+                if (vizTypesArray != null && vizTypesArray.length > 0) {
                     selectedVizType = vizTypesArray[0]; // Default
+                } else {
+                    selectedVizType = null; // Or handle as an error
                 }
             }
         });
-        // Set initial selection only if not in edit mode (handled by loadHabitData later)
-        // And ensure it's not overriding a value already set by loadHabitData if onCreate logic flow changes
-        if (currentHabitId == -1 && vizTypesArray.length > 0) {
-            spinnerHabitViz.setSelection(0); // Default selection for add mode
-            selectedVizType = vizTypesArray[0];
-        }
+
+        // Initial selection for add mode is now handled in setDefaultSpinnerSelectionsForAddMode
+        // or by loadHabitData for edit mode.
+        // This specific block can be simplified or removed if defaults are robustly set elsewhere.
+        // if (currentHabitId == -1 && vizTypesArray.length > 0 && selectedVizType == null) {
+        //     spinnerHabitViz.setSelection(0);
+        //     selectedVizType = vizTypesArray[0];
+        // }
     }
 
     private void setupIconSpinner() {
+        // Ensure spinnerHabitIcon is not null before proceeding
+        if (spinnerHabitIcon == null) {
+            Log.e(TAG, "setupIconSpinner: spinnerHabitIcon is null. Cannot setup adapter.");
+            return; // Exit if the spinner wasn't found
+        }
+
         availableIconNames = Arrays.asList(
                 "icon1", "icon2", "icon3", "icon4",
                 "icon5", "icon6", "icon7"
@@ -203,23 +233,23 @@ public class AddHabitActivity extends AppCompatActivity {
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
-                if (!availableIconNames.isEmpty()) {
+                if (availableIconNames != null && !availableIconNames.isEmpty()) {
                     selectedIconName = availableIconNames.get(0);
                     updateIconPreview(selectedIconName);
+                } else {
+                    selectedIconName = null; // or handle as an error
                 }
             }
         });
-
-        // Set initial selection only if not in edit mode (handled by loadHabitData later)
-        // And ensure it's not overriding a value already set by loadHabitData if onCreate logic flow changes
-        if (currentHabitId == -1 && !availableIconNames.isEmpty()) {
-            spinnerHabitIcon.setSelection(0); // Default selection for add mode
-            selectedIconName = availableIconNames.get(0);
-            updateIconPreview(selectedIconName);
-        }
+        // Initial selection for add mode is now handled in setDefaultSpinnerSelectionsForAddMode
+        // or by loadHabitData for edit mode.
     }
 
     private void updateIconPreview(String iconName) {
+        if (imageViewIconPreview == null) { // Safety check
+            Log.w(TAG, "imageViewIconPreview is null in updateIconPreview");
+            return;
+        }
         if (iconName != null && !iconName.isEmpty()) {
             int imageResourceId = getResources().getIdentifier(iconName, "drawable", getPackageName());
             if (imageResourceId != 0) {
@@ -227,17 +257,24 @@ public class AddHabitActivity extends AppCompatActivity {
                 imageViewIconPreview.setVisibility(View.VISIBLE);
             } else {
                 Log.w(TAG, "Drawable resource not found for preview: " + iconName);
-                imageViewIconPreview.setImageResource(android.R.color.darker_gray);
+                imageViewIconPreview.setImageResource(android.R.color.darker_gray); // Placeholder
                 imageViewIconPreview.setVisibility(View.VISIBLE);
             }
         } else {
             imageViewIconPreview.setImageResource(android.R.color.transparent);
-            imageViewIconPreview.setVisibility(View.GONE); // Hide if no icon/transparent
+            imageViewIconPreview.setVisibility(View.GONE);
         }
     }
 
-    // Renamed from saveHabit to be more descriptive
     private void saveOrUpdateHabit() {
+        // Ensure critical views are not null before trying to get text
+        if (editTextHabitName == null || editTextHabitDescription == null || editTextHabitGoal == null ||
+                spinnerHabitViz == null || spinnerHabitIcon == null) {
+            Toast.makeText(this, "Error: UI components not initialized.", Toast.LENGTH_LONG).show();
+            Log.e(TAG, "saveOrUpdateHabit: One or more UI components are null.");
+            return;
+        }
+
         String name = editTextHabitName.getText().toString().trim();
         String description = editTextHabitDescription.getText().toString().trim();
         String goal = editTextHabitGoal.getText().toString().trim();
@@ -248,60 +285,51 @@ public class AddHabitActivity extends AppCompatActivity {
             return;
         }
 
+        // Check selectedVizType (already derived from spinner selection or default)
         if (selectedVizType == null || selectedVizType.isEmpty()) {
             Toast.makeText(this, "Please select a visualization type.", Toast.LENGTH_SHORT).show();
-            // Attempt to set a default if none was somehow selected and vizTypesArray exists
-            if (vizTypesArray != null && vizTypesArray.length > 0) {
-                spinnerHabitViz.setSelection(0);
-                selectedVizType = vizTypesArray[0];
-                Log.w(TAG, "Defaulted viz type because it was null/empty during save.");
+            // Attempt to set a default if spinner is available and has items
+            if (spinnerHabitViz.getAdapter() != null && spinnerHabitViz.getAdapter().getCount() > 0) {
+                spinnerHabitViz.setSelection(0); // This might trigger onItemSelected
+                selectedVizType = (String) spinnerHabitViz.getItemAtPosition(0); // Re-assign if needed
+                Log.w(TAG, "Defaulted viz type during save because it was null/empty.");
             } else {
-                Log.e(TAG, "Cannot save, viz type is null and no defaults available.");
+                Log.e(TAG, "Cannot save, viz type is null and no defaults available from spinner.");
                 return;
             }
         }
 
+        // Check selectedIconName (already derived from spinner selection or default)
         if (selectedIconName == null || selectedIconName.isEmpty()) {
             Toast.makeText(this, "Please select an icon.", Toast.LENGTH_SHORT).show();
-            // Attempt to set a default if none was somehow selected and availableIconNames exists
-            if (availableIconNames != null && !availableIconNames.isEmpty()) {
-                spinnerHabitIcon.setSelection(0);
-                selectedIconName = availableIconNames.get(0);
+            if (spinnerHabitIcon.getAdapter() != null && spinnerHabitIcon.getAdapter().getCount() > 0) {
+                spinnerHabitIcon.setSelection(0); // This might trigger onItemSelected
+                selectedIconName = availableIconNames.get(0); // Re-assign if needed
                 updateIconPreview(selectedIconName);
-                Log.w(TAG, "Defaulted icon name because it was null/empty during save.");
+                Log.w(TAG, "Defaulted icon name during save because it was null/empty.");
             } else {
-                Log.e(TAG, "Cannot save, icon name is null and no defaults available.");
+                Log.e(TAG, "Cannot save, icon name is null and no defaults available from spinner.");
                 return;
             }
         }
 
         if (currentHabitId != -1) {
-            // Update existing habit
             Log.d(TAG, "Attempting to update habit ID: " + currentHabitId + ". Name: " + name + ", Viz: " + selectedVizType + ", Icon: " + selectedIconName);
-            // You'll need an updateHabit method in HabitDbHelper.
-            // It should return the number of rows affected (e.g., 1 if successful, 0 if not).
             int rowsAffected = dbHelper.updateHabit(currentHabitId, name, selectedVizType, description, goal, selectedIconName);
-
             if (rowsAffected > 0) {
                 Toast.makeText(this, "Habit updated successfully!", Toast.LENGTH_LONG).show();
-                Log.d(TAG, "Habit updated successfully. ID: " + currentHabitId);
-                finish(); // Go back to the previous screen
+                finish();
             } else {
-                Toast.makeText(this, "Error updating habit. No rows affected or DB error.", Toast.LENGTH_LONG).show();
-                Log.e(TAG, "Error updating habit ID: " + currentHabitId + ". Rows affected: " + rowsAffected);
+                Toast.makeText(this, "Error updating habit.", Toast.LENGTH_LONG).show();
             }
         } else {
-            // Insert new habit (existing logic)
             Log.d(TAG, "Attempting to save new habit. Name: " + name + ", Viz: " + selectedVizType + ", Icon: " + selectedIconName);
             long newRowId = dbHelper.insertHabit(name, selectedVizType, description, goal, selectedIconName);
-
             if (newRowId != -1) {
-                Toast.makeText(this, "Habit saved with ID: " + newRowId, Toast.LENGTH_LONG).show();
-                Log.d(TAG, "Habit saved successfully. Name: " + name + ", Viz: " + selectedVizType + ", Icon: " + selectedIconName);
-                finish(); // Go back to the previous screen
+                Toast.makeText(this, "Habit saved!", Toast.LENGTH_LONG).show();
+                finish();
             } else {
                 Toast.makeText(this, "Error saving habit.", Toast.LENGTH_LONG).show();
-                Log.e(TAG, "Error saving new habit to database.");
             }
         }
     }

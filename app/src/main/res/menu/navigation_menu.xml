@@ -9,21 +9,27 @@
         android:title="Home" />
     <item
         android:id="@+id/nav_halo_chat"
+        android:icon="@drawable/icn_ring"
         android:title="Chat with Halo" />
     <item
         android:id="@+id/nav_add_habit"
-        android:title="Add New Habit" />
+        android:icon="@drawable/icn_plus_circle"
+        android:title="Create New Habit" />
     <item
         android:id="@+id/nav_add_score"
-        android:title="Add Happy Life Entry" />
+        android:icon="@drawable/icn_plus"
+        android:title="Add Habit Score" />
     <item
         android:id="@+id/nav_edit_data"
-        android:title="Edit Score Data" />
+        android:icon="@drawable/icn_edit"
+        android:title="Edit Habit Score" />
     <item
         android:id="@+id/nav_tutorial"
-        android:title="Tutorial" />
+        android:icon="@drawable/icn_learn"
+        android:title="Training" />
     <item
         android:id="@+id/nav_reminders_pi"
-        android:title="@string/menu_reminders_pi" />
+        android:icon="@drawable/icn_person"
+        android:title="Personal Info" />
 
 </menu>

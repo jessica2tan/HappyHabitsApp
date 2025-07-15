@@ -1,97 +1,109 @@
-    <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
-        xmlns:tools="http://schemas.android.com/tools"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".AddHabitActivity">
+
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        tools:context=".AddHabitActivity">
+        android:layout_above="@+id/bottom_navigation_add_habit">
 
-        <ScrollView
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_above="@+id/bottom_navigation_add_habit">
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <EditText
+                android:id="@+id/editTextHabitName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Habit Name"
+                android:inputType="textCapWords"
+                android:layout_marginBottom="8dp"/>
+
+            <EditText
+                android:id="@+id/editTextHabitDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Description"
+                android:inputType="textCapSentences|textMultiLine"
+                android:minLines="2"
+                android:gravity="top"
+                android:layout_marginBottom="8dp"/>
+
+            <EditText
+                android:id="@+id/editTextHabitGoal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Goal (Optional)"
+                android:inputType="textCapSentences"
+                android:layout_marginBottom="16dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Select Visualization Type:"
+                android:textSize="16sp"/>
+
+            <Spinner
+                android:id="@+id/spinnerHabitViz"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Select Icon:"
+                android:textSize="16sp"/>
+
+            <Spinner
+                android:id="@+id/spinnerHabitIcon"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"/>
+
+            <ImageView
+                android:id="@+id/imageViewIconPreview"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="16dp"
+                android:contentDescription="Selected Icon Preview"
+                tools:srcCompat="@drawable/ic_launcher_foreground" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:orientation="horizontal"
+                android:gravity="center_horizontal">
 
-                <EditText
-                    android:id="@+id/editTextHabitName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Habit Name"
-                    android:inputType="textCapWords"
-                    android:layout_marginBottom="8dp"/>
-
-                <EditText
-                    android:id="@+id/editTextHabitDescription"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Description"
-                    android:inputType="textCapSentences|textMultiLine"
-                    android:minLines="2"
-                    android:gravity="top"
-                    android:layout_marginBottom="8dp"/>
-
-                <EditText
-                    android:id="@+id/editTextHabitGoal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Goal (Optional)"
-                    android:inputType="textCapSentences"
-                    android:layout_marginBottom="16dp"/>
-
-                <TextView
+                <Button
+                    android:id="@+id/buttonSaveHabit"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Select Icon:"
-                    android:textSize="16sp"/>
+                    android:text="Save Habit"
+                    android:backgroundTint="@color/oxford_blue"
+                    android:layout_marginEnd="16dp"/>
 
-                <Spinner
-                    android:id="@+id/spinnerHabitIcon"
-                    android:layout_width="match_parent"
+                <Button
+                    android:id="@+id/buttonCancelAddHabit"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"/>
-
-                <ImageView
-                    android:id="@+id/imageViewIconPreview"
-                    android:layout_width="72dp"
-                    android:layout_height="72dp"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginBottom="16dp"
-                    android:contentDescription="Selected Icon Preview"
-                    tools:srcCompat="@drawable/ic_launcher_foreground" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_horizontal">
-
-                    <Button
-                        android:id="@+id/buttonSaveHabit"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Save Habit"
-                        android:backgroundTint="@color/oxford_blue"
-                        android:layout_marginEnd="16dp"/>
-
-                    <Button
-                        android:id="@+id/buttonCancelAddHabit"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Cancel"
-                        android:backgroundTint="@color/oxford_blue"/>
-                </LinearLayout>
+                    android:text="Cancel"
+                    android:backgroundTint="@color/oxford_blue"/>
             </LinearLayout>
-        </ScrollView>
+        </LinearLayout>
+    </ScrollView>
 
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottom_navigation_add_habit"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true"
-            app:menu="@menu/bottom_navigation_menu" /> <!-- Make sure you have this menu resource -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation_add_habit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        app:menu="@menu/bottom_navigation_menu" /> <!-- Make sure you have this menu resource -->
 
-    </RelativeLayout>
+</RelativeLayout>
