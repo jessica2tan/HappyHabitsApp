@@ -18,6 +18,7 @@
     // app Theme colors
     <color name="theme_darkgrey">#666666</color>
     <color name="theme_yellow">#D9BC5F</color>
+    <color name="theme_orange">#CE8964</color>
     <color name="theme_blue">#84A2A1</color>
     <color name="theme_green">#A2C394</color>
     <color name="theme_pink">#BEB0A8</color>
