@@ -101,8 +101,11 @@ dependencies {
     // Lifecycle KTX for lifecycleScope (recommended for coroutines in Activities/Fragments)
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.2")
 
-
+    // Data Visualization dependency
     implementation(libs.mpandroidchart)
     //RecyclerView dependency
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+
+    // Typewriter effect dependency
+    implementation("com.github.NitishGadangi:TypeWriter-TextView:v1.3")
 }

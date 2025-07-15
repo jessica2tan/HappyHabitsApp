@@ -30,7 +30,14 @@ import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.google.android.material.slider.RangeSlider;
 
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 public class VizActivity extends AppCompatActivity {
@@ -170,7 +177,7 @@ public class VizActivity extends AppCompatActivity {
         try {
             ArrayList<String> timeStamps = new ArrayList<>();
             habitScores.forEach(habitScore -> {
-                timeStamps.add(habitScore.getTimestamp());
+                timeStamps.add(dateFormatter(habitScore.getTimestamp()));
             });
             ArrayList<BarEntry> entries = new ArrayList<>();
 
@@ -202,7 +209,7 @@ public class VizActivity extends AppCompatActivity {
         try {
             ArrayList<String> timeStamps = new ArrayList<>();
             habitScores.forEach(habitScore -> {
-                timeStamps.add(habitScore.getTimestamp());
+                timeStamps.add(dateFormatter(habitScore.getTimestamp()));
             });
             ArrayList<Entry> entries = new ArrayList<>();
 
@@ -279,6 +286,28 @@ public class VizActivity extends AppCompatActivity {
         }
     }
 
+    private String dateFormatter(String timestamp) {
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            Date date = sdf.parse(timestamp);
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(date);
+            int month = cal.get(Calendar.MONTH) + 1;
+            int day = cal.get(Calendar.DAY_OF_MONTH);
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.append(month);
+            stringBuilder.append('/');
+            stringBuilder.append(day);
+            String dateString = stringBuilder.toString();
+            return dateString;
+
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+}
+
     // Example placeholder for where you'd load data using the ID:
     // private void loadDataForHabit(int habitId) {
     //     if (habitId == -1) {
@@ -289,4 +318,3 @@ public class VizActivity extends AppCompatActivity {
     //     Log.d(TAG, "Would now load data for habit ID: " + habitId);
     //     // ... your data loading logic here ...
     // }
-}

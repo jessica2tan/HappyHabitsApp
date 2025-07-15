@@ -96,10 +96,10 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         setSupportActionBar(toolbar);
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
                 this, drawerLayout, toolbar, R.string.nav_open, R.string.nav_close);
+                toggle.getDrawerArrowDrawable().setColor(getColor(R.color.white));
         if (toolbar.getNavigationIcon() != null) {
-            toggle.getDrawerArrowDrawable().setColor(getColor(R.color.white));
+            drawerLayout.addDrawerListener(toggle);
         }
-        drawerLayout.addDrawerListener(toggle);
         toggle.syncState();
 
         navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {

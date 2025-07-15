@@ -109,7 +109,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
             habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_VIZ, "bar");
             habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION, "Track the amount of water on a daily basis");
             habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_GOAL, "Maintain a steady average of 3-4 bottles of water per day");
-            habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME, "icn_heart");
+            habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME, "icn_water");
             db.insert(HabitContract.HabitEntry.TABLE_NAME, null, habit3Values);
 
             db.setTransactionSuccessful();

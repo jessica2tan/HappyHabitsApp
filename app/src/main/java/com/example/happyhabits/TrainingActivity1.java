@@ -8,14 +8,19 @@ import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.nitish.typewriterview.TypeWriterView;
+
 public class TrainingActivity1 extends AppCompatActivity {
     private Button activityOneNextButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         setContentView(R.layout.activity_train_1);
+
+        TypeWriterView typeWriterView = findViewById(R.id.training_1_typeWriter);
+
+        typeWriterView.animateText(getResources().getString(R.string.halo_intro_tutorial));
 
         activityOneNextButton = findViewById(R.id.activityTrain1lNextBtn);
 

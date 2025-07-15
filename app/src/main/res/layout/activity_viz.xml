@@ -44,7 +44,7 @@
             android:id="@+id/graphLayoutSwitch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Bar / Linear Chart"/>
+            android:text="Linear / Bar Chart"/>
 
         <FrameLayout
             android:layout_width="match_parent"

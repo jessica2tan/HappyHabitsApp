@@ -2,10 +2,11 @@
     <!-- Base application theme. -->
     <style name="Base.Theme.HappyHabits" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
-        <item name="colorPrimary">@color/oxford_blue</item>
-        <item name="colorSecondary">@color/white</item>
+        <item name="colorPrimary">@color/theme_navy</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:windowBackground">@color/theme_offwhite</item>
+
+
     </style>
-
-
     <style name="Theme.HappyHabits" parent="Base.Theme.HappyHabits" />
 </resources>
