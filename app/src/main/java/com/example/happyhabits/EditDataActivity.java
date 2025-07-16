@@ -79,9 +79,7 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
 
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
                 this, drawerLayoutEditData, toolbarEditData, R.string.nav_open, R.string.nav_close);
-        if (toolbarEditData.getNavigationIcon() != null) {
-            toggle.getDrawerArrowDrawable().setColor(ContextCompat.getColor(this, R.color.white));
-        }
+        toggle.getDrawerArrowDrawable().setColor(ContextCompat.getColor(this, R.color.white));
         drawerLayoutEditData.addDrawerListener(toggle);
         toggle.syncState();
 

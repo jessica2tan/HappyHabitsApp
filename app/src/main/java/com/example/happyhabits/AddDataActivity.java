@@ -120,26 +120,46 @@ public class AddDataActivity extends AppCompatActivity {
         drawerToggle.syncState(); // This displays the hamburger icon
         drawerToggle.getDrawerArrowDrawable().setColor(getResources().getColor(R.color.white));
 
-        // Set a listener for navigation item clicks in the drawer
-        navigationView.setNavigationItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            // Handle navigation view item clicks here.
-            // Example:
-            if (itemId == R.id.nav_home) { // Assuming you have nav_home in your menu
-                Intent homeIntent = new Intent(AddDataActivity.this, HomeActivity.class);
-                homeIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(homeIntent);
-                finish(); // Optional: finish current activity
-            } else if (itemId == R.id.nav_add_habit) { // Assuming you have nav_add_habit
-                Intent addHabitIntent = new Intent(AddDataActivity.this, AddHabitActivity.class);
-                startActivity(addHabitIntent);
-            }
-            // Add more else if blocks for other navigation items
+        navigationView.setNavigationItemSelectedListener(menuItem -> {
+            Intent intent = null;
+            int itemId = menuItem.getItemId();
+            boolean finishCurrent = false; // Flag to finish current activity
 
+            // Standard navigation drawer items
+            if (itemId == R.id.nav_home) {
+                intent = new Intent(this, HomeActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                finishCurrent = true;
+            } else if (itemId == R.id.nav_tutorial) {
+                intent = new Intent(this, TrainingActivity1.class);
+                // No need to finish current if just opening tutorial
+            } else if (itemId == R.id.nav_halo_chat) { // Assuming this ID exists
+                intent = new Intent(this, AIConvActivity.class);
+                // No need to finish current
+            } else if (itemId == R.id.nav_add_score) {
+                // Current activity, just close the drawer
+                Log.d(TAG, "Drawer: Add Score selected (already here).");
+            } else if (itemId == R.id.nav_add_habit) {
+                intent = new Intent(this, AddHabitActivity.class);
+                // No need to finish current
+            } else if (itemId == R.id.nav_reminders_pi) {
+                intent = new Intent(this, RemindandPIActivity.class);
+                // No need to finish current
+            } else if (itemId == R.id.nav_edit_data) { // For "Edit Habit Score"
+                intent = new Intent(this, EditDataActivity.class);
+                // No need to finish current
+            }
+            // Add any other menu items you might have
+
+            if (intent != null) {
+                startActivity(intent);
+                if (finishCurrent) {
+                    finish();
+                }
+            }
             drawerLayout.closeDrawer(GravityCompat.START); // Close the drawer
             return true;
         });
-
 
         Intent intent = getIntent();
         if (intent != null && intent.hasExtra(EXTRA_SELECTED_HABIT_ID)) {

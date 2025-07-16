@@ -19,9 +19,15 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.ActionBarDrawerToggle; // Added
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat; // Added
+import androidx.core.view.GravityCompat; // Added
+import androidx.drawerlayout.widget.DrawerLayout; // Added
+
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.navigation.NavigationView; // Added
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -81,17 +87,44 @@ public class RemindandPIActivity extends AppCompatActivity {
     private SharedPreferences sharedPreferences;
     private BottomNavigationView bottomNavigationView;
 
+    // --- Drawer Variables --- // Added
+    private DrawerLayout drawerLayoutPi;
+    private NavigationView navigationViewPi;
+    private ActionBarDrawerToggle drawerToggle;
+    private Toolbar toolbar; // Changed from local variable to instance variable
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_remindandpi);
 
-        Toolbar toolbar = findViewById(R.id.toolbar_remind_pi);
+        // --- Initialize Toolbar and Drawer --- // Modified
+        toolbar = findViewById(R.id.toolbar_remind_pi); // Assign to instance variable
         setSupportActionBar(toolbar);
+        // getSupportActionBar().setDisplayHomeAsUpEnabled(true); // Handled by ActionBarDrawerToggle
+        // getSupportActionBar().setTitle("Profile & Reminders"); // Set by ActionBarDrawerToggle or here
+
+        drawerLayoutPi = findViewById(R.id.drawer_pi);
+        navigationViewPi = findViewById(R.id.nav_view_pi);
+
+        drawerToggle = new ActionBarDrawerToggle(
+                this,
+                drawerLayoutPi,
+                toolbar,
+                R.string.nav_open, // Ensure these strings exist in strings.xml
+                R.string.nav_close
+        );
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true); // Show hamburger icon
             getSupportActionBar().setTitle("Profile & Reminders");
         }
+        drawerToggle.getDrawerArrowDrawable().setColor(ContextCompat.getColor(this, android.R.color.white));
+
+        drawerLayoutPi.addDrawerListener(drawerToggle);
+        drawerToggle.syncState(); // Important for hamburger icon
+
+        setupDrawerContent(navigationViewPi);
+        // --- End of Toolbar and Drawer Initialization ---
 
         alarmScheduler = new HabitAlarmScheduler(this);
         sharedPreferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -104,6 +137,7 @@ public class RemindandPIActivity extends AppCompatActivity {
     }
 
     private void initializeViews() {
+        // Toolbar, DrawerLayout, NavigationView are initialized in onCreate now
         etName = findViewById(R.id.etName);
         etBirthdate = findViewById(R.id.etBirthdate);
         etAboutMe = findViewById(R.id.etAboutMe);
@@ -154,6 +188,7 @@ public class RemindandPIActivity extends AppCompatActivity {
 
         // Reminder 1 Listeners
         switchReminder1.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            // No specific action needed here beyond what the switch itself does visually
         });
         tvReminder1Time.setOnClickListener(v -> {
             if (switchReminder1.isChecked()) {
@@ -273,7 +308,8 @@ public class RemindandPIActivity extends AppCompatActivity {
 
     private boolean validateAndSetBirthdate(String dateString) {
         if (TextUtils.isEmpty(dateString)) {
-            etBirthdate.setError(null);
+            etBirthdate.setError(null); // Clear error if empty
+            birthdateCalendar.setTimeInMillis(0); // Reset calendar if date is cleared
             return true;
         }
 
@@ -288,10 +324,11 @@ public class RemindandPIActivity extends AppCompatActivity {
                     return false;
                 }
                 birthdateCalendar.setTime(parsedDate);
-                etBirthdate.setText(sdf.format(parsedDate));
+                // No need to setText here, it's already set or being set by picker
                 etBirthdate.setError(null);
                 return true;
             } else {
+                // This case should ideally not be reached if sdf.parse throws ParseException for invalid formats
                 etBirthdate.setError("Invalid date format. Use " + DATE_FORMAT_STRING);
                 return false;
             }
@@ -326,10 +363,11 @@ public class RemindandPIActivity extends AppCompatActivity {
     }
 
     private String formatTime(int hourOfDay, int minute) {
-        return String.format(Locale.getDefault(), "%02d:%02d %s",
-                (hourOfDay == 0 || hourOfDay == 12) ? 12 : hourOfDay % 12,
-                minute,
-                hourOfDay < 12 ? "AM" : "PM");
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, hourOfDay);
+        cal.set(Calendar.MINUTE, minute);
+        SimpleDateFormat sdf = new SimpleDateFormat("hh:mm a", Locale.getDefault());
+        return sdf.format(cal.getTime());
     }
 
 
@@ -339,13 +377,15 @@ public class RemindandPIActivity extends AppCompatActivity {
         String savedBirthdateStr = sharedPreferences.getString("userBirthdate", "");
         if (!savedBirthdateStr.isEmpty()) {
             if (validateAndSetBirthdate(savedBirthdateStr)) {
-                updateBirthdateLabelInView();
+                updateBirthdateLabelInView(); // Ensure label is updated after successful validation
             } else {
                 Log.w(TAG, "Loaded invalid birthdate from preferences: " + savedBirthdateStr);
-                etBirthdate.setText("");
+                etBirthdate.setText(""); // Clear if invalid
+                birthdateCalendar.setTimeInMillis(0); // Reset calendar
             }
         } else {
-            birthdateCalendar.setTimeInMillis(0);
+            etBirthdate.setText(""); // Ensure field is clear if no saved date
+            birthdateCalendar.setTimeInMillis(0); // Reset calendar if no date
         }
 
         etAboutMe.setText(sharedPreferences.getString("userAboutMe", ""));
@@ -365,9 +405,9 @@ public class RemindandPIActivity extends AppCompatActivity {
         reminder2Cadence = sharedPreferences.getString("reminder2Cadence", "Daily");
         setSpinnerSelection(spinnerReminder2Cadence, getResources().getStringArray(R.array.reminder_cadence_options), reminder2Cadence);
         reminder2DayOfWeek = sharedPreferences.getInt("reminder2DayOfWeek", Calendar.SUNDAY);
-        spinnerReminder2DayOfWeek.setSelection(Math.max(0, reminder2DayOfWeek - 1));
+        spinnerReminder2DayOfWeek.setSelection(Math.max(0, reminder2DayOfWeek - 1)); // -1 because Calendar days are 1-7
         reminder2DayOfMonth = sharedPreferences.getInt("reminder2DayOfMonth", 1);
-        spinnerReminder2DayOfMonth.setSelection(Math.max(0, reminder2DayOfMonth - 1));
+        spinnerReminder2DayOfMonth.setSelection(Math.max(0, reminder2DayOfMonth - 1)); // -1 because days are 1-31
         etReminder2Message.setText(sharedPreferences.getString("reminder2Message", "Time to log your Habit!"));
         updateReminderCadenceVisibility(reminder2Cadence, spinnerReminder2DayOfWeek, spinnerReminder2DayOfMonth);
 
@@ -402,22 +442,23 @@ public class RemindandPIActivity extends AppCompatActivity {
                 return;
             }
         }
-        spinner.setSelection(0);
+        if (spinner.getCount() > 0) { // Avoid error if spinner is empty
+            spinner.setSelection(0); // Default to first item if not found
+        }
     }
 
     private void saveSettingsAndScheduleAlarms() {
         String birthdateStr = etBirthdate.getText().toString();
         if (!TextUtils.isEmpty(birthdateStr) && !validateAndSetBirthdate(birthdateStr)) {
-            Toast.makeText(this, "Please enter a valid birthdate.", Toast.LENGTH_LONG).show();
-            etBirthdate.requestFocus(); // focus on the error field
+            Toast.makeText(this, "Please enter a valid birthdate (YYYY-MM-DD) or leave it blank.", Toast.LENGTH_LONG).show();
+            etBirthdate.requestFocus();
             return;
         }
-
 
         SharedPreferences.Editor editor = sharedPreferences.edit();
 
         editor.putString("userName", etName.getText().toString());
-        editor.putString("userBirthdate", etBirthdate.getText().toString());
+        editor.putString("userBirthdate", birthdateStr); // Save the validated or empty string
         editor.putString("userAboutMe", etAboutMe.getText().toString());
 
         // Reminder 1
@@ -428,7 +469,7 @@ public class RemindandPIActivity extends AppCompatActivity {
             alarmScheduler.scheduleDailyAlarm(REMINDER_ID_HAPPY_LIFE_TRACKER,
                     reminder1Hour, reminder1Minute,
                     "Happy Life Tracker", "Time to add data to your Happy Life Tracker Habit",
-                    -1L);
+                    null); // Pass null if no specific habit ID
         } else {
             alarmScheduler.cancelAlarm(REMINDER_ID_HAPPY_LIFE_TRACKER);
         }
@@ -438,16 +479,16 @@ public class RemindandPIActivity extends AppCompatActivity {
         editor.putInt("reminder2Hour", reminder2Hour);
         editor.putInt("reminder2Minute", reminder2Minute);
         editor.putString("reminder2Cadence", reminder2Cadence);
-        reminder2DayOfWeek = spinnerReminder2DayOfWeek.getSelectedItemPosition() + 1;
+        reminder2DayOfWeek = spinnerReminder2DayOfWeek.getSelectedItemPosition() + 1; // Correct for 1-based index
         editor.putInt("reminder2DayOfWeek", reminder2DayOfWeek);
-        reminder2DayOfMonth = spinnerReminder2DayOfMonth.getSelectedItemPosition() + 1;
+        reminder2DayOfMonth = spinnerReminder2DayOfMonth.getSelectedItemPosition() + 1; // Correct for 1-based index
         editor.putInt("reminder2DayOfMonth", reminder2DayOfMonth);
         String r2Message = TextUtils.isEmpty(etReminder2Message.getText()) ? "Time to log your Habit!" : etReminder2Message.getText().toString();
         editor.putString("reminder2Message", r2Message);
         if (switchReminder2.isChecked() && reminder2Hour != -1) {
             scheduleCustomAlarm(REMINDER_ID_CUSTOM_2, reminder2Hour, reminder2Minute,
                     reminder2Cadence, reminder2DayOfWeek, reminder2DayOfMonth,
-                    "Custom Reminder", r2Message, -1L);
+                    "Custom Reminder", r2Message, null); // Pass null if no specific habit ID
         } else {
             alarmScheduler.cancelAlarm(REMINDER_ID_CUSTOM_2);
         }
@@ -457,16 +498,16 @@ public class RemindandPIActivity extends AppCompatActivity {
         editor.putInt("reminder3Hour", reminder3Hour);
         editor.putInt("reminder3Minute", reminder3Minute);
         editor.putString("reminder3Cadence", reminder3Cadence);
-        reminder3DayOfWeek = spinnerReminder3DayOfWeek.getSelectedItemPosition() + 1;
+        reminder3DayOfWeek = spinnerReminder3DayOfWeek.getSelectedItemPosition() + 1; // Correct for 1-based index
         editor.putInt("reminder3DayOfWeek", reminder3DayOfWeek);
-        reminder3DayOfMonth = spinnerReminder3DayOfMonth.getSelectedItemPosition() + 1;
+        reminder3DayOfMonth = spinnerReminder3DayOfMonth.getSelectedItemPosition() + 1; // Correct for 1-based index
         editor.putInt("reminder3DayOfMonth", reminder3DayOfMonth);
         String r3Message = TextUtils.isEmpty(etReminder3Message.getText()) ? "Time to log your Habit!" : etReminder3Message.getText().toString();
         editor.putString("reminder3Message", r3Message);
         if (switchReminder3.isChecked() && reminder3Hour != -1) {
             scheduleCustomAlarm(REMINDER_ID_CUSTOM_3, reminder3Hour, reminder3Minute,
                     reminder3Cadence, reminder3DayOfWeek, reminder3DayOfMonth,
-                    "Custom Reminder", r3Message, -1L);
+                    "Custom Reminder", r3Message, null); // Pass null if no specific habit ID
         } else {
             alarmScheduler.cancelAlarm(REMINDER_ID_CUSTOM_3);
         }
@@ -496,6 +537,7 @@ public class RemindandPIActivity extends AppCompatActivity {
             if (itemId == R.id.navigation_home) {
                 startActivity(new Intent(RemindandPIActivity.this, HomeActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+                finish(); // Finish current activity when going home
                 return true;
             } else if (itemId == R.id.navigation_record_data) {
                 startActivity(new Intent(RemindandPIActivity.this, AddDataActivity.class)
@@ -509,19 +551,92 @@ public class RemindandPIActivity extends AppCompatActivity {
             Log.d(TAG, "Bottom Nav item selected: " + item.getTitle() + " (ID: " + itemId + ") - Not handled or current screen.");
             return false;
         });
+        // Ensure the correct item is selected if returning to this activity
+        bottomNavigationView.setSelectedItemId(0); // No default selection or specific one for this screen
+    }
+
+    // --- Drawer Methods --- // Added
+    private void setupDrawerContent(NavigationView navigationView) {
+        navigationView.setNavigationItemSelectedListener(
+                menuItem -> {
+                    selectDrawerItem(menuItem);
+                    return true;
+                });
+    }
+
+    public void selectDrawerItem(MenuItem menuItem) {
+        Intent intent = null;
+        int itemId = menuItem.getItemId();
+        boolean finishCurrent = false; // Flag to finish current activity for specific navigations
+
+        if (itemId == R.id.nav_home) {
+            intent = new Intent(this, HomeActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+            finishCurrent = true;
+        } else if (itemId == R.id.nav_tutorial) {
+            intent = new Intent(this, TrainingActivity1.class);
+        } else if (itemId == R.id.nav_halo_chat) {
+            intent = new Intent(this, AIConvActivity.class);
+        } else if (itemId == R.id.nav_add_score) {
+            intent = new Intent(this, AddDataActivity.class);
+        } else if (itemId == R.id.nav_add_habit) {
+            intent = new Intent(this, AddHabitActivity.class);
+        } else if (itemId == R.id.nav_reminders_pi) {
+            // Current activity, just close the drawer
+            Log.d(TAG, "Drawer: Reminders & PI selected (already here).");
+        } else if (itemId == R.id.nav_edit_data) {
+            intent = new Intent(this, EditDataActivity.class);
+        }
+        // Add other menu items here as needed
+
+        if (intent != null) {
+            startActivity(intent);
+            if (finishCurrent) {
+                finish();
+            }
+        }
+        drawerLayoutPi.closeDrawers(); // Close the drawer after selection
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+        // The ActionBarDrawerToggle will handle The Home/Up button, open/close drawer
+        if (drawerToggle.onOptionsItemSelected(item)) {
             return true;
         }
+        // Handle other action bar items if any
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (drawerLayoutPi.isDrawerOpen(GravityCompat.START)) {
+            drawerLayoutPi.closeDrawer(GravityCompat.START);
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        // Potentially deselect bottom navigation item if this screen doesn't match one
+        // Or select a "profile" like item if you add one to bottom nav
+        // For now, let's clear any selection or ensure the appropriate one is selected if it exists
+        // bottomNavigationView.getMenu().findItem(R.id.navigation_profile_or_equivalent).setChecked(true);
     }
+
+    @Override
+    protected void onPostCreate(Bundle savedInstanceState) { // Added for drawerToggle
+        super.onPostCreate(savedInstanceState);
+        // Sync the toggle state after onRestoreInstanceState has occurred.
+        drawerToggle.syncState();
+    }
+
+    // You might need this if you change device configuration (like screen rotation)
+    // @Override
+    // public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) { // Added for drawerToggle
+    // super.onConfigurationChanged(newConfig);
+    // drawerToggle.onConfigurationChanged(newConfig);
+    // }
 }
