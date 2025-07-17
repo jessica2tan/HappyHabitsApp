@@ -72,18 +72,6 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Select Visualization Type:"
-                    android:textSize="16sp"/>
-
-                <Spinner
-                    android:id="@+id/spinnerHabitViz"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
                     android:text="Select Icon:"
                     android:textSize="16sp"/>
 
@@ -101,6 +89,50 @@
                     android:layout_marginBottom="16dp"
                     android:contentDescription="Selected Icon Preview"
                     tools:srcCompat="@drawable/ic_launcher_foreground" />
+
+                <RadioGroup
+                    android:id="@+id/radioGroupIconColor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/ColorSelectionRadioGroup">
+
+                    <RadioButton
+                        android:id="@+id/radioColorYellow"
+                        style="@style/ColorRadioButtonBase"
+                        android:background="@drawable/radio_color_selector_yellow"
+                        android:tag="@color/theme_yellow"
+                        android:contentDescription="Yellow" />
+
+                    <RadioButton
+                        android:id="@+id/radioColorOrange"
+                        style="@style/ColorRadioButtonBase"
+                        android:background="@drawable/radio_color_selector_orange"
+                        android:tag="@color/theme_orange"
+                        android:contentDescription="Orange" />
+
+                    <RadioButton
+                        android:id="@+id/radioColorBlue"
+                        style="@style/ColorRadioButtonBase"
+                        android:background="@drawable/radio_color_selector_blue"
+                        android:tag="@color/theme_blue"
+                        android:contentDescription="Blue" />
+
+                    <RadioButton
+                        android:id="@+id/radioColorGreen"
+                        style="@style/ColorRadioButtonBase"
+                        android:background="@drawable/radio_color_selector_green"
+                        android:tag="@color/theme_green"
+                        android:contentDescription="Green"
+                        android:checked="true"/>
+
+                    <RadioButton
+                        android:id="@+id/radioColorPink"
+                        style="@style/ColorRadioButtonBase"
+                        android:background="@drawable/radio_color_selector_pink"
+                        android:tag="@color/theme_pink"
+                        android:contentDescription="Pink" />
+                </RadioGroup>
+
 
                 <LinearLayout
                     android:layout_width="match_parent"

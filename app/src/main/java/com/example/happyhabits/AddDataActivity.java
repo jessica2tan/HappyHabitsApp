@@ -261,7 +261,7 @@ public class AddDataActivity extends AppCompatActivity {
                     textViewAiResponse.setVisibility(View.VISIBLE);
                     textViewAiResponse.setText("Analyzing... please wait.");
                     if(textViewTapToAnalyze != null) textViewTapToAnalyze.setVisibility(View.GONE);
-                    addDataViewModel.analyzeHabit(currentlySelectedHabitInSpinner.getId(), currentlySelectedHabitInSpinner.getName());
+                    addDataViewModel.analyzeHabit((int) currentlySelectedHabitInSpinner.getId(), currentlySelectedHabitInSpinner.getName());
                 } else {
                     Toast.makeText(this, "Please select a habit to analyze.", Toast.LENGTH_SHORT).show();
                 }
@@ -451,7 +451,7 @@ public class AddDataActivity extends AppCompatActivity {
             Toast.makeText(this, "Please select a habit.", Toast.LENGTH_SHORT).show();
             return;
         }
-        int habitIdFk = currentlySelectedHabitInSpinner.getId();
+        int habitIdFk = (int)currentlySelectedHabitInSpinner.getId();
         String habitName = currentlySelectedHabitInSpinner.getName();
         int scoreToSubmit;
 
