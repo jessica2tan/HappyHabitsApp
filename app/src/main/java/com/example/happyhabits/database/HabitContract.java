@@ -9,7 +9,7 @@ public final class HabitContract {
         public static final String TABLE_NAME = "habit_table";
         public static final String COLUMN_NAME_HABIT_ID = "HabitID";
         public static final String COLUMN_NAME_NAME = "Name";
-        public static final String COLUMN_NAME_VIZ = "IconColor";
+        public static final String COLUMN_NAME_ICONCOLOR = "IconColor";
         public static final String COLUMN_NAME_DESCRIPTION = "Description";
         public static final String COLUMN_NAME_GOAL = "Goal";
         public static final String COLUMN_NAME_IMAGE_RESOURCE_NAME = "ImageResourceName";

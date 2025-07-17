@@ -31,7 +31,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
             "CREATE TABLE " + HabitContract.HabitEntry.TABLE_NAME + " (" +
                     HabitContract.HabitEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT," + // Using _ID as standard PK
                     HabitContract.HabitEntry.COLUMN_NAME_NAME + " TEXT NOT NULL," +
-                    HabitContract.HabitEntry.COLUMN_NAME_VIZ + " TEXT," + // This will be the "IconColor" column. Making it nullable.
+                    HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR + " TEXT," + // This will be the "IconColor" column. Making it nullable.
                     HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION + " TEXT," +
                     HabitContract.HabitEntry.COLUMN_NAME_GOAL + " TEXT," +
                     HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME + " TEXT)";
@@ -87,7 +87,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
             // Upgrade path for versions older than 3 (renaming "Viz" to "IconColor")
             // The old actual column name was "Viz". The new name is "IconColor"
             // (which is the value of HabitContract.HabitEntry.COLUMN_NAME_VIZ)
-            String oldPhysicalColumnName = "Viz"; // The actual name in the DB schema for oldVersion < 3
+            String oldPhysicalColumnName = "IconColor"; // The actual name in the DB schema for oldVersion < 3
 
             try {
                 // Check if the old column "Viz" exists and the new column "IconColor" does not, to be absolutely safe,
@@ -95,10 +95,10 @@ public class HabitDbHelper extends SQLiteOpenHelper {
                 // For simplicity here, we proceed with the rename.
                 // If this fails because "Viz" doesn't exist or "IconColor" already does, the catch block will log it.
                 db.execSQL("ALTER TABLE " + HabitContract.HabitEntry.TABLE_NAME +
-                        " RENAME COLUMN " + oldPhysicalColumnName + " TO " + HabitContract.HabitEntry.COLUMN_NAME_VIZ);
-                Log.d(TAG, "V2->V3: Column " + oldPhysicalColumnName + " renamed to " + HabitContract.HabitEntry.COLUMN_NAME_VIZ);
+                        " RENAME COLUMN " + oldPhysicalColumnName + " TO " + HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR);
+                Log.d(TAG, "V2->V3: Column " + oldPhysicalColumnName + " renamed to " + HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR);
             } catch (Exception e) {
-                Log.e(TAG, "V2->V3: Error renaming column " + oldPhysicalColumnName + " to " + HabitContract.HabitEntry.COLUMN_NAME_VIZ +
+                Log.e(TAG, "V2->V3: Error renaming column " + oldPhysicalColumnName + " to " + HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR +
                         ". It might have been already renamed or the old column didn't exist. Error: " + e.getMessage());
                 // Consider more sophisticated checks if needed, e.g., querying PRAGMA table_info.
             }
@@ -122,7 +122,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
 
             ContentValues habit1Values = new ContentValues();
             habit1Values.put(HabitContract.HabitEntry.COLUMN_NAME_NAME, "Happy Life Tracker");
-            habit1Values.put(HabitContract.HabitEntry.COLUMN_NAME_VIZ, "#4CAF50"); // Green
+            habit1Values.put(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR, "#A2C394");
             habit1Values.put(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION, "Using Jim Collin's method, this tracks your best and most difficult day on a scale from -2 to 2 (-2, -1, 0, 1, 2)");
             habit1Values.put(HabitContract.HabitEntry.COLUMN_NAME_GOAL, "Increasingly have more 'positive' days than 'negative' days over a long period of time");
             habit1Values.put(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME, "icn_happy_face");
@@ -130,15 +130,15 @@ public class HabitDbHelper extends SQLiteOpenHelper {
 
             ContentValues habit2Values = new ContentValues();
             habit2Values.put(HabitContract.HabitEntry.COLUMN_NAME_NAME, "Study Time Tracker");
-            habit2Values.put(HabitContract.HabitEntry.COLUMN_NAME_VIZ, "#2196F3"); // Blue
+            habit2Values.put(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR, "#CE8964");
             habit2Values.put(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION, "This tracks how many minutes per day a user can dedicate towards studying");
             habit2Values.put(HabitContract.HabitEntry.COLUMN_NAME_GOAL, "During the school year, a user can see the days and how much they've studied");
             habit2Values.put(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME, "icn_study_books");
             db.insert(HabitContract.HabitEntry.TABLE_NAME, null, habit2Values);
 
             ContentValues habit3Values = new ContentValues();
-            habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_NAME, "Water Consumption");
-            habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_VIZ, "#FFC107"); // Amber
+            habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_NAME, "Water");
+            habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR, "#84A2A1");
             habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION, "Track the amount of water on a daily basis");
             habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_GOAL, "Maintain a steady average of 3-4 bottles of water per day");
             habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME, "icn_water");
@@ -156,7 +156,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(HabitContract.HabitEntry.COLUMN_NAME_NAME, name);
-        values.put(HabitContract.HabitEntry.COLUMN_NAME_VIZ, iconColor); // Store iconColor in COLUMN_NAME_VIZ
+        values.put(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR, iconColor); // Store iconColor in COLUMN_NAME_VIZ
         values.put(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION, description);
         values.put(HabitContract.HabitEntry.COLUMN_NAME_GOAL, goal);
         values.put(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME, imageResourceName);
@@ -178,7 +178,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
             if (cursor != null) {
                 int idCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry._ID);
                 int nameCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_NAME);
-                int iconColorCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_VIZ); // For IconColor
+                int iconColorCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR); // For IconColor
                 int descCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION);
                 int goalCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_GOAL);
                 int imgResCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME);
@@ -232,7 +232,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
             if (cursor != null && cursor.moveToFirst()) {
                 int habitId = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry._ID));
                 String name = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_NAME));
-                String iconColor = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_VIZ)); // For IconColor
+                String iconColor = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR)); // For IconColor
                 String description = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION));
                 String goal = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_GOAL));
                 String imageResourceName = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME));
@@ -264,7 +264,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(HabitContract.HabitEntry.COLUMN_NAME_NAME, name);
-        values.put(HabitContract.HabitEntry.COLUMN_NAME_VIZ, iconColor); // Use COLUMN_NAME_VIZ for iconColor
+        values.put(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR, iconColor);
         values.put(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION, description);
         values.put(HabitContract.HabitEntry.COLUMN_NAME_GOAL, goal);
         values.put(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME, imageResourceName);
