@@ -25,11 +25,9 @@ android {
     namespace = "com.example.happyhabits"
     compileSdk = 35
 
-    // --- ENABLE buildConfig HERE ---
     buildFeatures {
         buildConfig = true
     }
-    // --- END ---
 
     defaultConfig {
         applicationId = "com.example.happyhabits"

@@ -37,57 +37,69 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-    <Switch
-        android:id="@+id/graphLayoutSwitch"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Linear / Bar Chart"/>
-
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <com.github.mikephil.charting.charts.LineChart
-            android:id="@+id/lineChart"
+        <Switch
+            android:id="@+id/graphLayoutSwitch"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="visible" />
+            android:layout_height="wrap_content"
+            android:text="Linear / Bar Chart"/>
 
-        <com.github.mikephil.charting.charts.BarChart
-            android:id="@+id/barChart"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="invisible" />
-    </FrameLayout>
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
-    <TextView
-        android:id="@+id/graphFilterSeekBarText"
-        android:layout_width="match_parent"
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/lineChart"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="visible" />
+
+            <com.github.mikephil.charting.charts.BarChart
+                android:id="@+id/barChart"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="invisible" />
+
+            <!-- TextView for "No data available" message -->
+            <TextView
+                android:id="@+id/textViewNoData"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="No chart data available"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:visibility="gone" />
+            <!-- Start with visibility="gone" -->
+
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/graphFilterSeekBarText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Filter Date Range"/>
+
+        <com.google.android.material.slider.RangeSlider
+            android:id="@+id/chartSlider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/cambridge_blue"
+            android:valueFrom="0"
+            android:valueTo="24"
+            android:stepSize="1"
+            app:labelBehavior="gone"/>
+
+    </LinearLayout>
+
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation_viz"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Filter Date Range"/>
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:menu="@menu/bottom_navigation_menu" />
 
-    <com.google.android.material.slider.RangeSlider
-        android:id="@+id/chartSlider"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:backgroundTint="@color/cambridge_blue"
-        android:valueFrom="0"
-        android:valueTo="24"
-        android:stepSize="1"
-        app:labelBehavior="gone"/>
-
-</LinearLayout>
-
-
-<com.google.android.material.bottomnavigation.BottomNavigationView
-    android:id="@+id/bottom_navigation_viz"
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    app:layout_constraintBottom_toBottomOf="parent"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:menu="@menu/bottom_navigation_menu" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -33,7 +33,6 @@ import com.example.happyhabits.model.Habit;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationView;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -49,7 +48,7 @@ public class AddHabitActivity extends AppCompatActivity {
     private EditText editTextHabitDescription;
     private EditText editTextHabitGoal;
     private Spinner spinnerHabitIcon;
-    private RadioGroup radioGroupIconColor; // Added
+    private RadioGroup radioGroupIconColor;
     private ImageView imageViewIconPreview;
     private Button buttonSaveHabit;
     private Button buttonCancelAddHabit;
@@ -59,16 +58,24 @@ public class AddHabitActivity extends AppCompatActivity {
 
     // Data for spinners and habit state
     private List<String> availableIconNames;
+    private List<String> userFriendlyIconNames;
     private String selectedIconName = null;
-    private String selectedIconColorHex = "#A2C394"; // Default to green, matching XML if needed
+    private String selectedIconColorHex = "#A2C394"; // Default to green
 
-    // Map RadioButton IDs to their color hex values for easier lookup
+    // Map RadioButton IDs to their color hex values
     private Map<Integer, String> colorMap = new HashMap<>();
 
+    // --- Intent Extras Constants ---
+    public static final String EXTRA_IS_EDIT_MODE = "com.example.happyhabits.IS_EDIT_MODE";
+    public static final String EXTRA_EDIT_HABIT_ID = "com.example.happyhabits.EDIT_HABIT_ID";
+    // You might not need these if you always load by ID in edit mode
+    public static final String EXTRA_EDIT_HABIT_NAME = "com.example.happyhabits.EDIT_HABIT_NAME";
+    public static final String EXTRA_EDIT_HABIT_DESCRIPTION = "com.example.happyhabits.EDIT_HABIT_DESCRIPTION";
+    public static final String EXTRA_EDIT_HABIT_TYPE = "com.example.happyhabits.EDIT_HABIT_TYPE";
 
-    // Intent Extra and Habit ID
-    public static final String EXTRA_EDIT_HABIT_ID = "EDIT_HABIT_ID";
-    private int currentHabitId = -1;
+    // ****** CORRECTED: currentHabitId is now long ******
+    private long currentHabitId = -1L;
+    private boolean isEditMode = false;
 
     // Drawer Layout components
     private DrawerLayout drawerLayoutAddHabit;
@@ -82,6 +89,7 @@ public class AddHabitActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_habit);
+        Log.d(TAG, "onCreate: Activity started.");
 
         dbHelper = new HabitDbHelper(this);
 
@@ -96,82 +104,85 @@ public class AddHabitActivity extends AppCompatActivity {
                 this,
                 drawerLayoutAddHabit,
                 toolbarAddHabit,
-                R.string.nav_open,
-                R.string.nav_close
+                R.string.nav_open, // Ensure these strings are in your strings.xml
+                R.string.nav_close // Ensure these strings are in your strings.xml
         );
-        // Ensure the drawer toggle color is visible on the toolbar
-        // If your toolbar is dark, use a light color like white. If light, use a dark color.
-        drawerToggle.getDrawerArrowDrawable().setColor(ContextCompat.getColor(this, android.R.color.white));
-
-
+        if (drawerToggle.getDrawerArrowDrawable() != null) {
+            drawerToggle.getDrawerArrowDrawable().setColor(ContextCompat.getColor(this, android.R.color.white));
+        }
         drawerLayoutAddHabit.addDrawerListener(drawerToggle);
         drawerToggle.syncState();
-
         setupDrawerContent(navigationViewAddHabit);
-        // --- End of Toolbar and Drawer Initialization ---
 
         // --- Initialize Habit Form Views ---
         editTextHabitName = findViewById(R.id.editTextHabitName);
         editTextHabitDescription = findViewById(R.id.editTextHabitDescription);
         editTextHabitGoal = findViewById(R.id.editTextHabitGoal);
         spinnerHabitIcon = findViewById(R.id.spinnerHabitIcon);
-        radioGroupIconColor = findViewById(R.id.radioGroupIconColor); // Added
+        radioGroupIconColor = findViewById(R.id.radioGroupIconColor);
         imageViewIconPreview = findViewById(R.id.imageViewIconPreview);
         buttonSaveHabit = findViewById(R.id.buttonSaveHabit);
         buttonCancelAddHabit = findViewById(R.id.buttonCancelAddHabit);
 
-        // --- Initialize Spinners, RadioGroup, and Load Data ---
-        initializeColorMap(); // Initialize the color map
+        // --- Initialize Spinners, RadioGroup ---
+        initializeColorMap(); // Must be before setupColorRadioGroupListener and loadHabitDataForEditing
+        // isEditMode is determined AFTER this, so setupIconSpinner needs to be aware or called again
+        // setupIconSpinner(); // Moved after isEditMode determination
+        setupColorRadioGroupListener(); // Sets listener, initial color selection if in add mode
+
+        // --- Handle Intent for Edit Mode or Add Mode ---
+        Intent intent = getIntent();
+        isEditMode = intent.getBooleanExtra(EXTRA_IS_EDIT_MODE, false);
+        // ****** CORRECTED: Get long extra for habit ID ******
+        currentHabitId = intent.getLongExtra(EXTRA_EDIT_HABIT_ID, -1L);
+
+        // Now that isEditMode is determined, setup icon spinner (it behaves differently for add/edit)
         setupIconSpinner();
-        setupColorRadioGroupListener(); // Setup listener for RadioGroup
 
-
-        if (getIntent().hasExtra(EXTRA_EDIT_HABIT_ID)) {
-            currentHabitId = getIntent().getIntExtra(EXTRA_EDIT_HABIT_ID, -1);
-            if (currentHabitId != -1) {
-                if (getSupportActionBar() != null) getSupportActionBar().setTitle("Edit Habit");
-                buttonSaveHabit.setText("Update Habit");
-                Log.d(TAG, "Edit mode for Habit ID: " + currentHabitId);
-                loadHabitData(currentHabitId);
+        if (isEditMode) {
+            if (currentHabitId != -1L) { // Check if a valid ID was actually passed for editing
+                if (getSupportActionBar() != null) {
+                    getSupportActionBar().setTitle(getString(R.string.title_edit_habit)); // Use string resource
+                }
+                buttonSaveHabit.setText(getString(R.string.update_habit_button_text)); // Use string resource
+                Log.d(TAG, "onCreate: Edit mode for Habit ID: " + currentHabitId);
+                loadHabitDataForEditing();
             } else {
-                if (getSupportActionBar() != null) getSupportActionBar().setTitle("Add New Habit");
-                buttonSaveHabit.setText("Save Habit");
-                Log.d(TAG, "Add mode (invalid ID received).");
-                setDefaultSelectionsForAddMode();
+                // This case means EXTRA_IS_EDIT_MODE was true, but no valid ID was provided.
+                Log.e(TAG, "onCreate: Edit mode was requested, but an invalid Habit ID (-1L) was received. Defaulting to Add mode.");
+                isEditMode = false; // Correct the mode
+                setupForAddMode(); // Fallback to add mode
             }
         } else {
-            if (getSupportActionBar() != null) getSupportActionBar().setTitle("Add New Habit");
-            buttonSaveHabit.setText("Save Habit");
-            Log.d(TAG, "Add mode (no ID received).");
-            setDefaultSelectionsForAddMode();
+            // This handles both cases: EXTRA_IS_EDIT_MODE was false or not present.
+            Log.d(TAG, "onCreate: Setup for Add mode (isEditMode=false or no valid ID received initially).");
+            setupForAddMode();
         }
-        // --- End of Spinner, RadioGroup, and Data Loading ---
 
         // --- Button Click Listeners ---
         buttonSaveHabit.setOnClickListener(v -> saveOrUpdateHabit());
         buttonCancelAddHabit.setOnClickListener(v -> {
             Log.d(TAG, "Cancel button clicked. Finishing activity.");
+            setResult(RESULT_CANCELED);
             finish();
         });
-        // --- End of Button Click Listeners ---
 
         // --- Bottom Navigation View Setup ---
         bottomNavigationViewAddHabit = findViewById(R.id.bottom_navigation_add_habit);
         if (bottomNavigationViewAddHabit != null) {
-            Log.d(TAG, "onCreate: bottomNavigationViewAddHabit FOUND.");
             if (bottomNavigationViewAddHabit.getMenu().size() > 0) {
                 bottomNavigationViewAddHabit.setSelectedItemId(R.id.navigation_add_habit);
-            } else {
-                Log.w(TAG, "onCreate: BottomNavigationView menu is empty. Check app:menu attribute.");
             }
             bottomNavigationViewAddHabit.setOnItemSelectedListener(item -> {
                 int itemId = item.getItemId();
                 if (itemId == R.id.navigation_home) {
                     startActivityWithFlags(HomeActivity.class, Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-                    finish();
+                    finish(); // Finish AddHabitActivity when going home
                     return true;
                 } else if (itemId == R.id.navigation_record_data) {
-                    startActivityWithFlags(AddDataActivity.class, 0); // Or specific flags if needed
+                    startActivityWithFlags(AddDataActivity.class, 0);
+                    // Consider finishing this activity if you don't want it on the back stack
+                    // finish();
                     return true;
                 } else if (itemId == R.id.navigation_add_habit) {
                     Log.d(TAG, "BottomNav: Add Habit clicked (already here)");
@@ -179,11 +190,123 @@ public class AddHabitActivity extends AppCompatActivity {
                 }
                 return false;
             });
-        } else {
-            Log.w(TAG, "onCreate: bottomNavigationViewAddHabit NOT FOUND.");
         }
-        // --- End of Bottom Navigation View Setup ---
     }
+
+    private void setupForAddMode() {
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(getString(R.string.title_add_new_habit)); // Use string resource
+        }
+        buttonSaveHabit.setText(getString(R.string.save_habit_button_text)); // Use string resource
+        currentHabitId = -1L; // Ensure it's reset for add mode
+        setDefaultSelectionsForAddMode();
+    }
+
+    private void loadHabitDataForEditing() {
+        Log.d(TAG, "loadHabitDataForEditing: Loading data for Habit ID (long): " + currentHabitId);
+
+        // Safety check BEFORE casting to int
+        if (currentHabitId > Integer.MAX_VALUE || currentHabitId < Integer.MIN_VALUE) {
+            Log.e(TAG, "CRITICAL: Habit ID " + currentHabitId + " is out of int range! Cannot safely cast. Aborting load.");
+            Toast.makeText(this, "Error: Habit ID is too large to process.", Toast.LENGTH_LONG).show();
+            // Fallback to add mode as a safety measure if the ID is too large for an int
+            isEditMode = false; // Ensure we are not in edit mode anymore
+            setupForAddMode();
+            return; // Stop further processing for this edit attempt
+        }
+
+        // CASTING - USE WITH EXTREME CAUTION AND UNDERSTANDING OF RISKS
+        int habitIdAsInt = (int) currentHabitId;
+        Log.d(TAG, "loadHabitDataForEditing: Casting Habit ID to int: " + habitIdAsInt + " for DB query.");
+
+        // Assuming dbHelper.getHabitById() expects an int
+        Habit habitToEdit = dbHelper.getHabitById(habitIdAsInt);
+
+        Log.d(TAG, "loadHabitDataForEditing: Fetched habitToEdit from DB for int ID " + habitIdAsInt + ": " + (habitToEdit != null ? habitToEdit.toString() : "null"));
+
+        if (habitToEdit != null) {
+            editTextHabitName.setText(habitToEdit.getName());
+            editTextHabitDescription.setText(habitToEdit.getDescription());
+            editTextHabitGoal.setText(habitToEdit.getGoal());
+
+            selectedIconColorHex = habitToEdit.getIconColorHex();
+            selectedIconName = habitToEdit.getImageResourceName();
+
+            Log.d(TAG, "loadHabitDataForEditing: DB values - Name: " + habitToEdit.getName() +
+                    ", Desc: " + habitToEdit.getDescription() + ", Goal: " + habitToEdit.getGoal() +
+                    ", ColorHex: " + selectedIconColorHex + ", IconName: " + selectedIconName);
+
+            // Set spinner for icon name
+            if (spinnerHabitIcon != null && availableIconNames != null && !availableIconNames.isEmpty() && selectedIconName != null) {
+                int iconPosition = availableIconNames.indexOf(selectedIconName);
+                Log.d(TAG, "loadHabitDataForEditing: Trying to set spinner. selectedIconName: '" + selectedIconName + "', Found at position: " + iconPosition);
+                if (iconPosition >= 0) {
+                    spinnerHabitIcon.setSelection(iconPosition);
+                } else {
+                    Log.w(TAG, "loadHabitDataForEditing: Loaded icon name '" + selectedIconName + "' not in spinner list. Defaulting spinner to pos 0.");
+                    spinnerHabitIcon.setSelection(0); // Default to first item
+                    if (!availableIconNames.isEmpty()) {
+                        selectedIconName = availableIconNames.get(0); // Update selectedIconName to match spinner
+                    }
+                }
+            } else {
+                Log.w(TAG, "loadHabitDataForEditing: Skipping spinner set due to nulls or empty lists. Spinner: " + (spinnerHabitIcon != null) +
+                        ", availableIconNames: " + (availableIconNames != null ? "size " + availableIconNames.size() : "null") +
+                        ", selectedIconName: " + selectedIconName);
+                // Consider setting a default icon if selectedIconName is null from DB or spinner setup fails
+                if (spinnerHabitIcon != null && availableIconNames != null && !availableIconNames.isEmpty()) {
+                    spinnerHabitIcon.setSelection(0);
+                    selectedIconName = availableIconNames.get(0);
+                }
+            }
+
+            // Set RadioButton for color
+            boolean colorSetInRadioGroup = false;
+            if (radioGroupIconColor != null && selectedIconColorHex != null && !selectedIconColorHex.isEmpty() && !colorMap.isEmpty()) {
+                Log.d(TAG, "loadHabitDataForEditing: Trying to set color RadioButton. DB selectedIconColorHex: '" + selectedIconColorHex + "'");
+                for (Map.Entry<Integer, String> entry : colorMap.entrySet()) {
+                    // Case-insensitive comparison for hex color strings
+                    if (selectedIconColorHex.equalsIgnoreCase(entry.getValue())) {
+                        radioGroupIconColor.check(entry.getKey());
+                        colorSetInRadioGroup = true;
+                        Log.d(TAG, "loadHabitDataForEditing: Color match found! Setting RadioButton ID: " + entry.getKey() + " to checked for color " + entry.getValue());
+                        break;
+                    }
+                }
+            } else {
+                Log.w(TAG, "loadHabitDataForEditing: Skipping RadioButton set due to nulls or empty map/colorHex. radioGroup: " + (radioGroupIconColor != null) + ", colorHex: " + selectedIconColorHex + ", colorMapEmpty: " + colorMap.isEmpty());
+            }
+
+            if (!colorSetInRadioGroup) {
+                Log.w(TAG, "loadHabitDataForEditing: Loaded color '" + selectedIconColorHex + "' not found or could not be set in colorMap. Defaulting radio to Green.");
+                Integer greenButtonId = R.id.radioColorGreen; // Make sure this ID exists in your layout and colorMap
+                if (radioGroupIconColor != null && colorMap.containsKey(greenButtonId)) {
+                    radioGroupIconColor.check(greenButtonId);
+                    selectedIconColorHex = colorMap.get(greenButtonId); // Update color hex to match default
+                    Log.d(TAG, "loadHabitDataForEditing: Defaulted color to Green. New hex: " + selectedIconColorHex);
+                } else if (radioGroupIconColor != null && !colorMap.isEmpty()) {
+                    // If green isn't an option, default to the first available color in the map
+                    Map.Entry<Integer, String> firstColorEntry = colorMap.entrySet().iterator().next();
+                    radioGroupIconColor.check(firstColorEntry.getKey());
+                    selectedIconColorHex = firstColorEntry.getValue();
+                    Log.w(TAG, "loadHabitDataForEditing: Green not available, defaulted to first color in map: " + selectedIconColorHex);
+                } else {
+                    Log.e(TAG, "loadHabitDataForEditing: Default Green RadioButton ID not in colorMap or colorMap is empty! Cannot set default color radio button.");
+                    // selectedIconColorHex will retain its value from DB or become problematic if null
+                }
+            }
+            updateIconPreview(selectedIconName); // Update preview with loaded (or defaulted) selections
+        } else {
+            // This case means the ID (after casting) didn't return a habit from the DB
+            Log.e(TAG, "loadHabitDataForEditing: Failed to load habit data for (int) ID: " + habitIdAsInt + ". Habit object from DB is null.");
+            Toast.makeText(this, "Error: Could not load habit details for editing.", Toast.LENGTH_LONG).show();
+            // Fallback to add mode as a safety measure
+            isEditMode = false; // Explicitly set out of edit mode
+            setupForAddMode();
+        }
+    }
+
+
 
     private void startActivityWithFlags(Class<?> activityClass, int flags) {
         try {
@@ -199,45 +322,61 @@ public class AddHabitActivity extends AppCompatActivity {
     }
 
     private void initializeColorMap() {
-        // Storing the actual hex values from your colors.xml
-        // Ensure these IDs match the RadioButton IDs in your XML
+        // Ensure these IDs correspond to RadioButton IDs in your layout
         colorMap.put(R.id.radioColorYellow, "#D9BC5F");
         colorMap.put(R.id.radioColorOrange, "#CE8964");
         colorMap.put(R.id.radioColorBlue, "#84A2A1");
         colorMap.put(R.id.radioColorGreen, "#A2C394");
         colorMap.put(R.id.radioColorPink, "#BEB0A8");
+        Log.d(TAG, "initializeColorMap: Color map initialized with " + colorMap.size() + " colors.");
 
-        // Set default selected color based on the initially checked RadioButton in XML (if any)
-        int checkedRadioButtonId = radioGroupIconColor.getCheckedRadioButtonId();
-        if (colorMap.containsKey(checkedRadioButtonId)) {
-            selectedIconColorHex = colorMap.get(checkedRadioButtonId);
-        } else if (!colorMap.isEmpty()) {
-            // Fallback if no radio button is checked in XML, check the first one programmatically
-            Integer firstColorButtonId = colorMap.keySet().iterator().next();
-            radioGroupIconColor.check(firstColorButtonId);
-            selectedIconColorHex = colorMap.get(firstColorButtonId);
+        // Set initial selectedIconColorHex based on a default RadioButton
+        // This is primarily for "Add Mode". "Edit Mode" will override this in loadHabitDataForEditing.
+        if (radioGroupIconColor != null) {
+            int checkedRadioButtonId = radioGroupIconColor.getCheckedRadioButtonId();
+            Integer defaultGreenId = R.id.radioColorGreen; // Make sure this ID is correct
+
+            if (checkedRadioButtonId != -1 && colorMap.containsKey(checkedRadioButtonId)) {
+                selectedIconColorHex = colorMap.get(checkedRadioButtonId);
+                Log.d(TAG, "initializeColorMap: Initial color from initially checked RadioButton ID " + checkedRadioButtonId + ": " + selectedIconColorHex);
+            } else if (colorMap.containsKey(defaultGreenId)){
+                radioGroupIconColor.check(defaultGreenId);
+                selectedIconColorHex = colorMap.get(defaultGreenId);
+                Log.d(TAG, "initializeColorMap: No initial checked RadioButton or ID not in map. Defaulted to Green (ID: " + defaultGreenId + "): " + selectedIconColorHex);
+            } else if (!colorMap.isEmpty()){
+                // Fallback if Green is also missing (should not happen)
+                Map.Entry<Integer, String> firstEntry = colorMap.entrySet().iterator().next();
+                radioGroupIconColor.check(firstEntry.getKey());
+                selectedIconColorHex = firstEntry.getValue();
+                Log.w(TAG, "initializeColorMap: Default Green not found. Defaulted to first available color: " + selectedIconColorHex);
+            } else {
+                selectedIconColorHex = "#A2C394"; // Absolute fallback
+                Log.e(TAG, "initializeColorMap: radioGroupIconColor or colorMap is problematic. Defaulted hex to Green.");
+            }
+        } else {
+            selectedIconColorHex = "#A2C394"; // Fallback if radioGroupIconColor is null
+            Log.w(TAG, "initializeColorMap: radioGroupIconColor was null. Defaulted selectedIconColorHex to Green: " + selectedIconColorHex);
         }
-        Log.d(TAG, "Initial selectedIconColorHex: " + selectedIconColorHex);
     }
-
     private void setupColorRadioGroupListener() {
         if (radioGroupIconColor == null) {
-            Log.e(TAG, "radioGroupIconColor is null. Cannot set listener.");
+            Log.e(TAG, "setupColorRadioGroupListener: radioGroupIconColor is null. Cannot set listener.");
             return;
         }
         radioGroupIconColor.setOnCheckedChangeListener((group, checkedId) -> {
             if (colorMap.containsKey(checkedId)) {
                 selectedIconColorHex = colorMap.get(checkedId);
-                Log.d(TAG, "Color selected: " + selectedIconColorHex);
-                updateIconPreview(selectedIconName); // Update preview to reflect color change
+                Log.d(TAG, "ColorRadioGroupListener: Color selected via RadioButton ID " + checkedId + ". New hex: " + selectedIconColorHex);
+                updateIconPreview(selectedIconName); // Update preview when color changes
             } else {
-                Log.w(TAG, "CheckedId " + checkedId + " not in colorMap.");
-                // Fallback to a default if a radio button without a map entry is somehow checked
-                selectedIconColorHex = "#CCCCCC"; // A generic default
+                // This case should ideally not happen if all radio buttons in the group are in the map
+                Log.w(TAG, "ColorRadioGroupListener: CheckedId " + checkedId + " not in colorMap. This is unexpected.");
+                selectedIconColorHex = "#A2C394"; // Fallback to a default color (e.g., green)
+                updateIconPreview(selectedIconName);
             }
         });
+        Log.d(TAG, "setupColorRadioGroupListener: Listener set.");
     }
-
 
     private void setupDrawerContent(NavigationView navigationView) {
         navigationView.setNavigationItemSelectedListener(
@@ -262,16 +401,18 @@ public class AddHabitActivity extends AppCompatActivity {
             intent = new Intent(this, AddDataActivity.class);
         } else if (itemId == R.id.nav_add_habit) {
             Log.d(TAG, "Drawer: Add Habit selected (already here).");
+            // No new intent needed, just close drawer
         } else if (itemId == R.id.nav_reminders_pi) {
             intent = new Intent(this, RemindandPIActivity.class);
         } else if (itemId == R.id.nav_edit_data) {
             intent = new Intent(this, EditDataActivity.class);
         }
+        // Add other cases as needed
 
         if (intent != null) {
             try {
                 startActivity(intent);
-                if (itemId == R.id.nav_home) {
+                if (itemId == R.id.nav_home) { // Finish this activity if navigating to home
                     finish();
                 }
             } catch (Exception e) {
@@ -279,200 +420,149 @@ public class AddHabitActivity extends AppCompatActivity {
                 Toast.makeText(this, "Error opening " + menuItem.getTitle(), Toast.LENGTH_SHORT).show();
             }
         }
-
-        menuItem.setChecked(true);
-        drawerLayoutAddHabit.closeDrawers();
+        menuItem.setChecked(true); // Highlight the selected item
+        if (drawerLayoutAddHabit != null) {
+            drawerLayoutAddHabit.closeDrawers();
+        }
     }
 
     private void setDefaultSelectionsForAddMode() {
-        // Spinner default
-        if (spinnerHabitIcon != null && availableIconNames != null && !availableIconNames.isEmpty() && selectedIconName == null) {
-            selectedIconName = availableIconNames.get(0);
+        Log.d(TAG, "setDefaultSelectionsForAddMode: Setting defaults for new habit.");
+        editTextHabitName.setText("");
+        editTextHabitDescription.setText("");
+        editTextHabitGoal.setText("");
+
+        if (spinnerHabitIcon != null && availableIconNames != null && !availableIconNames.isEmpty()) {
             spinnerHabitIcon.setSelection(0);
-            // updateIconPreview will be called by spinner's onItemSelected or explicitly after color set
+            selectedIconName = availableIconNames.get(0);
+            Log.d(TAG, "setDefaultSelectionsForAddMode: Default icon set to: " + selectedIconName);
+        } else {
+            selectedIconName = null; // Should have a fallback icon drawable name
+            Log.w(TAG, "setDefaultSelectionsForAddMode: No icons available for default selection.");
         }
 
-        // RadioGroup default color (set one checked if none are by default in XML, or ensure selectedIconColorHex is initialized)
-        if (radioGroupIconColor.getCheckedRadioButtonId() == -1 && !colorMap.isEmpty()) {
-            // Check the green one by default if nothing else is set
-            radioGroupIconColor.check(R.id.radioColorGreen); // Assuming R.id.radioColorGreen exists
-            selectedIconColorHex = colorMap.get(R.id.radioColorGreen);
-        } else if (radioGroupIconColor.getCheckedRadioButtonId() != -1){
+        // Default color selection for add mode
+        // `initializeColorMap` already handles setting a default checked radio button (green)
+        // and updating `selectedIconColorHex`. So, we just ensure `selectedIconColorHex` reflects that.
+        if (radioGroupIconColor != null && colorMap.containsKey(radioGroupIconColor.getCheckedRadioButtonId())) {
             selectedIconColorHex = colorMap.get(radioGroupIconColor.getCheckedRadioButtonId());
+        } else if (!colorMap.isEmpty()) {
+            // Fallback if the default checked one isn't in map (should not happen with R.id.radioColorGreen)
+            radioGroupIconColor.check(R.id.radioColorGreen); // Explicitly check Green
+            selectedIconColorHex = colorMap.get(R.id.radioColorGreen);
         } else {
-            selectedIconColorHex = "#A2C394"; // Fallback default color hex
+            selectedIconColorHex = "#A2C394"; // Absolute fallback
         }
-        Log.d(TAG, "setDefaultSelectionsForAddMode - Selected Color: " + selectedIconColorHex + ", Icon: " + selectedIconName);
-        updateIconPreview(selectedIconName); // Initial preview update
-    }
+        Log.d(TAG, "setDefaultSelectionsForAddMode: Default color hex: " + selectedIconColorHex);
 
-    private void loadHabitData(int habitId) {
-        Habit habit = dbHelper.getHabitById(habitId);
-        if (habit != null) {
-            editTextHabitName.setText(habit.getName());
-            editTextHabitDescription.setText(habit.getDescription());
-            editTextHabitGoal.setText(habit.getGoal());
-            selectedIconColorHex = habit.getIconColorHex(); // Assuming Habit model has getIconColor()
-
-            // Set spinner for icon name
-            if (spinnerHabitIcon != null && availableIconNames != null && !availableIconNames.isEmpty()) {
-                int iconPosition = availableIconNames.indexOf(habit.getImageResourceName());
-                if (iconPosition >= 0) {
-                    spinnerHabitIcon.setSelection(iconPosition);
-                    selectedIconName = habit.getImageResourceName();
-                } else {
-                    Log.w(TAG, "Icon name from DB ('" + habit.getImageResourceName() + "') not found. Defaulting spinner.");
-                    if (!availableIconNames.isEmpty()) {
-                        spinnerHabitIcon.setSelection(0);
-                        selectedIconName = availableIconNames.get(0);
-                    }
-                }
-            }
-
-            // Set RadioButton for color
-            boolean colorSet = false;
-            if (selectedIconColorHex != null && !selectedIconColorHex.isEmpty()) {
-                for (Map.Entry<Integer, String> entry : colorMap.entrySet()) {
-                    if (Objects.equals(selectedIconColorHex.toUpperCase(), entry.getValue().toUpperCase())) {
-                        radioGroupIconColor.check(entry.getKey());
-                        colorSet = true;
-                        Log.d(TAG, "Loaded habit color " + selectedIconColorHex + " and set RadioButton ID: " + entry.getKey());
-                        break;
-                    }
-                }
-            }
-            if (!colorSet) {
-                Log.w(TAG, "Habit color '" + selectedIconColorHex + "' from DB not found in colorMap. Defaulting RadioButton.");
-                // Default to the first radio button or a specific one if color doesn't match
-                if (!colorMap.isEmpty()) {
-                    radioGroupIconColor.check(R.id.radioColorGreen); // Default to green
-                    selectedIconColorHex = colorMap.get(R.id.radioColorGreen); // Update selected color
-                }
-            }
-            updateIconPreview(selectedIconName); // Update preview with loaded data
-        } else {
-            Toast.makeText(this, "Error loading habit details.", Toast.LENGTH_SHORT).show();
-            Log.e(TAG, "Could not load habit with ID: " + habitId + ". Finishing activity.");
-            finish();
-        }
+        updateIconPreview(selectedIconName);
     }
 
     private void setupIconSpinner() {
         if (spinnerHabitIcon == null) {
-            Log.e(TAG, "setupIconSpinner: spinnerHabitIcon is null.");
+            Log.e(TAG, "setupIconSpinner: spinnerHabitIcon is null. Cannot proceed.");
             return;
         }
-        // Icon names WITHOUT extension
         availableIconNames = Arrays.asList(
-                "icn_happy_face",
-                "icn_study_books",
-                "icn_water",
-                "icon1",
-                "icon2",
-                "icon3",
-                "icon4"
+                "icn_happy_face", "icn_study_books", "icn_water",
+                "icon1", "icon2", "icon3", "icon4"  // Make sure these drawables exist
+        );
+        userFriendlyIconNames = Arrays.asList(
+                "Happy Face", "Study Books", "Water Drop",
+                "Icon One", "Icon Two", "Icon Three", "Icon Four"
         );
 
-        // User friendly app names
-        List<String> userFriendlyIconNames = Arrays.asList(
-                "Happy Face",
-                "Study Books",
-                "Water Drop",
-                "Icon One",
-                "Icon Two",
-                "Icon Three",
-                "Icon Four"
-        );
         if (availableIconNames.size() != userFriendlyIconNames.size()) {
-            Log.e(TAG, "Mismatch between available icon names and user-friendly names. Check lists.");
-            Toast.makeText(this, "Error setting up icon names.", Toast.LENGTH_LONG).show();
+            Log.e(TAG, "setupIconSpinner: Icon name lists size mismatch! available: " + availableIconNames.size() + ", userFriendly: " + userFriendlyIconNames.size());
+            Toast.makeText(this, "Error: Icon setup mismatch.", Toast.LENGTH_SHORT).show();
             return;
         }
-
+        Log.d(TAG, "setupIconSpinner: Setting up adapter with " + userFriendlyIconNames.size() + " icons.");
 
         ArrayAdapter<String> iconAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, userFriendlyIconNames); // Use the new list
+                android.R.layout.simple_spinner_item, userFriendlyIconNames);
         iconAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerHabitIcon.setAdapter(iconAdapter);
 
         spinnerHabitIcon.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                selectedIconName = availableIconNames.get(position);
-                Log.d(TAG, "Icon selected (user-friendly: " + userFriendlyIconNames.get(position) + ", actual name: " + selectedIconName + ")");
-                updateIconPreview(selectedIconName);
+                if (position >= 0 && position < availableIconNames.size()) {
+                    selectedIconName = availableIconNames.get(position);
+                    Log.d(TAG, "IconSpinnerListener: Icon selected via spinner - User: '" + userFriendlyIconNames.get(position) + "', Actual: '" + selectedIconName + "' at pos " + position);
+                    updateIconPreview(selectedIconName);
+                } else {
+                    Log.w(TAG, "IconSpinnerListener: Invalid position " + position + " for availableIconNames size " + availableIconNames.size());
+                }
             }
-
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
+                // Default to first icon if available, or handle as needed
                 if (availableIconNames != null && !availableIconNames.isEmpty()) {
                     selectedIconName = availableIconNames.get(0);
+                    Log.d(TAG, "IconSpinnerListener: Nothing selected, defaulting to first icon: " + selectedIconName);
                 } else {
-                    selectedIconName = null;
+                    selectedIconName = null; // Or a specific default placeholder name
+                    Log.w(TAG, "IconSpinnerListener: Nothing selected and no icons available to default to.");
                 }
                 updateIconPreview(selectedIconName);
             }
         });
-    }
 
+        // Initial selection for add mode (edit mode handles its selection in loadHabitDataForEditing)
+        if (!isEditMode && availableIconNames != null && !availableIconNames.isEmpty()) {
+            selectedIconName = availableIconNames.get(0); // Default to first icon
+            spinnerHabitIcon.setSelection(0); // Ensure spinner UI matches
+            Log.d(TAG, "setupIconSpinner: Add mode - Initial icon selected: " + selectedIconName);
+        }
+    }
 
     private void updateIconPreview(String iconName) {
         if (imageViewIconPreview == null) {
-            Log.w(TAG, "imageViewIconPreview is null in updateIconPreview");
+            Log.e(TAG, "updateIconPreview: imageViewIconPreview is null.");
             return;
         }
         if (iconName != null && !iconName.isEmpty()) {
             int imageResourceId = getResources().getIdentifier(iconName, "drawable", getPackageName());
+            Log.d(TAG, "updateIconPreview: Updating preview for iconName: '" + iconName + "', colorHex: '" + selectedIconColorHex + "'. Resource ID: " + imageResourceId);
             if (imageResourceId != 0) {
                 Drawable iconDrawable = ContextCompat.getDrawable(this, imageResourceId);
                 if (iconDrawable != null) {
-                    // Apply color tint
+                    Drawable mutableDrawable = DrawableCompat.wrap(iconDrawable.mutate());
                     if (selectedIconColorHex != null && !selectedIconColorHex.isEmpty()) {
                         try {
-                            // Create a mutable copy for tinting
-                            Drawable mutableDrawable = DrawableCompat.wrap(iconDrawable.mutate());
                             DrawableCompat.setTintMode(mutableDrawable, PorterDuff.Mode.SRC_IN);
                             DrawableCompat.setTint(mutableDrawable, Color.parseColor(selectedIconColorHex));
-                            imageViewIconPreview.setImageDrawable(mutableDrawable);
                         } catch (IllegalArgumentException e) {
-                            Log.e(TAG, "Invalid color hex for tinting: " + selectedIconColorHex, e);
-                            imageViewIconPreview.setImageDrawable(iconDrawable); // Show original if color is bad
+                            Log.e(TAG, "updateIconPreview: Invalid color hex for tint: '" + selectedIconColorHex + "'", e);
+                            // Optionally, clear tint or use a default if parse fails
+                            // DrawableCompat.setTintList(mutableDrawable, null); // Clear tint
                         }
                     } else {
-                        imageViewIconPreview.setImageDrawable(iconDrawable); // No color selected, show original
+                        Log.w(TAG, "updateIconPreview: selectedIconColorHex is null or empty, not tinting.");
+                        DrawableCompat.setTintList(mutableDrawable, null); // Ensure no old tint remains
                     }
+                    imageViewIconPreview.setImageDrawable(mutableDrawable);
                     imageViewIconPreview.setVisibility(View.VISIBLE);
                 } else {
-                    Log.w(TAG, "Drawable resource loaded as null for: " + iconName);
+                    Log.w(TAG, "updateIconPreview: Drawable for resource ID " + imageResourceId + " (iconName: '" + iconName + "') is null.");
                     imageViewIconPreview.setImageResource(android.R.color.darker_gray); // Placeholder
-                    imageViewIconPreview.setVisibility(View.VISIBLE);
                 }
             } else {
-                Log.w(TAG, "Drawable resource ID not found for preview: " + iconName);
-                imageViewIconPreview.setImageResource(android.R.color.darker_gray); // Placeholder
-                imageViewIconPreview.setVisibility(View.VISIBLE);
+                Log.w(TAG, "updateIconPreview: Icon resource ID not found for iconName: '" + iconName + "'. Setting placeholder.");
+                imageViewIconPreview.setImageResource(android.R.color.darker_gray); // Placeholder for missing resource
             }
         } else {
-            imageViewIconPreview.setImageResource(android.R.color.transparent);
+            Log.d(TAG, "updateIconPreview: iconName is null or empty. Hiding preview.");
             imageViewIconPreview.setVisibility(View.GONE);
         }
     }
 
-
     private void saveOrUpdateHabit() {
-        // Basic validation for UI components
-        if (editTextHabitName == null || editTextHabitDescription == null || editTextHabitGoal == null ||
-                spinnerHabitIcon == null || radioGroupIconColor == null) {
-            Toast.makeText(this, "Error: UI components not initialized.", Toast.LENGTH_LONG).show();
-            Log.e(TAG, "saveOrUpdateHabit: One or more UI components are null.");
-            return;
-        }
-
         String name = editTextHabitName.getText().toString().trim();
         String description = editTextHabitDescription.getText().toString().trim();
-        String goal = editTextHabitGoal.getText().toString().trim(); // Goal is optional, so empty is fine
+        String goal = editTextHabitGoal.getText().toString().trim();
 
-        // Validate Habit Name
         if (TextUtils.isEmpty(name)) {
             editTextHabitName.setError("Name cannot be empty");
             Toast.makeText(this, "Please enter a habit name.", Toast.LENGTH_SHORT).show();
@@ -480,61 +570,61 @@ public class AddHabitActivity extends AppCompatActivity {
         }
         editTextHabitName.setError(null); // Clear error if any
 
-        // Validate Icon Selection
         if (selectedIconName == null || selectedIconName.isEmpty()) {
-            Toast.makeText(this, "Please select an icon shape.", Toast.LENGTH_SHORT).show();
-            // Optionally, try to set a default if spinner has items
-            if (spinnerHabitIcon.getAdapter() != null && spinnerHabitIcon.getAdapter().getCount() > 0 &&
-                    availableIconNames != null && !availableIconNames.isEmpty()) {
-                spinnerHabitIcon.setSelection(0);
-                selectedIconName = availableIconNames.get(0);
-                updateIconPreview(selectedIconName); // Also updates with current color
-            } else {
-                Log.e(TAG, "Cannot save, icon name is null and no defaults available.");
-                return;
-            }
+            Toast.makeText(this, "Please select an icon.", Toast.LENGTH_SHORT).show();
+            // Potentially highlight the spinner or show an error near it
+            return;
         }
 
-        // Color should always be selected due to RadioGroup behavior and defaults
-        // If selectedIconColorHex is somehow null, assign a default.
+        // Color should always be selected/defaulted. selectedIconColorHex is updated by radio group listener or defaults.
         if (selectedIconColorHex == null || selectedIconColorHex.isEmpty()) {
-            Log.w(TAG, "selectedIconColorHex was null/empty during save. Defaulting to #CCCCCC.");
-            selectedIconColorHex = "#CCCCCC"; // A safe default color
-            // Attempt to re-check a default radio button if needed
-            if (!colorMap.isEmpty()) {
-                radioGroupIconColor.check(R.id.radioColorGreen); // Or your preferred default
-                selectedIconColorHex = colorMap.get(R.id.radioColorGreen);
+            Log.w(TAG, "saveOrUpdateHabit: selectedIconColorHex is null or empty at save time. This is unexpected. Defaulting to Green.");
+            // Attempt to re-sync with a default radio button or set a hardcoded default
+            if (radioGroupIconColor != null && !colorMap.isEmpty() && colorMap.containsKey(R.id.radioColorGreen)) {
+                radioGroupIconColor.check(R.id.radioColorGreen); // Check green
+                selectedIconColorHex = colorMap.get(R.id.radioColorGreen); // Get its color
+            } else {
+                selectedIconColorHex = "#A2C394"; // Fallback default Green
             }
         }
+        Log.d(TAG, "saveOrUpdateHabit: Proceeding with save/update. Name: '" + name + "', Color: '" + selectedIconColorHex + "', Icon: '" + selectedIconName + "', Goal: '" + goal + "'");
 
+        if (isEditMode && currentHabitId != -1L) { // Check against -1L for long
+            Log.d(TAG, "saveOrUpdateHabit: Updating habit ID (long): " + currentHabitId);
 
-        // Proceed with saving or updating
-        if (currentHabitId != -1) {
-            // Update existing habit
-            Log.d(TAG, "Attempting to update habit ID: " + currentHabitId +
-                    ". Name: " + name +
-                    ", Color: " + selectedIconColorHex +
-                    ", Icon: " + selectedIconName);
-            int rowsAffected = dbHelper.updateHabit(currentHabitId, name, selectedIconColorHex, description, goal, selectedIconName);
+            // Safety check BEFORE casting to int
+            if (currentHabitId > Integer.MAX_VALUE || currentHabitId < Integer.MIN_VALUE) {
+                Log.e(TAG, "CRITICAL: Habit ID " + currentHabitId + " is out of int range for update! Cannot safely cast.");
+                Toast.makeText(this, "Error: Habit ID is too large to update.", Toast.LENGTH_LONG).show();
+                return; // Prevent update if ID is too large
+            }
+
+            // CASTING - USE WITH EXTREME CAUTION
+            int habitIdAsInt = (int) currentHabitId;
+            Log.d(TAG, "saveOrUpdateHabit: Casting Habit ID to int: " + habitIdAsInt + " for DB update.");
+
+            // Pass the CASTED int value
+            int rowsAffected = dbHelper.updateHabit(habitIdAsInt, name, selectedIconColorHex, description, goal, selectedIconName);
+
             if (rowsAffected > 0) {
                 Toast.makeText(this, "Habit updated successfully!", Toast.LENGTH_LONG).show();
                 setResult(RESULT_OK);
                 finish();
             } else {
-                Toast.makeText(this, "Error updating habit.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Error updating habit. No changes made or DB error.", Toast.LENGTH_LONG).show();
+                Log.e(TAG, "saveOrUpdateHabit: Update failed for ID (int) " + habitIdAsInt + ". Rows affected: " + rowsAffected);
             }
         } else {
-            // Insert new habit
-            Log.d(TAG, "Attempting to save new habit. Name: " + name +
-                    ", Color: " + selectedIconColorHex +
-                    ", Icon: " + selectedIconName);
+            // ... (code for inserting new habit - this part uses dbHelper.insertHabit which returns long, so likely okay) ...
+            Log.d(TAG, "saveOrUpdateHabit: Saving new habit.");
             long newRowId = dbHelper.insertHabit(name, selectedIconColorHex, description, goal, selectedIconName);
-            if (newRowId != -1) {
+            if (newRowId != -1L) { // Check against -1L for long
                 Toast.makeText(this, "Habit saved!", Toast.LENGTH_LONG).show();
                 setResult(RESULT_OK);
                 finish();
             } else {
                 Toast.makeText(this, "Error saving habit.", Toast.LENGTH_LONG).show();
+                Log.e(TAG, "saveOrUpdateHabit: Insert failed. New Row ID: " + newRowId);
             }
         }
     }
@@ -545,20 +635,24 @@ public class AddHabitActivity extends AppCompatActivity {
             dbHelper.close();
         }
         super.onDestroy();
+        Log.d(TAG, "onDestroy called.");
     }
 
     @Override
     public void onBackPressed() {
-        if (drawerLayoutAddHabit.isDrawerOpen(GravityCompat.START)) {
+        if (drawerLayoutAddHabit != null && drawerLayoutAddHabit.isDrawerOpen(GravityCompat.START)) {
             drawerLayoutAddHabit.closeDrawer(GravityCompat.START);
         } else {
+            Log.d(TAG, "onBackPressed: No drawer open, or activity finishing. Setting result to CANCELED.");
+            setResult(RESULT_CANCELED); // User pressed back, treat as cancel if not handled by drawer
             super.onBackPressed();
         }
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (drawerToggle.onOptionsItemSelected(item)) {
+        // Pass the event to ActionBarDrawerToggle, if it returns true, then it has handled the app icon touch event
+        if (drawerToggle != null && drawerToggle.onOptionsItemSelected(item)) {
             return true;
         }
         return super.onOptionsItemSelected(item);

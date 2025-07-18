@@ -25,13 +25,11 @@ public class HabitDbHelper extends SQLiteOpenHelper {
     private static final String TAG = "HabitDbHelper";
 
     // SQL_CREATE_HABIT_TABLE
-    // HabitContract.HabitEntry.COLUMN_NAME_VIZ now resolves to "IconColor"
-    // This definition is correct for NEW installations.
     private static final String SQL_CREATE_HABIT_TABLE =
             "CREATE TABLE " + HabitContract.HabitEntry.TABLE_NAME + " (" +
                     HabitContract.HabitEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT," + // Using _ID as standard PK
                     HabitContract.HabitEntry.COLUMN_NAME_NAME + " TEXT NOT NULL," +
-                    HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR + " TEXT," + // This will be the "IconColor" column. Making it nullable.
+                    HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR + " TEXT," +
                     HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION + " TEXT," +
                     HabitContract.HabitEntry.COLUMN_NAME_GOAL + " TEXT," +
                     HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME + " TEXT)";
@@ -117,7 +115,6 @@ public class HabitDbHelper extends SQLiteOpenHelper {
     private void populateInitialHabits(SQLiteDatabase db) {
         db.beginTransaction();
         try {
-            // Default color if none specified, e.g., a light gray for new habits if not provided
             String defaultColorHex = "#CCCCCC"; // Light Gray as a fallback string
 
             ContentValues habit1Values = new ContentValues();
@@ -151,12 +148,12 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         }
     }
 
-    // --- Helper Methods for Habits ---
+    // Helper Methods for habits
     public long insertHabit(String name, String iconColor, String description, String goal, String imageResourceName) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(HabitContract.HabitEntry.COLUMN_NAME_NAME, name);
-        values.put(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR, iconColor); // Store iconColor in COLUMN_NAME_VIZ
+        values.put(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR, iconColor);
         values.put(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION, description);
         values.put(HabitContract.HabitEntry.COLUMN_NAME_GOAL, goal);
         values.put(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME, imageResourceName);
@@ -172,13 +169,13 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         try {
             cursor = db.query(
                     HabitContract.HabitEntry.TABLE_NAME, null, null, null, null, null,
-                    HabitContract.HabitEntry._ID + " ASC" // Order by ID
+                    HabitContract.HabitEntry._ID + " ASC"
             );
 
             if (cursor != null) {
                 int idCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry._ID);
                 int nameCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_NAME);
-                int iconColorCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR); // For IconColor
+                int iconColorCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR);
                 int descCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION);
                 int goalCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_GOAL);
                 int imgResCol = cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME);
@@ -186,19 +183,17 @@ public class HabitDbHelper extends SQLiteOpenHelper {
                 while (cursor.moveToNext()) {
                     int id = cursor.getInt(idCol);
                     String name = cursor.getString(nameCol);
-                    String iconColor = cursor.getString(iconColorCol); // Retrieve the color
+                    String iconColor = cursor.getString(iconColorCol);
                     String description = cursor.getString(descCol);
                     String goal = cursor.getString(goalCol);
                     String imageResourceName = cursor.getString(imgResCol);
 
                     if (imageResourceName == null) {
-                        imageResourceName = "default_icon"; // Default icon if not set
+                        imageResourceName = "default_icon";
                     }
                     if (iconColor == null || iconColor.isEmpty()) {
-                        iconColor = "#CCCCCC"; // Default color if not set (e.g., light gray)
+                        iconColor = "#CCCCCC";
                     }
-                    // IMPORTANT: Ensure your Habit model constructor accepts iconColor as the third parameter now.
-                    // e.g., new Habit(int id, String name, String iconColor, String description, String goal, String imageResourceName)
                     habits.add(new Habit(id, name, iconColor, description, goal, imageResourceName));
                 }
             }
@@ -223,7 +218,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         try {
             cursor = db.query(
                     HabitContract.HabitEntry.TABLE_NAME,
-                    null, // All columns
+                    null,
                     selection,
                     selectionArgs,
                     null, null, null
@@ -232,7 +227,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
             if (cursor != null && cursor.moveToFirst()) {
                 int habitId = cursor.getInt(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry._ID));
                 String name = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_NAME));
-                String iconColor = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR)); // For IconColor
+                String iconColor = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR));
                 String description = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION));
                 String goal = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_GOAL));
                 String imageResourceName = cursor.getString(cursor.getColumnIndexOrThrow(HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME));
@@ -243,7 +238,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
                 if (iconColor == null || iconColor.isEmpty()) {
                     iconColor = "#CCCCCC"; // Default color
                 }
-                // IMPORTANT: Ensure your Habit model constructor accepts iconColor.
+
                 habit = new Habit(habitId, name, iconColor, description, goal, imageResourceName);
                 Log.d(TAG, "getHabitById: Found habit: " + name + " with ID: " + habitId + " Color: " + iconColor);
             } else {
@@ -259,7 +254,6 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         return habit;
     }
 
-    // Parameter 'iconColor' is used for COLUMN_NAME_VIZ
     public int updateHabit(int id, String name, String iconColor, String description, String goal, String imageResourceName) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
@@ -291,8 +285,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         return rowsAffected;
     }
 
-    // --- Helper Methods for Scores ---
-    // (These methods are assumed to be correct as per your previous file and mostly unchanged by the habit color feature)
+    // Helper Methods for scores
 
     public ArrayList<HabitScore> getHabitScoresByHabitIdAndTimeRange(int habitIdFkParam, String startTimeStamp, String endTimeStamp) {
         SQLiteDatabase db = this.getReadableDatabase();
@@ -317,12 +310,12 @@ public class HabitDbHelper extends SQLiteOpenHelper {
 
         String selection = String.join(" AND ", selectionParts);
         String[] selectionArgs = selectionArgsList.toArray(new String[0]);
-        String sortOrder = HabitContract.ScoreEntry.COLUMN_NAME_TIMESTAMP + " ASC"; // Or DESC depending on needs
+        String sortOrder = HabitContract.ScoreEntry.COLUMN_NAME_TIMESTAMP + " ASC";
 
         try {
             cursor = db.query(
                     HabitContract.ScoreEntry.TABLE_NAME,
-                    null, // All columns
+                    null,
                     selection,
                     selectionArgs,
                     null, null, sortOrder

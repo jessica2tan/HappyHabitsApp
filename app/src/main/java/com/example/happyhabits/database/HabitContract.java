@@ -7,7 +7,7 @@ public final class HabitContract {
 
     public static class HabitEntry implements BaseColumns {
         public static final String TABLE_NAME = "habit_table";
-        public static final String COLUMN_NAME_HABIT_ID = "HabitID";
+        public static final String COLUMN_NAME_HABIT_ID = "HabitID";  // Primary Key
         public static final String COLUMN_NAME_NAME = "Name";
         public static final String COLUMN_NAME_ICONCOLOR = "IconColor";
         public static final String COLUMN_NAME_DESCRIPTION = "Description";
