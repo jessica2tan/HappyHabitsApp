@@ -288,6 +288,8 @@ public class AddDataActivity extends AppCompatActivity {
             }
         });
 
+
+
         if (bottomNavigationView != null) {
             bottomNavigationView.setSelectedItemId(R.id.navigation_record_data);
             bottomNavigationView.setOnItemSelectedListener(item -> {
@@ -312,6 +314,10 @@ public class AddDataActivity extends AppCompatActivity {
         }
         Log.d(TAG, "onCreate: Setup complete.");
     }
+
+
+
+
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {

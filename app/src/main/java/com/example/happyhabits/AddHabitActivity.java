@@ -73,6 +73,7 @@ public class AddHabitActivity extends AppCompatActivity {
     public static final String EXTRA_EDIT_HABIT_DESCRIPTION = "com.example.happyhabits.EDIT_HABIT_DESCRIPTION";
     public static final String EXTRA_EDIT_HABIT_TYPE = "com.example.happyhabits.EDIT_HABIT_TYPE";
 
+    // ****** CORRECTED: currentHabitId is now long ******
     private long currentHabitId = -1L;
     private boolean isEditMode = false;
 
