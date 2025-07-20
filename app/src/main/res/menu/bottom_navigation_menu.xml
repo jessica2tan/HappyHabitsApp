@@ -10,9 +10,9 @@
 
     <item
         android:id="@+id/navigation_record_data"
-        android:icon="@drawable/icn_plus"
-        android:title="Record Habit Data"
-        app:showAsAction="ifRoom" />
+        android:title=""
+        android:enabled="false"
+        app:showAsAction="ifRoom"/>
 
     <item
         android:id="@+id/navigation_add_habit"
