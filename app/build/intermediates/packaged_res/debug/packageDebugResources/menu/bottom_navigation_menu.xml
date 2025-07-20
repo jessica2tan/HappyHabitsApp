@@ -3,13 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/navigation_home"
-        android:icon="@drawable/icn_home"
-    android:title="Home"
+        android:id="@+id/navigation_record_data"
+        android:icon="@drawable/icn_add_data"
+    android:title="Add Score"
     app:showAsAction="ifRoom" />
 
     <item
-        android:id="@+id/navigation_record_data"
+        android:id="@+id/navigation_home"
         android:title=""
         android:enabled="false"
         app:showAsAction="ifRoom"/>

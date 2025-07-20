@@ -3446,7 +3446,7 @@ id etReminder3Message
 id exitUntilCollapsed
 id expand_activities_button
 id expanded_menu
-id fab_add_data
+id fab_home
 id fade
 id fill
 id fill_horizontal

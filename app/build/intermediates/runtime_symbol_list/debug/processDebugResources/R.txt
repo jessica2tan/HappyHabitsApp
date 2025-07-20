@@ -3445,7 +3445,7 @@ int id etReminder3Message 0x7f0a00f7
 int id exitUntilCollapsed 0x7f0a00f8
 int id expand_activities_button 0x7f0a00f9
 int id expanded_menu 0x7f0a00fa
-int id fab_add_data 0x7f0a00fb
+int id fab_home 0x7f0a02af
 int id fade 0x7f0a00fc
 int id fill 0x7f0a00fd
 int id fill_horizontal 0x7f0a00fe

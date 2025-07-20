@@ -155,7 +155,7 @@ id etBirthdate
 id etName
 id etReminder2Message
 id etReminder3Message
-id fab_add_data
+id fab_home
 id graphFilterSeekBarText
 id graphLayoutSwitch
 id habit_item_root

@@ -51,7 +51,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
     // --- Updated for BottomAppBar ---
     private BottomAppBar bottomAppBar;
     private BottomNavigationView bottomNavViewInBar; // This is the BottomNavigationView inside the BottomAppBar
-    private FloatingActionButton fabAddData;
+    private FloatingActionButton fabHome;
     // --- End of BottomAppBar updates ---
 
     private ImageView imageViewAIConvNav;
@@ -306,21 +306,17 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         // --- NEW BottomAppBar, FAB, and nested BottomNavigationView Setup ---
         bottomAppBar = findViewById(R.id.bottom_app_bar); // ID from your updated layout
         bottomNavViewInBar = findViewById(R.id.bottom_navigation_view_in_bar); // ID from your updated layout
-        fabAddData = findViewById(R.id.fab_add_data); // ID from your updated layout
+        fabHome = findViewById(R.id.fab_home); // ID from your updated layout
 
-        if (fabAddData != null) {
-            fabAddData.setOnClickListener(v -> {
-                Log.d(TAG, "FAB (Record Data) clicked");
+        if (fabHome != null) {
+            fabHome.setOnClickListener(v -> {
                 try {
-                    startActivity(new Intent(HomeActivity.this, AddDataActivity.class));
+                    startActivity(new Intent(HomeActivity.this, HomeActivity.class));
                 } catch (Exception e) {
-                    Log.e(TAG, "Failed to start AddDataActivity for Record Data from FAB", e);
-                    Toast.makeText(HomeActivity.this, "Error opening Record Data.", Toast.LENGTH_SHORT).show();
+                    Log.e(TAG, "Failed to start HomeActivity from BottomNav", e);
+                    Toast.makeText(HomeActivity.this, "Error opening Add Habit.", Toast.LENGTH_SHORT).show();
                 }
             });
-        } else {
-            Log.e(TAG, "FAB (fab_add_data) not found. FAB click will not work.");
-        }
 
         if (bottomNavViewInBar != null) {
             Log.d(TAG, "onCreate: bottomNavViewInBar (nested in BottomAppBar) FOUND.");
@@ -335,13 +331,15 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 // R.id.navigation_home
                 // R.id.navigation_record_data_placeholder (or similar ID for the placeholder)
                 // R.id.navigation_add_habit
-
-                if (itemId == R.id.navigation_home) {
-                    Log.d(TAG, "BottomNav: Home clicked");
-                    // If you use fragments, navigate to HomeFragment
-                    // For now, it just logs, as you might already be on Home.
-                    return true;
-                } else if (itemId == R.id.navigation_add_habit) {
+                Log.d(TAG, "FAB (Record Data) clicked");
+                if (itemId == R.id.navigation_record_data)
+                    try {
+                        startActivity(new Intent(HomeActivity.this, AddDataActivity.class));
+                    } catch (Exception e) {
+                        Log.e(TAG, "Failed to start AddDataActivity for Record Data from FAB", e);
+                        Toast.makeText(HomeActivity.this, "Error opening Record Data.", Toast.LENGTH_SHORT).show();
+                    }
+                else if (itemId == R.id.navigation_add_habit) {
                     Log.d(TAG, "BottomNav: Add Habit clicked");
                     try {
                         startActivity(new Intent(HomeActivity.this, AddHabitActivity.class));
@@ -349,8 +347,9 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                         Log.e(TAG, "Failed to start AddHabitActivity from BottomNav", e);
                         Toast.makeText(HomeActivity.this, "Error opening Add Habit.", Toast.LENGTH_SHORT).show();
                     }
-                    return true;
+                return true;
                 }
+
                 // If you have a placeholder, R.id.navigation_record_data_placeholder,
                 // you might want to return false or do nothing for its click.
                 // For example, if your placeholder ID is R.id.navigation_record_data_placeholder:
@@ -379,6 +378,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         // --- End of NEW BottomAppBar Setup ---
 
         Log.d(TAG, "onCreate: Finished setup logic. Habits will be loaded in onResume.");
+        }
     }
 
     private void animateHaloImage() {
@@ -511,3 +511,4 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         }
     }
 }
+

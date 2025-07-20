@@ -92,7 +92,6 @@ tools:openDrawer="start">
             android:layout_height="wrap_content"
             android:layout_marginEnd="16dp"
             android:background="@android:color/transparent"
-
             app:itemIconTint="@color/bottom_nav_item_color_selector"
             app:itemTextColor="@color/bottom_nav_item_color_selector"
             app:menu="@menu/bottom_navigation_menu"
@@ -102,12 +101,12 @@ tools:openDrawer="start">
     </com.google.android.material.bottomappbar.BottomAppBar>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab_add_data"
+        android:id="@+id/fab_home"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle"
-        android:contentDescription="add data"
-        android:src="@drawable/icn_add_data"
+        android:contentDescription="redirect to home"
+        android:src="@drawable/icn_home"
         app:backgroundTint="@color/theme_gold"
         app:layout_anchor="@id/bottom_app_bar"
         app:tint="@color/theme_navy"
