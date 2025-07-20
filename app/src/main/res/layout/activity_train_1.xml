@@ -27,7 +27,7 @@
         <com.nitish.typewriterview.TypeWriterView
             android:id="@+id/training_1_typeWriter"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="160dp"
             android:text="@string/halo_intro_tutorial"
             />
 

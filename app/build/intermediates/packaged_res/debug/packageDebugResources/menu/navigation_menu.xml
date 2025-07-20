@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="HardcodedText">
+
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/icn_home"
+        android:title="Home" />
+    <item
+        android:id="@+id/nav_halo_chat"
+        android:icon="@drawable/icn_ring"
+        android:title="Chat with Halo" />
+    <item
+        android:id="@+id/nav_add_habit"
+        android:icon="@drawable/icn_plus_circle"
+        android:title="Create New Habit" />
+    <item
+        android:id="@+id/nav_add_score"
+        android:icon="@drawable/icn_plus"
+        android:title="Add Habit Score" />
+    <item
+        android:id="@+id/nav_edit_data"
+        android:icon="@drawable/icn_edit"
+        android:title="Edit Habit Score" />
+    <item
+        android:id="@+id/nav_tutorial"
+        android:icon="@drawable/icn_learn"
+        android:title="Training" />
+    <item
+        android:id="@+id/nav_reminders_pi"
+        android:icon="@drawable/icn_person"
+        android:title="Personal Info" />
+
+</menu>

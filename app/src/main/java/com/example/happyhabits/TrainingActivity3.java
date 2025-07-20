@@ -7,6 +7,8 @@ import android.widget.Button;   // Import Button
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.nitish.typewriterview.TypeWriterView;
+
 public class TrainingActivity3 extends AppCompatActivity {
 
     private Button nextButton; // Declare the button
@@ -15,6 +17,10 @@ public class TrainingActivity3 extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_train_3);
+
+        TypeWriterView typeWriterView = findViewById(R.id.training_3_typeWriter);
+        typeWriterView.setCharacterDelay(10);
+        typeWriterView.animateText(getResources().getString(R.string.halo_add_habit_tutorial));
 
         nextButton = findViewById(R.id.activityTrain3NxtBtn);
 

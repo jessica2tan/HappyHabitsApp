@@ -256,21 +256,34 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             }
         });
 
-        // --- AI Conversation Image Setup ---
-        imageViewAIConvNav = findViewById(R.id.imageViewAIConvNav);
-        if (imageViewAIConvNav != null) {
-            imageViewAIConvNav.setOnClickListener(v -> {
-                Log.d(TAG, "AI Conversation image clicked");
-                try {
-                    Intent intent = new Intent(HomeActivity.this, AIConvActivity.class);
-                    startActivity(intent);
-                } catch (Exception e) {
-                    Log.e(TAG, "Failed to start AIConvActivity", e);
-                    Toast.makeText(HomeActivity.this, "Error opening AI Conversation.", Toast.LENGTH_SHORT).show();
+        FloatingActionButton haloFab = findViewById(R.id.halo_fab);
+        if (haloFab != null) {
+            haloFab.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Log.d(TAG, "AI Conversation image clicked");
+                    try {
+                        Intent intent = new Intent(HomeActivity.this, AIConvActivity.class);
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        Log.e(TAG, "Failed to start AIConvActivity", e);
+                        Toast.makeText(HomeActivity.this, "Error opening AI Conversation.", Toast.LENGTH_SHORT).show();
+                    }
                 }
             });
             Log.d(TAG, "onCreate: imageViewAIConvNav listener set.");
-            animateHaloImage(); // Call animation if view exists
+
+            imageViewAIConvNav = findViewById(R.id.imageViewAIConvNav);
+            // FUN ANIMATIONS!!!
+            imageViewAIConvNav.setAlpha(0f);
+            imageViewAIConvNav.setScaleX(0.1f);
+            imageViewAIConvNav.setScaleY(0.1f);
+            imageViewAIConvNav.post(new Runnable() {
+                @Override
+                public void run() {
+                    animateHaloImage();
+                }
+            });
         } else {
             Log.e(TAG, "onCreate: ImageView with ID 'imageViewAIConvNav' not found in activity_home.xml.");
         }

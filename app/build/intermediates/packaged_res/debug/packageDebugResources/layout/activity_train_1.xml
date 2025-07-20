@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".TrainingActivity1">
+
+    <LinearLayout
+        android:layout_width="409dp"
+        android:layout_height="665dp"
+        android:orientation="vertical"
+        android:layout_marginTop="101dp"
+        android:layout_marginBottom="33dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/haloPic"
+            android:layout_width="302dp"
+            android:layout_height="224dp"
+            app:srcCompat="@drawable/halo"
+            android:layout_gravity="center"/>
+
+        <com.nitish.typewriterview.TypeWriterView
+            android:id="@+id/training_1_typeWriter"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:text="@string/halo_intro_tutorial"
+            />
+
+        <Button
+            android:id="@+id/activityTrain1lNextBtn"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_gravity="center_horizontal|center"
+            android:backgroundTint="@color/oxford_blue"
+            android:text="@string/nav_next" />
+    </LinearLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

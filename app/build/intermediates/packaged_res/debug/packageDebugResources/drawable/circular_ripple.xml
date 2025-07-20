@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?android:attr/colorControlHighlight"> <!-- Or your preferred ripple color, e.g., #40CCCCCC for semi-transparent grey -->
+
+    <!-- Mask: This defines the shape of the ripple. -->
+    <item android:id="@android:id/mask">
+        <shape android:shape="oval">
+            <!-- The color here defines the opaque area of the mask.
+                 It doesn't have to be white if your view has a different background
+                 that you want the ripple to appear on top of, but for a simple
+                 circular mask, white or any solid color works. -->
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+
+    <!-- IMPORTANT for ImageView:
+         To ensure the ripple appears ON TOP of your android:src content
+         when used as a foreground drawable (see step 2), this <item>
+         can be omitted OR set to null/transparent if used as a background.
+
+         If you intend to use this as android:foreground (API 23+),
+         this <item> (without an ID) is where your normal content (like your image)
+         would go if the ripple wasn't masking it. But since android:src handles the image,
+         and the mask defines the ripple area, for a background ripple this is less critical.
+         Let's keep it simple for now as a background.
+    -->
+</ripple>
+   
