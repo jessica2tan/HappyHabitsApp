@@ -1378,6 +1378,7 @@ color background_floating_material_light
 color background_material_dark
 color background_material_light
 color black
+color bottom_nav_item_color_selector
 color bright_foreground_disabled_material_dark
 color bright_foreground_disabled_material_light
 color bright_foreground_inverse_material_dark
@@ -2128,6 +2129,7 @@ color switch_thumb_normal_material_dark
 color switch_thumb_normal_material_light
 color theme_blue
 color theme_darkgrey
+color theme_gold
 color theme_green
 color theme_navy
 color theme_offwhite
@@ -3072,6 +3074,7 @@ drawable ic_mtrl_chip_checked_circle
 drawable ic_mtrl_chip_close_circle
 drawable ic_search_black_24
 drawable icn_add_circle
+drawable icn_add_data
 drawable icn_backarrow
 drawable icn_bicycle
 drawable icn_brush
@@ -3184,7 +3187,13 @@ drawable radio_color_selector_yellow
 drawable test_level_drawable
 drawable tooltip_frame_dark
 drawable tooltip_frame_light
-font marmelad_regular
+font cormorant_garamond_bold
+font cormorant_garamond_family
+font cormorant_garamond_regular
+font montserrat_bold
+font montserrat_family
+font montserrat_italic
+font montserrat_regular
 id ALT
 id BOTTOM_END
 id BOTTOM_START
@@ -3292,12 +3301,13 @@ id below
 id bestChoice
 id blocking
 id bottom
+id bottom_app_bar
 id bottom_navigation_add_data
 id bottom_navigation_add_habit
 id bottom_navigation_aiconv
 id bottom_navigation_edit_data
-id bottom_navigation_home
 id bottom_navigation_remind_pi
+id bottom_navigation_view_in_bar
 id bottom_navigation_viz
 id bounce
 id bounceBoth
@@ -3349,6 +3359,7 @@ id content_scroll_view
 id contiguous
 id continuousVelocity
 id coordinator
+id coordinator_layout_main
 id cos
 id counterclockwise
 id cradle
@@ -3435,6 +3446,7 @@ id etReminder3Message
 id exitUntilCollapsed
 id expand_activities_button
 id expanded_menu
+id fab_add_data
 id fade
 id fill
 id fill_horizontal
@@ -3484,7 +3496,6 @@ id ignoreRequest
 id image
 id imageView
 id imageView7
-id imageViewAIConvNav
 id imageViewAiAgent
 id imageViewHabitIconHome
 id imageViewIconPreview
@@ -3517,7 +3528,7 @@ id list_item
 id m3_side_sheet
 id main_content_add_data
 id main_content_add_habit
-id main_home_content
+id main_content_constraint_layout
 id marquee
 id masked
 id match_constraint
@@ -3578,6 +3589,7 @@ id mtrl_picker_text_input_range_start
 id mtrl_picker_title_text
 id mtrl_view_tag_bottom_padding
 id multiply
+id navHeaderTitle
 id nav_add_habit
 id nav_add_score
 id nav_edit_data
@@ -4066,6 +4078,7 @@ layout mtrl_picker_text_input_date
 layout mtrl_picker_text_input_date_range
 layout mtrl_search_bar
 layout mtrl_search_view
+layout nav_header
 layout notification_action
 layout notification_action_tombstone
 layout notification_template_custom_big
@@ -4274,6 +4287,8 @@ style Animation_Material3_SideSheetDialog
 style Animation_Material3_SideSheetDialog_Left
 style Animation_Material3_SideSheetDialog_Right
 style Animation_MaterialComponents_BottomSheetDialog
+style App_BottomNavigationView_ActiveIndicator_NoIndicator
+style AppToolbarNavigationButtonStyle
 style Base_AlertDialog_AppCompat
 style Base_AlertDialog_AppCompat_Light
 style Base_Animation_AppCompat_Dialog
@@ -4576,6 +4591,7 @@ style MaterialAlertDialog_MaterialComponents_Title_Panel
 style MaterialAlertDialog_MaterialComponents_Title_Panel_CenterStacked
 style MaterialAlertDialog_MaterialComponents_Title_Text
 style MaterialAlertDialog_MaterialComponents_Title_Text_CenterStacked
+style MyToolbarTitleStyle
 style Platform_AppCompat
 style Platform_AppCompat_Light
 style Platform_MaterialComponents
@@ -4607,6 +4623,7 @@ style RtlOverlay_Widget_AppCompat_Search_DropDown_Text
 style RtlOverlay_Widget_AppCompat_SearchView_MagIcon
 style RtlUnderlay_Widget_AppCompat_ActionButton
 style RtlUnderlay_Widget_AppCompat_ActionButton_Overflow
+style ShapeAppearance_App_Circle
 style ShapeAppearance_M3_Comp_Badge_Large_Shape
 style ShapeAppearance_M3_Comp_Badge_Shape
 style ShapeAppearance_M3_Comp_BottomAppBar_Container_Shape
@@ -5009,6 +5026,7 @@ style ThemeOverlay_MaterialComponents_TimePicker_Display_TextInputEditText
 style ThemeOverlay_MaterialComponents_Toolbar_Popup_Primary
 style ThemeOverlay_MaterialComponents_Toolbar_Primary
 style ThemeOverlay_MaterialComponents_Toolbar_Surface
+style Widget_App_Toolbar
 style Widget_AppCompat_ActionBar
 style Widget_AppCompat_ActionBar_Solid
 style Widget_AppCompat_ActionBar_TabBar

@@ -31,6 +31,7 @@
     <color name="rust">#BC3908</color>
     <color name="theme_blue">#84A2A1</color>
     <color name="theme_darkgrey">#666666</color>
+    <color name="theme_gold">#AD7F3C</color>
     <color name="theme_green">#A2C394</color>
     <color name="theme_navy">#011935</color>
     <color name="theme_offwhite">#F8F8F8</color>
@@ -69,12 +70,24 @@
     <string name="title_add_new_habit">Add New Habit</string>
     <string name="title_edit_habit">Edit Habit</string>
     <string name="update_habit_button_text">Update Habit</string>
+    <style name="App.BottomNavigationView.ActiveIndicator.NoIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:width">0dp</item>
+        <item name="android:height">0dp</item>
+        <item name="marginHorizontal">0dp</item>
+        <item name="shapeAppearance">@null</item>
+        <item name="itemPaddingTop">0dp</item>
+        <item name="itemPaddingBottom">0dp</item>
+    </style>
+    <style name="AppToolbarNavigationButtonStyle" parent="Widget.AppCompat.Toolbar.Button.Navigation">
+        <item name="android:minWidth">64dp</item>
+        <item name="android:minHeight">64dp</item>
+    </style>
     <style name="Base.Theme.HappyHabits" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/theme_navy</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="android:windowBackground">@color/theme_offwhite</item>
-
-
+        <item name="android:fontFamily">@font/montserrat_family</item>
+        <item name="fontFamily">@font/montserrat_family</item>
     </style>
     <style name="ColorRadioButtonBase">
         <item name="android:layout_width">40dp</item>
@@ -90,5 +103,22 @@
         <item name="android:layout_marginBottom">16dp</item>
         <item name="android:gravity">center_horizontal</item>
     </style>
+    <style name="MyToolbarTitleStyle" parent="@style/TextAppearance.Widget.AppCompat.Toolbar.Title">
+        <item name="android:textColor">@color/theme_gold</item>
+        <item name="android:fontFamily">@font/cormorant_garamond_family</item>
+        <item name="fontFamily">@font/cormorant_garamond_family</item>
+        <item name="android:textSize">30sp</item>
+    </style>
+    <style name="ShapeAppearance.App.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
     <style name="Theme.HappyHabits" parent="Base.Theme.HappyHabits"/>
+    <style name="Widget.App.Toolbar" parent="Widget.AppCompat.Toolbar">
+        <item name="titleTextAppearance">@style/MyToolbarTitleStyle</item>
+        <item name="android:background">?attr/colorPrimary</item>
+        <item name="android:elevation">4dp</item>
+        <item name="android:theme">@style/ThemeOverlay.AppCompat.ActionBar</item>
+        <item name="popupTheme">@style/ThemeOverlay.AppCompat.Light</item>
+    </style>
 </resources>

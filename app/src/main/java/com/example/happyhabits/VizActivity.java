@@ -145,8 +145,6 @@ public class VizActivity extends AppCompatActivity {
             if (habitScores != null && !habitScores.isEmpty()) {
                 Log.d(TAG, "Scores loaded. Count: " + habitScores.size() + ". Setting up charts.");
                 if (textViewNoData != null) textViewNoData.setVisibility(View.GONE);
-                if (barChart != null) barChart.setVisibility(View.VISIBLE); // Ensure charts are visible
-                if (lineChart != null) lineChart.setVisibility(View.VISIBLE); // Will be managed by switch
 
                 setupLineChart();
                 setupBarChart();
@@ -171,8 +169,6 @@ public class VizActivity extends AppCompatActivity {
             textViewNoData.setText("No chart data available for " + (selectedHabitName.equals("Selected Habit") ? "the selected habit" : "'" + selectedHabitName + "'"));
             textViewNoData.setVisibility(View.VISIBLE);
         }
-        if (barChart != null) barChart.clear(); barChart.setVisibility(View.GONE);
-        if (lineChart != null) lineChart.clear(); lineChart.setVisibility(View.GONE);
         if (chartSlider != null) {
             chartSlider.setEnabled(false);
             // chartSlider.setVisibility(View.GONE); // Optionally hide slider
@@ -446,9 +442,6 @@ public class VizActivity extends AppCompatActivity {
         // Set initial state based on switch preference or default (e.g., show line chart by default)
         // Let's default to Line Chart (switch OFF)
         graphLayoutSwitch.setChecked(false); // Ensure this triggers the listener or manually set visibility
-        if (lineChart != null) lineChart.setVisibility(View.VISIBLE);
-        if (barChart != null) barChart.setVisibility(View.GONE);
-        Log.d(TAG, "setupGraphSwitch: Initial state set. Bar visible: " + (barChart != null && barChart.getVisibility() == View.VISIBLE));
     }
 
 
@@ -547,8 +540,6 @@ public class VizActivity extends AppCompatActivity {
                     // but for a simple filter, we usually just update the charts.
                     if (habitScores != null && !habitScores.isEmpty()) {
                         if (textViewNoData != null) textViewNoData.setVisibility(View.GONE);
-                        if (barChart != null) barChart.setVisibility(View.VISIBLE); // Or as per switch
-                        if (lineChart != null) lineChart.setVisibility(View.VISIBLE); // Or as per switch
                         setupLineChart();
                         setupBarChart();
                         // Re-setup slider only if the underlying data set for the slider labels needs to change significantly.

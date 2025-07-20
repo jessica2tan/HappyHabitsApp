@@ -273,17 +273,16 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             });
             Log.d(TAG, "onCreate: imageViewAIConvNav listener set.");
 
-            imageViewAIConvNav = findViewById(R.id.imageViewAIConvNav);
             // FUN ANIMATIONS!!!
-            imageViewAIConvNav.setAlpha(0f);
-            imageViewAIConvNav.setScaleX(0.1f);
-            imageViewAIConvNav.setScaleY(0.1f);
-            imageViewAIConvNav.post(new Runnable() {
-                @Override
-                public void run() {
-                    animateHaloImage();
-                }
-            });
+//            imageViewAIConvNav.setAlpha(0f);
+//            imageViewAIConvNav.setScaleX(0.1f);
+//            imageViewAIConvNav.setScaleY(0.1f);
+//            imageViewAIConvNav.post(new Runnable() {
+//                @Override
+//                public void run() {
+//                    animateHaloImage();
+//                }
+//            });
         } else {
             Log.e(TAG, "onCreate: ImageView with ID 'imageViewAIConvNav' not found in activity_home.xml.");
         }

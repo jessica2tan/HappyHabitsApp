@@ -4,6 +4,7 @@ array days_of_week
 array reminder_cadence_options
 array visualization_options
 color black
+color bottom_nav_item_color_selector
 color cambridge_blue
 color deep_red
 color hunter_green
@@ -16,6 +17,7 @@ color pink_silver
 color rust
 color theme_blue
 color theme_darkgrey
+color theme_gold
 color theme_green
 color theme_navy
 color theme_offwhite
@@ -43,6 +45,7 @@ drawable happy_habits_chart_tutorial2
 drawable ic_launcher_background
 drawable ic_launcher_foreground
 drawable icn_add_circle
+drawable icn_add_data
 drawable icn_backarrow
 drawable icn_bicycle
 drawable icn_brush
@@ -79,7 +82,13 @@ drawable radio_color_selector_green
 drawable radio_color_selector_orange
 drawable radio_color_selector_pink
 drawable radio_color_selector_yellow
-font marmelad_regular
+font cormorant_garamond_bold
+font cormorant_garamond_family
+font cormorant_garamond_regular
+font montserrat_bold
+font montserrat_family
+font montserrat_italic
+font montserrat_regular
 id action_home_viz
 id activityTrain1lNextBtn
 id activityTrain2NxtBtn
@@ -90,12 +99,13 @@ id aiLayout
 id aiconv_content_area
 id appBarLayoutViz
 id barChart
+id bottom_app_bar
 id bottom_navigation_add_data
 id bottom_navigation_add_habit
 id bottom_navigation_aiconv
 id bottom_navigation_edit_data
-id bottom_navigation_home
 id bottom_navigation_remind_pi
+id bottom_navigation_view_in_bar
 id bottom_navigation_viz
 id btnSaveRemindersPI
 id buttonCancelAddHabit
@@ -111,6 +121,7 @@ id buttons_layout
 id chartSlider
 id content_add_data
 id content_scroll_view
+id coordinator_layout_main
 id divider1
 id divider2
 id divider3
@@ -144,6 +155,7 @@ id etBirthdate
 id etName
 id etReminder2Message
 id etReminder3Message
+id fab_add_data
 id graphFilterSeekBarText
 id graphLayoutSwitch
 id habit_item_root
@@ -154,7 +166,6 @@ id halo_image
 id horizontal_content_container
 id imageView
 id imageView7
-id imageViewAIConvNav
 id imageViewAiAgent
 id imageViewHabitIconHome
 id imageViewIconPreview
@@ -165,8 +176,9 @@ id lineChart
 id linearLayout
 id main_content_add_data
 id main_content_add_habit
-id main_home_content
+id main_content_constraint_layout
 id message_text_view
+id navHeaderTitle
 id nav_add_habit
 id nav_add_score
 id nav_edit_data
@@ -268,6 +280,7 @@ layout item_chat_message_ai
 layout item_chat_message_user
 layout item_edit_score
 layout item_habit_home
+layout nav_header
 menu bottom_navigation_menu
 menu navigation_menu
 menu viz_toolbar_menu
@@ -288,9 +301,14 @@ string save_habit_button_text
 string title_add_new_habit
 string title_edit_habit
 string update_habit_button_text
+style AppToolbarNavigationButtonStyle
+style App.BottomNavigationView.ActiveIndicator.NoIndicator
 style Base.Theme.HappyHabits
 style ColorRadioButtonBase
 style ColorSelectionRadioGroup
+style MyToolbarTitleStyle
+style ShapeAppearance.App.Circle
 style Theme.HappyHabits
+style Widget.App.Toolbar
 xml backup_rules
 xml data_extraction_rules
