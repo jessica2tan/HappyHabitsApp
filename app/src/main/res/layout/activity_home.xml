@@ -22,16 +22,13 @@
 
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbar"
-                android:layout_width="0dp"
-                android:layout_height="?attr/actionBarSize"
-                android:background="?attr/colorPrimary"
-                android:elevation="4dp"
-                android:theme="@style/ThemeOverlay.AppCompat.ActionBar"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
+                style="@style/Widget.App.Toolbar"
+                android:layout_width="418dp"
+                android:layout_height="61dp"
+                android:gravity="center_vertical"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
-                app:titleTextColor="@color/theme_gold"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
                 app:title="Happy Habits" />
 
             <TextView
@@ -39,9 +36,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:fontFamily="@font/cormorant_garamond_family"
                 android:text="Your Habits"
-                android:textSize="24sp"
-                android:textStyle="bold"
+                android:textSize="36sp"
+                android:textStyle= "bold"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/toolbar" />
@@ -106,8 +104,6 @@
                 app:itemIconSize="40dp"
                 app:itemActiveIndicatorStyle="@style/App.BottomNavigationView.ActiveIndicator.NoIndicator" />
 
-
-
         </com.google.android.material.bottomappbar.BottomAppBar>
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -125,7 +121,6 @@
             />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-    <!-- NavigationView for the Drawer -->
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/nav_view"
         android:layout_width="wrap_content"

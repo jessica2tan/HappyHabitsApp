@@ -36,6 +36,10 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
+import androidx.core.content.res.ResourcesCompat;
+import android.graphics.Typeface;
+import android.widget.TextView;
+
 public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.OnHabitClickListener {
 
     private static final String TAG = "HomeActivity_DEBUG";
@@ -55,6 +59,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
     private DrawerLayout drawerLayout;
     private NavigationView navigationView; // For the side navigation drawer
     private Toolbar toolbar;
+    private TextView textViewWelcome;
 
 
     // Implementation for the RecyclerView click listener
@@ -99,6 +104,21 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             return;
         }
 
+        textViewWelcome = findViewById(R.id.textViewWelcome);
+
+        if (textViewWelcome != null) {
+            // Load the custom font family for Cormorant Garamond
+            Typeface typeface = ResourcesCompat.getFont(this, R.font.cormorant_garamond_family);
+
+            // Apply the typeface to the TextView
+            textViewWelcome.setTypeface(typeface, Typeface.BOLD);
+            Log.d(TAG, "onCreate: Custom font applied to textViewWelcome programmatically.");
+        } else {
+            Log.e(TAG, "onCreate: textViewWelcome (ID R.id.textViewWelcome) not found in layout. Cannot apply custom font.");
+            // You might want to add a Toast here for debugging on device
+            // Toast.makeText(this, "Error: Welcome text view not found.", Toast.LENGTH_SHORT).show();
+        }
+
         dbHelper = new HabitDbHelper(this);
         Log.d(TAG, "onCreate: dbHelper initialized");
 
@@ -119,6 +139,32 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
 
         drawerLayout = findViewById(R.id.drawer_layout); // Make sure R.id.drawer_layout exists
         navigationView = findViewById(R.id.nav_view);   // Make sure R.id.nav_view exists
+
+        if (navigationView != null) {
+            // Get the header view from the NavigationView.
+            // Assuming nav_header.xml is the first (and likely only) header added to the NavigationView.
+            View headerView = navigationView.getHeaderView(0); // Get the first header view
+
+            if (headerView != null) {
+                // Now find the TextView within that header view using its new ID
+                TextView navHeaderTitle = headerView.findViewById(R.id.navHeaderTitle);
+
+                if (navHeaderTitle != null) {
+                    // Load the custom font family
+                    Typeface typeface = ResourcesCompat.getFont(this, R.font.cormorant_garamond_family);
+
+                    // Apply the typeface
+                    // Use Typeface.NORMAL or Typeface.BOLD depending on your preference
+                    // Since you want bold, we'll use Typeface.BOLD
+                    navHeaderTitle.setTypeface(typeface, Typeface.BOLD); // Apply bold style
+                    Log.d(TAG, "onCreate: Custom font applied to navHeaderTitle programmatically with BOLD style.");
+                } else {
+                    Log.e(TAG, "onCreate: TextView with ID 'navHeaderTitle' not found in nav_header.xml. Check ID.");
+                }
+            } else {
+                Log.e(TAG, "onCreate: Navigation header view is null. Cannot apply font.");
+            }
+        }
 
         if (toolbar != null && drawerLayout != null) {
             ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
