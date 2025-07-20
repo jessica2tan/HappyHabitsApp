@@ -1,0 +1,179 @@
+<androidx.drawerlayout.widget.DrawerLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drawer_add_habit"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:backgroundTint="@color/white"
+    tools:context=".AddHabitActivity"
+    tools:openDrawer="start">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/main_content_add_habit"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar_add_habit"
+            android:layout_width="0dp"
+            android:layout_height="?attr/actionBarSize"
+            android:background="?attr/colorPrimary"
+            android:elevation="4dp"
+            android:theme="@style/ThemeOverlay.AppCompat.ActionBar"
+            app:titleTextColor="@color/white"
+            app:title="Add Habit"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+
+        <ScrollView
+            android:id="@+id/scrollViewAddHabit"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintTop_toBottomOf="@+id/toolbar_add_habit"
+            app:layout_constraintBottom_toTopOf="@+id/bottom_navigation_add_habit"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <EditText
+                    android:id="@+id/editTextHabitName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Habit Name"
+                    android:inputType="textCapWords"
+                    android:layout_marginBottom="8dp"/>
+
+                <EditText
+                    android:id="@+id/editTextHabitDescription"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Description"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:minLines="2"
+                    android:gravity="top"
+                    android:layout_marginBottom="8dp"/>
+
+                <EditText
+                    android:id="@+id/editTextHabitGoal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Goal (Optional)"
+                    android:inputType="textCapSentences"
+                    android:layout_marginBottom="16dp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Select Icon:"
+                    android:textSize="16sp"/>
+
+                <Spinner
+                    android:id="@+id/spinnerHabitIcon"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"/>
+
+                <ImageView
+                    android:id="@+id/imageViewIconPreview"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginBottom="16dp"
+                    android:contentDescription="Selected Icon Preview"
+                    tools:srcCompat="@drawable/ic_launcher_foreground" />
+
+                <RadioGroup
+                    android:id="@+id/radioGroupIconColor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/ColorSelectionRadioGroup">
+
+                    <RadioButton
+                        android:id="@+id/radioColorYellow"
+                        style="@style/ColorRadioButtonBase"
+                        android:background="@drawable/radio_color_selector_yellow"
+                        android:tag="@color/theme_yellow"
+                        android:contentDescription="Yellow" />
+
+                    <RadioButton
+                        android:id="@+id/radioColorOrange"
+                        style="@style/ColorRadioButtonBase"
+                        android:background="@drawable/radio_color_selector_orange"
+                        android:tag="@color/theme_orange"
+                        android:contentDescription="Orange" />
+
+                    <RadioButton
+                        android:id="@+id/radioColorBlue"
+                        style="@style/ColorRadioButtonBase"
+                        android:background="@drawable/radio_color_selector_blue"
+                        android:tag="@color/theme_blue"
+                        android:contentDescription="Blue" />
+
+                    <RadioButton
+                        android:id="@+id/radioColorGreen"
+                        style="@style/ColorRadioButtonBase"
+                        android:background="@drawable/radio_color_selector_green"
+                        android:tag="@color/theme_green"
+                        android:contentDescription="Green"
+                        android:checked="true"/>
+
+                    <RadioButton
+                        android:id="@+id/radioColorPink"
+                        style="@style/ColorRadioButtonBase"
+                        android:background="@drawable/radio_color_selector_pink"
+                        android:tag="@color/theme_pink"
+                        android:contentDescription="Pink" />
+                </RadioGroup>
+
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_horizontal">
+
+                    <Button
+                        android:id="@+id/buttonSaveHabit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Save Habit"
+                        android:backgroundTint="@color/oxford_blue"
+                        android:layout_marginEnd="16dp"/>
+
+                    <Button
+                        android:id="@+id/buttonCancelAddHabit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Cancel"
+                        android:backgroundTint="@color/oxford_blue"/>
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottom_navigation_add_habit"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:menu="@menu/bottom_navigation_menu" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <com.google.android.material.navigation.NavigationView
+        android:id="@+id/nav_view_add_habit"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        app:menu="@menu/navigation_menu" />
+
+</androidx.drawerlayout.widget.DrawerLayout>

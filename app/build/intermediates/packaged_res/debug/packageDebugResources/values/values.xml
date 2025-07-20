@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="days_of_week">
+        <item>Sunday</item>
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+    </string-array>
+    <string-array name="reminder_cadence_options">
+        <item>Daily</item>
+        <item>Weekly</item>
+        <item>Monthly</item>
+    </string-array>
+    <string-array name="visualization_options">
+        <item>bar</item>
+        <item>line</item>
+    </string-array>
+    <color name="black">#FF000000</color>
+    <color name="cambridge_blue">#82A3A1</color>
+    <color name="deep_red">#621708</color>
+    <color name="hunter_green">#3F6C51</color>
+    <color name="ic_launcher_background">#011935</color>
+    <color name="olivine">#9Fc490</color>
+    <color name="olivine_scale">#8BB174</color>
+    <color name="orange_web">#F6AA1C</color>
+    <color name="oxford_blue">#011936</color>
+    <color name="pink_silver">#BEB0A7</color>
+    <color name="rust">#BC3908</color>
+    <color name="theme_blue">#84A2A1</color>
+    <color name="theme_darkgrey">#666666</color>
+    <color name="theme_green">#A2C394</color>
+    <color name="theme_navy">#011935</color>
+    <color name="theme_offwhite">#F8F8F8</color>
+    <color name="theme_orange">#CE8964</color>
+    <color name="theme_pink">#BEB0A8</color>
+    <color name="theme_yellow">#D9BC5F</color>
+    <color name="white">#FFFFFFFF</color>
+    <dimen name="table_column_description_width">300dp</dimen>
+    <dimen name="table_column_goal_width">300dp</dimen>
+    <dimen name="table_column_id_width">50dp</dimen>
+    <dimen name="table_column_name_width">150dp</dimen>
+    <dimen name="table_column_viz_width">70dp</dimen>
+    <string name="app_name">Happy Habits</string>
+    <string name="halo_add_habit_tutorial"> "Happy Habits also allows you to create your own custom habits. Start off by creating a habit name, choosing how you would like to visualize your progress, and adding a description, goal, and icon for your habit. 
+
+ Are you ready to get started?"</string>
+    <string name="halo_intro_tutorial">"Hello! Welcome to Happy Habits!
+
+ My name is Halo, your AI-powered Happy Habits helping companion.
+
+ I’ll help learn what works best for you, track your progress, and give you gentle reminders and motivation along the way. Think of me as your personal cheerleader, guide, and accountability partner. 
+
+ Let's start building happy habits together!" </string>
+    <string name="halo_jc_tutorial">"Happy Habits aims to assist users in developing life-long, data-driven habits to improve the wellbeing of any knowledge worker, student or other professional, such as yourself, as you pursue your lifelong goals.
+
+ You will be able to enter a quantitative score from -2 to 2 (-2 indicating difficult days, and 2 indicating fulfilling days) followed by qualitative feedback on a daily basis. 
+
+ By the end of an extended period of time, you will be able to see a visualization of your daily scores, and I'll help you maximize the activities and happy habits that will help you reach your highest ambitions!" </string>
+    <string name="menu_reminders_pi">Reminders &amp; Personal Information </string>
+    <string name="nav_close">Close navigation drawer</string>
+    <string name="nav_get_started">Get Started!</string>
+    <string name="nav_next">Next</string>
+    <string name="nav_open">Open navigation drawer</string>
+    <string name="navigate_to_ai_conversation">Navigate to AI Conversation</string>
+    <string name="save_habit_button_text">Save Habit</string>
+    <string name="title_add_new_habit">Add New Habit</string>
+    <string name="title_edit_habit">Edit Habit</string>
+    <string name="update_habit_button_text">Update Habit</string>
+    <style name="Base.Theme.HappyHabits" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/theme_navy</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:windowBackground">@color/theme_offwhite</item>
+
+
+    </style>
+    <style name="ColorRadioButtonBase">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:button">@null</item>
+        <item name="android:layout_margin">4dp</item>
+        <item name="android:elevation">2dp</item>
+
+    </style>
+    <style name="ColorSelectionRadioGroup">
+        <item name="android:orientation">horizontal</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_marginBottom">16dp</item>
+        <item name="android:gravity">center_horizontal</item>
+    </style>
+    <style name="Theme.HappyHabits" parent="Base.Theme.HappyHabits"/>
+</resources>

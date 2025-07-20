@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="522dp"
+        android:layout_marginTop="116dp"
+        android:layout_marginBottom="101dp"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="159dp"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/imageView"
+                android:layout_width="7dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                app:srcCompat="@drawable/halo" />
+
+            <com.nitish.typewriterview.TypeWriterView
+                android:id="@+id/training_3_typeWriter"
+                android:layout_width="107dp"
+                android:layout_height="100dp"
+                android:layout_weight="1"
+                android:text="@string/halo_add_habit_tutorial" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/add_habit_tut3"
+            android:layout_width="match_parent"
+            android:layout_height="308dp"
+            app:srcCompat="@drawable/add_habit_tutorial3" />
+
+        <Button
+            android:id="@+id/activityTrain3NxtBtn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/oxford_blue"
+            android:text="@string/nav_get_started" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
