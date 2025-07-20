@@ -28,10 +28,10 @@
                 android:layout_weight="1"
                 app:srcCompat="@drawable/halo" />
 
-            <TextView
-                android:id="@+id/textView"
+            <com.nitish.typewriterview.TypeWriterView
+                android:id="@+id/training_3_typeWriter"
                 android:layout_width="107dp"
-                android:layout_height="wrap_content"
+                android:layout_height="100dp"
                 android:layout_weight="1"
                 android:text="@string/halo_add_habit_tutorial" />
         </LinearLayout>

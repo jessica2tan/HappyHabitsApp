@@ -25,6 +25,7 @@ import com.example.happyhabits.database.HabitDbHelper;
 import com.example.happyhabits.model.Habit;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.navigation.NavigationView;
 
 import java.lang.ref.WeakReference;
@@ -177,9 +178,9 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             }
         });
 
-        imageViewAIConvNav = findViewById(R.id.imageViewAIConvNav);
-        if (imageViewAIConvNav != null) {
-            imageViewAIConvNav.setOnClickListener(new View.OnClickListener() {
+        FloatingActionButton haloFab = findViewById(R.id.halo_fab);
+        if (haloFab != null) {
+            haloFab.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     Log.d(TAG, "AI Conversation image clicked");
@@ -194,6 +195,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             });
             Log.d(TAG, "onCreate: imageViewAIConvNav listener set.");
 
+            imageViewAIConvNav = findViewById(R.id.imageViewAIConvNav);
             // FUN ANIMATIONS!!!
             imageViewAIConvNav.setAlpha(0f);
             imageViewAIConvNav.setScaleX(0.1f);

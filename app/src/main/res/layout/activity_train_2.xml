@@ -29,8 +29,8 @@
                 android:layout_weight="1"
                 app:srcCompat="@drawable/halo" />
 
-            <TextView
-                android:id="@+id/tutorial_jc_text"
+            <com.nitish.typewriterview.TypeWriterView
+                android:id="@+id/training_2_typeWriter"
                 android:layout_width="162dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"

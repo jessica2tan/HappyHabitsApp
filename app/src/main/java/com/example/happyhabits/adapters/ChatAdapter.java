@@ -3,11 +3,14 @@ package com.example.happyhabits.adapters; // Or your preferred package for adapt
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.happyhabits.R;
 import com.example.happyhabits.model.ChatMessage;
+import com.nitish.typewriterview.TypeWriterView;
+
 import java.util.List;
 
 public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHolder> {
@@ -45,10 +48,26 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
         return new MessageViewHolder(view);
     }
 
+
     @Override
-    public void onBindViewHolder(@NonNull MessageViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull MessageViewHolder holder, int position)  {
         ChatMessage message = messages.get(position);
-        holder.bind(message);
+
+        if (message.getSender() == ChatMessage.Sender.AI) {
+            holder.aiLayout.setVisibility(View.VISIBLE);
+
+            TypeWriterView aiTextView = (TypeWriterView) holder.messageTextView;
+
+            if (position == messages.size() - 1) {
+                aiTextView.setCharacterDelay(30); // adjust speed as needed
+                aiTextView.animateText(message.getMessage());
+            } else {
+                aiTextView.setText(message.getMessage()); // don’t animate reused messages
+            }
+
+        } else {
+            holder.aiLayout.setVisibility(View.GONE);
+        }
     }
 
     @Override
@@ -58,10 +77,12 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
 
     static class MessageViewHolder extends RecyclerView.ViewHolder {
         TextView messageTextView;
+        LinearLayout aiLayout;
 
         MessageViewHolder(@NonNull View itemView) {
             super(itemView);
             messageTextView = itemView.findViewById(R.id.message_text_view);
+            aiLayout = itemView.findViewById(R.id.aiLayout);
         }
 
         void bind(ChatMessage message) {
