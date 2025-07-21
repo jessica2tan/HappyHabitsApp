@@ -3388,8 +3388,6 @@ id disablePostScroll
 id disableScroll
 id disjoint
 id divider1
-id divider2
-id divider3
 id dragAnticlockwise
 id dragClockwise
 id dragDown
@@ -3441,8 +3439,6 @@ id escape
 id etAboutMe
 id etBirthdate
 id etName
-id etReminder2Message
-id etReminder3Message
 id exitUntilCollapsed
 id expand_activities_button
 id expanded_menu
@@ -3513,8 +3509,6 @@ id jumpToEnd
 id jumpToStart
 id labeled
 id layout
-id layoutReminder2Controls
-id layoutReminder3Controls
 id left
 id leftToRight
 id legacy
@@ -3736,12 +3730,6 @@ id spacer
 id special_effects_controller_view_tag
 id spinnerEditHabitSelect
 id spinnerHabitIcon
-id spinnerReminder2Cadence
-id spinnerReminder2DayOfMonth
-id spinnerReminder2DayOfWeek
-id spinnerReminder3Cadence
-id spinnerReminder3DayOfMonth
-id spinnerReminder3DayOfWeek
 id spinnerSelectHabitForScore
 id spline
 id split_action_bar
@@ -3764,9 +3752,6 @@ id stretch
 id submenuarrow
 id submit_area
 id supportScrollUp
-id switchReminder1
-id switchReminder2
-id switchReminder3
 id tabMode
 id tag_accessibility_actions
 id tag_accessibility_clickable_spans
@@ -3813,8 +3798,6 @@ id textinput_suffix_text
 id tilAboutMe
 id tilBirthdate
 id tilName
-id tilReminder2Message
-id tilReminder3Message
 id time
 id title
 id titleDividerNoCustom
@@ -3846,14 +3829,6 @@ id transition_scene_layoutid_cache
 id transition_transform
 id triangle
 id tvPersonalInfoHeader
-id tvReminder1Header
-id tvReminder1Message
-id tvReminder1Time
-id tvReminder1TimeLabel
-id tvReminder2Header
-id tvReminder2Time
-id tvReminder3Header
-id tvReminder3Time
 id unchecked
 id uniform
 id unlabeled

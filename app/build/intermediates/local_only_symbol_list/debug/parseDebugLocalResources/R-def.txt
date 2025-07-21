@@ -123,8 +123,6 @@ id content_add_data
 id content_scroll_view
 id coordinator_layout_main
 id divider1
-id divider2
-id divider3
 id drawer_add_data
 id drawer_add_habit
 id drawer_aiconv
@@ -153,8 +151,6 @@ id emoji_score_layout_update
 id etAboutMe
 id etBirthdate
 id etName
-id etReminder2Message
-id etReminder3Message
 id fab_home
 id graphFilterSeekBarText
 id graphLayoutSwitch
@@ -170,8 +166,6 @@ id imageViewAiAgent
 id imageViewHabitIconHome
 id imageViewIconPreview
 id input_area_layout
-id layoutReminder2Controls
-id layoutReminder3Controls
 id lineChart
 id linearLayout
 id main_content_add_data
@@ -218,16 +212,7 @@ id scrollViewAddHabit
 id send_button
 id spinnerEditHabitSelect
 id spinnerHabitIcon
-id spinnerReminder2Cadence
-id spinnerReminder2DayOfMonth
-id spinnerReminder2DayOfWeek
-id spinnerReminder3Cadence
-id spinnerReminder3DayOfMonth
-id spinnerReminder3DayOfWeek
 id spinnerSelectHabitForScore
-id switchReminder1
-id switchReminder2
-id switchReminder3
 id textViewAiResponse
 id textViewEditSelectHabitLabel
 id textViewHabitNameDisplay_Update
@@ -242,8 +227,6 @@ id textViewWelcome
 id tilAboutMe
 id tilBirthdate
 id tilName
-id tilReminder2Message
-id tilReminder3Message
 id toolbar
 id toolbar_add_data
 id toolbar_add_habit
@@ -256,14 +239,6 @@ id training_1_typeWriter
 id training_2_typeWriter
 id training_3_typeWriter
 id tvPersonalInfoHeader
-id tvReminder1Header
-id tvReminder1Message
-id tvReminder1Time
-id tvReminder1TimeLabel
-id tvReminder2Header
-id tvReminder2Time
-id tvReminder3Header
-id tvReminder3Time
 id user_input_edittext
 layout activity_add_data
 layout activity_add_habit

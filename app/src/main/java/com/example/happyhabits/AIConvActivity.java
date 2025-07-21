@@ -5,32 +5,31 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
-import android.view.MenuItem; // Added
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull; // Added
-import androidx.appcompat.app.ActionBarDrawerToggle; // Added
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.content.ContextCompat; // Added
-import androidx.core.view.GravityCompat; // Added
-import androidx.drawerlayout.widget.DrawerLayout; // Added
+import androidx.core.content.ContextCompat;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.happyhabits.adapters.ChatAdapter;
 import com.example.happyhabits.model.ChatMessage;
-
 import com.example.happyhabits.ai.HabitConversationAgent;
 import com.example.happyhabits.ai.ConversationMessage;
 import com.example.happyhabits.ai.ConversationResult;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.navigation.NavigationView; // Added
+import com.google.android.material.navigation.NavigationView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +44,7 @@ public class AIConvActivity extends AppCompatActivity {
     private static final int MAX_HISTORY_MESSAGES = 10;
 
     // Toolbar, Drawer, and Navigation
-    private Toolbar toolbar; // This is toolbar_aiconv from your XML
+    private Toolbar toolbar;
     private DrawerLayout drawerLayoutAiConv;
     private NavigationView navigationViewAiConv;
     private ActionBarDrawerToggle drawerToggle;
@@ -70,33 +69,29 @@ public class AIConvActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_aiconv); // This XML has the DrawerLayout
+        setContentView(R.layout.activity_aiconv);
 
-        // --- Initialize Toolbar and Drawer ---
-        toolbar = findViewById(R.id.toolbar_aiconv); // ID from your XML
+        toolbar = findViewById(R.id.toolbar_aiconv);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle("Habit Insights AI");
         }
 
-        drawerLayoutAiConv = findViewById(R.id.drawer_aiconv); // ID from your XML
-        navigationViewAiConv = findViewById(R.id.nav_view_aiconv); // ID from your XML
+        drawerLayoutAiConv = findViewById(R.id.drawer_aiconv);
+        navigationViewAiConv = findViewById(R.id.nav_view_aiconv);
 
         drawerToggle = new ActionBarDrawerToggle(
                 this,
                 drawerLayoutAiConv,
-                toolbar, // The toolbar you've set up
+                toolbar,
                 R.string.nav_open,
                 R.string.nav_close
         );
-        // Make the Hamburger icon white
         drawerToggle.getDrawerArrowDrawable().setColor(ContextCompat.getColor(this, android.R.color.white));
-
         drawerLayoutAiConv.addDrawerListener(drawerToggle);
-        drawerToggle.syncState(); // IMPORTANT: This displays the hamburger icon
+        drawerToggle.syncState();
 
         setupDrawerContent(navigationViewAiConv);
-        // --- End of Toolbar and Drawer Initialization ---
 
         bottomNavigationView = findViewById(R.id.bottom_navigation_aiconv);
         setupBottomNavigationBar();
@@ -107,7 +102,7 @@ public class AIConvActivity extends AppCompatActivity {
         haloImageView = findViewById(R.id.halo_image);
 
         chatMessages = new ArrayList<>();
-        chatAdapter = new ChatAdapter(chatMessages);
+        chatAdapter = new ChatAdapter(chatMessages); // Ensure your ChatAdapter constructor is public
         LinearLayoutManager layoutManager = new LinearLayoutManager(this);
         layoutManager.setStackFromEnd(true);
         conversationRecyclerView.setLayoutManager(layoutManager);
@@ -131,7 +126,8 @@ public class AIConvActivity extends AppCompatActivity {
         });
 
         if (chatMessages.isEmpty()) {
-            addAIMessage("Hello! I'm your Habit Insights AI. How can I help you today? 😊");
+            // Initial greeting message, should not animate
+            addAIMessage("Hello! I'm your Habit Insights AI. How can I help you today? 😊", false);
         }
     }
 
@@ -153,7 +149,6 @@ public class AIConvActivity extends AppCompatActivity {
         } else if (itemId == R.id.nav_tutorial) {
             intent = new Intent(this, TrainingActivity1.class);
         } else if (itemId == R.id.nav_halo_chat) {
-            // Already in AI Chat, just close drawer
             Log.d(TAG, "Drawer: Halo Chat selected (already here).");
         } else if (itemId == R.id.nav_add_score) {
             intent = new Intent(this, AddDataActivity.class);
@@ -169,7 +164,6 @@ public class AIConvActivity extends AppCompatActivity {
         if (intent != null) {
             try {
                 startActivity(intent);
-                // Finish AIConvActivity if navigating to Home to prevent deep back stack
                 if (itemId == R.id.nav_home) {
                     finish();
                 }
@@ -178,77 +172,86 @@ public class AIConvActivity extends AppCompatActivity {
                 Toast.makeText(this, "Error opening " + menuItem.getTitle(), Toast.LENGTH_SHORT).show();
             }
         }
-        menuItem.setChecked(true); // Highlight the selected item in the drawer
-        drawerLayoutAiConv.closeDrawers(); // Close the drawer
+        menuItem.setChecked(true);
+        drawerLayoutAiConv.closeDrawers();
     }
 
     private void setupBottomNavigationBar() {
         bottomNavigationView.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
             if (itemId == R.id.navigation_home) {
-                startActivityWithFlags(HomeActivity.class, true); // Pass true to finish current
+                startActivityWithFlags(HomeActivity.class, true);
                 return true;
             } else if (itemId == R.id.navigation_record_data) {
-                startActivityWithFlags(AddDataActivity.class, true); // Pass true to finish current
+                startActivityWithFlags(AddDataActivity.class, true);
                 return true;
             } else if (itemId == R.id.navigation_add_habit) {
-                startActivityWithFlags(AddHabitActivity.class, true); // Pass true to finish current
+                startActivityWithFlags(AddHabitActivity.class, true);
                 return true;
             }
-            // No 'else if' for R.id.navigation_ai_conversation here if it's not in the bottom menu
             return false;
         });
     }
 
-    // Updated to accept a boolean to finish current activity
     private void startActivityWithFlags(Class<?> activityClass, boolean finishCurrent) {
         Intent intent = new Intent(AIConvActivity.this, activityClass);
         if (activityClass.equals(HomeActivity.class)) {
-            // Clears task and brings Home to top, or starts new if not present
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         }
         startActivity(intent);
         if (finishCurrent) {
-            finish(); // Finish current activity
+            finish();
         }
     }
 
-
     private void addUserMessage(String message) {
+        // User messages generally don't animate, so use the constructor that defaults isAnimating to false
         ChatMessage chatMessage = new ChatMessage(message, ChatMessage.Sender.USER);
         chatMessages.add(chatMessage);
         chatAdapter.notifyItemInserted(chatMessages.size() - 1);
+        // Or if you added addMessage to your adapter:
+        // chatAdapter.addMessage(chatMessage);
         scrollToBottom();
         updateHaloVisibility();
     }
 
-    private void addAIMessage(String message) {
-        ChatMessage chatMessage = new ChatMessage(message, ChatMessage.Sender.AI);
+    /**
+     * Adds a message from the AI to the chat.
+     * @param messageString The text of the message.
+     * @param shouldAnimate True if the message should have a typewriter animation, false otherwise.
+     */
+    private void addAIMessage(String messageString, boolean shouldAnimate) {
+        ChatMessage chatMessage = new ChatMessage(messageString, ChatMessage.Sender.AI, shouldAnimate);
         chatMessages.add(chatMessage);
         chatAdapter.notifyItemInserted(chatMessages.size() - 1);
+        // Or if you added addMessage to your adapter:
+        // chatAdapter.addMessage(chatMessage);
         scrollToBottom();
         updateHaloVisibility();
     }
 
     private void fetchAIResponse(String userQuery) {
         Log.d(TAG, "fetchAIResponse called with query: " + userQuery);
-        addAIMessage(THINKING_MESSAGE);
+        // "Thinking..." message should not animate
+        addAIMessage(THINKING_MESSAGE, false);
+
         List<ConversationMessage> agentHistory = chatMessages.stream()
-                .filter(cm -> !cm.getMessage().equals(THINKING_MESSAGE))
+                .filter(cm -> !cm.getMessage().equals(THINKING_MESSAGE)) // Exclude "Thinking..." from history
                 .map(cm -> {
                     String role = (cm.getSender() == ChatMessage.Sender.USER) ? "user" : "model";
                     return new ConversationMessage(role, cm.getMessage());
                 })
                 .collect(Collectors.toList());
 
-        List<ConversationMessage> effectiveHistory = takeLastNMessages(agentHistory, MAX_HISTORY_MESSAGES - 1);
+        List<ConversationMessage> effectiveHistory = takeLastNMessages(agentHistory, MAX_HISTORY_MESSAGES -1); // -1 because current query is not yet part of history for the AI call
 
         executorService.execute(() -> {
             ConversationResult result = habitConvAgent.getConversationalResponseBlocking(userQuery, effectiveHistory);
             mainThreadHandler.post(() -> {
                 removeThinkingMessage();
                 if (result.getSuccess() && result.getResponse() != null) {
-                    addAIMessage(result.getResponse());
+                    // Actual AI response, should animate
+                    addAIMessage(result.getResponse(), true);
                 } else {
                     String errorMsg = "Sorry, I had trouble understanding that.";
                     if (result.getError() != null && !result.getError().isEmpty()) {
@@ -257,7 +260,8 @@ public class AIConvActivity extends AppCompatActivity {
                     } else {
                         Log.e(TAG, "AI Error: Unknown error or no response text.");
                     }
-                    addAIMessage(errorMsg);
+                    // AI error messages, can also animate (optional, but good for consistency)
+                    addAIMessage(errorMsg, true);
                     Toast.makeText(AIConvActivity.this, "Error: " + (result.getError() != null ? result.getError() : "AI communication failed"), Toast.LENGTH_LONG).show();
                 }
             });
@@ -267,17 +271,21 @@ public class AIConvActivity extends AppCompatActivity {
     private void removeThinkingMessage() {
         if (!chatMessages.isEmpty()) {
             int lastIndex = chatMessages.size() - 1;
-            if (chatMessages.get(lastIndex).getMessage().equals(THINKING_MESSAGE) &&
-                    chatMessages.get(lastIndex).getSender() == ChatMessage.Sender.AI) {
+            ChatMessage lastMessage = chatMessages.get(lastIndex);
+            if (lastMessage.getMessage().equals(THINKING_MESSAGE) &&
+                    lastMessage.getSender() == ChatMessage.Sender.AI) {
                 chatMessages.remove(lastIndex);
                 chatAdapter.notifyItemRemoved(lastIndex);
+                // If you removed a message, the previous message is now the last one.
+                // You might need to adjust scroll or visibility if it affects UI significantly.
             }
         }
     }
 
     private List<ConversationMessage> takeLastNMessages(List<ConversationMessage> history, int n) {
+        if (n < 0) return new ArrayList<>(); // Ensure n is not negative
         if (history.size() <= n) {
-            return history;
+            return new ArrayList<>(history); // Return a copy
         }
         return new ArrayList<>(history.subList(history.size() - n, history.size()));
     }
@@ -285,34 +293,29 @@ public class AIConvActivity extends AppCompatActivity {
     private void updateHaloVisibility() {
         if (haloImageView != null) {
             boolean showHalo = chatMessages.isEmpty() ||
-                    (chatMessages.size() == 1 && chatMessages.get(0).getSender() == ChatMessage.Sender.AI);
+                    (chatMessages.size() == 1 &&
+                            chatMessages.get(0).getSender() == ChatMessage.Sender.AI &&
+                            !chatMessages.get(0).getMessage().equals(THINKING_MESSAGE) // Don't show for "Thinking"
+                    );
             haloImageView.setVisibility(showHalo ? View.VISIBLE : View.GONE);
         }
     }
 
     private void scrollToBottom() {
-        if (chatAdapter.getItemCount() > 0) {
+        if (chatAdapter != null && chatAdapter.getItemCount() > 0) {
             conversationRecyclerView.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
         }
     }
 
-    // This method is primarily for when you enable a home/up button on the toolbar
-    // that is *not* the drawer toggle (e.g., setDisplayHomeAsUpEnabled(true)).
-    // For the drawer, onOptionsItemSelected and onBackPressed are more relevant.
     @Override
     public boolean onSupportNavigateUp() {
-        // If drawer is open, and user clicks the (now) back arrow, close drawer
         if (drawerLayoutAiConv.isDrawerOpen(GravityCompat.START)) {
             drawerLayoutAiConv.closeDrawer(GravityCompat.START);
             return true;
         }
-        // If you had an explicit back arrow (not the hamburger) and want it to finish:
-        // finish();
-        // return true;
-        return super.onSupportNavigateUp(); // Default behavior
+        return super.onSupportNavigateUp();
     }
 
-    // Handles the hardware back button press
     @Override
     public void onBackPressed() {
         if (drawerLayoutAiConv.isDrawerOpen(GravityCompat.START)) {
@@ -322,12 +325,8 @@ public class AIConvActivity extends AppCompatActivity {
         }
     }
 
-    // This is crucial for the ActionBarDrawerToggle to handle menu item clicks,
-    // especially the hamburger icon to open/close the drawer.
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        // Pass the event to ActionBarDrawerToggle.
-        // If it returns true, then it has handled the app icon touch event.
         if (drawerToggle.onOptionsItemSelected(item)) {
             return true;
         }
