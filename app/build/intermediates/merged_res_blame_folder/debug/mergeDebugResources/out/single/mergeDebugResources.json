@@ -108,6 +108,10 @@
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\icn_add_circle.xml"
     },
     {
+        "merged": "com.example.happyhabits.app-debug-38:/layout_activity_train_3.xml.flat",
+        "source": "com.example.happyhabits.app-main-40:/layout/activity_train_3.xml"
+    },
+    {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\drawable_icn_heart.xml.flat",
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\icn_heart.xml"
     },
@@ -200,12 +204,12 @@
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\mipmap-xhdpi\\ic_launcher_round.webp"
     },
     {
-        "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\drawable_chat_bubble_user.xml.flat",
-        "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\chat_bubble_user.xml"
-    },
-    {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\layout_activity_edit_data.xml.flat",
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\layout\\activity_edit_data.xml"
+    },
+    {
+        "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\drawable_chat_bubble_user.xml.flat",
+        "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\chat_bubble_user.xml"
     },
     {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\menu_navigation_menu.xml.flat",
@@ -234,10 +238,6 @@
     {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\font_cormorant_garamond_regular.ttf.flat",
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\font\\cormorant_garamond_regular.ttf"
-    },
-    {
-        "merged": "com.example.happyhabits.app-debug-38:/layout_activity_aiconv.xml.flat",
-        "source": "com.example.happyhabits.app-main-40:/layout/activity_aiconv.xml"
     },
     {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\drawable_icn_people.xml.flat",
@@ -384,12 +384,12 @@
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\icn_plus.xml"
     },
     {
-        "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\drawable_icon4.png.flat",
-        "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\icon4.png"
-    },
-    {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\layout_activity_viz.xml.flat",
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\layout\\activity_viz.xml"
+    },
+    {
+        "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\drawable_icon4.png.flat",
+        "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\icon4.png"
     },
     {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\mipmap-mdpi_ic_launcher_foreground.webp.flat",

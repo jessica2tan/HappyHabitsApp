@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-58:12
-INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-58:12
-INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-58:12
-INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-58:12
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-53:12
+INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-53:12
+INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-53:12
+INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-53:12
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\newcombs\.gradle\caches\8.13\transforms\2b01d7be81a415cb7e0f2208528c453e\transformed\material-1.12.0\AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.constraintlayout:constraintlayout:2.2.1] C:\Users\newcombs\.gradle\caches\8.13\transforms\5443150c99a25ff3bc097667f62ea52c\transformed\constraintlayout-2.2.1\AndroidManifest.xml:2:1-9:12
 MERGED from [com.github.NitishGadangi:TypeWriter-TextView:v1.3] C:\Users\newcombs\.gradle\caches\8.13\transforms\b1b6edceb369a9bbaa4b21ca0315128f\transformed\TypeWriter-TextView-v1.3\AndroidManifest.xml:2:1-11:12
@@ -86,8 +86,8 @@ ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\Andr
 	android:name
 		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:11:22-78
 application
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:14:5-57:19
-INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:14:5-57:19
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:14:5-52:19
+INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:14:5-52:19
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\newcombs\.gradle\caches\8.13\transforms\2b01d7be81a415cb7e0f2208528c453e\transformed\material-1.12.0\AndroidManifest.xml:22:5-20
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\newcombs\.gradle\caches\8.13\transforms\2b01d7be81a415cb7e0f2208528c453e\transformed\material-1.12.0\AndroidManifest.xml:22:5-20
 MERGED from [androidx.constraintlayout:constraintlayout:2.2.1] C:\Users\newcombs\.gradle\caches\8.13\transforms\5443150c99a25ff3bc097667f62ea52c\transformed\constraintlayout-2.2.1\AndroidManifest.xml:7:5-20
@@ -192,14 +192,6 @@ ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\Andr
 		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:49:17-50
 	android:name
 		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:48:17-63
-receiver#com.example.happyhabits.alarms.AlarmReceiver
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:52:9-55:40
-	android:enabled
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:54:13-35
-	android:exported
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:55:13-37
-	android:name
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:53:13-49
 uses-sdk
 INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml

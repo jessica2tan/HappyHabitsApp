@@ -17,7 +17,7 @@
             android:id="@+id/main_content_constraint_layout_add_data"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingBottom="?attr/actionBarSize">
+            android:paddingBottom="135dp">
 
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbar_add_data"

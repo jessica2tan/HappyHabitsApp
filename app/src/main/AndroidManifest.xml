@@ -49,10 +49,5 @@
                 android:value=".EditDataActivity" />
         </activity>
 
-        <receiver
-            android:name=".alarms.AlarmReceiver"
-            android:enabled="true"
-            android:exported="false" />
-
     </application>
 </manifest>
