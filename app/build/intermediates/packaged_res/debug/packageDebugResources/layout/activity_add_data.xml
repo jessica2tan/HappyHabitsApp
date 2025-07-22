@@ -2,303 +2,343 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/drawer_add_data"
+    android:id="@+id/drawer_layout_add_data"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".AddDataActivity"
     tools:openDrawer="start">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/main_content_add_data"
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:id="@+id/coordinator_layout_add_data"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/toolbar_add_data"
-            android:layout_width="0dp"
-            android:layout_height="?attr/actionBarSize"
-            android:background="?attr/colorPrimary"
-            android:elevation="4dp"
-            android:theme="@style/ThemeOverlay.AppCompat.ActionBar"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:titleTextColor="@color/white"
-            app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/main_content_constraint_layout_add_data"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingBottom="?attr/actionBarSize">
 
-        <LinearLayout
-            android:id="@+id/content_add_data"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:orientation="vertical"
-            android:padding="16dp"
-            app:layout_constraintTop_toBottomOf="@id/toolbar_add_data"
-            app:layout_constraintBottom_toTopOf="@+id/bottom_navigation_add_data"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Select Habit:"
-                android:textSize="16sp" />
-
-            <Spinner
-                android:id="@+id/spinnerSelectHabitForScore"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="12dp" />
-
-            <EditText
-                android:id="@+id/editTextScoreValue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Score (e.g., 0, 1, -1)"
-                android:inputType="numberSigned"
-                android:layout_marginBottom="8dp"
-                android:visibility="gone" />
+            <androidx.appcompat.widget.Toolbar
+                android:id="@+id/toolbar_add_data"
+                style="@style/Widget.App.Toolbar"
+                android:layout_width="0dp"
+                android:layout_height="74dp"
+                android:paddingTop="14dp"
+                android:paddingStart="16dp"
+                android:gravity="center_vertical"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:title="Add Data" />
 
             <LinearLayout
-                android:id="@+id/emoji_score_layout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="8dp"
-                android:visibility="gone">
+                android:id="@+id/content_add_data_specific"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:orientation="vertical"
+                android:padding="16dp"
+                app:layout_constraintTop_toBottomOf="@id/toolbar_add_data"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal">
-
-                    <ImageButton
-                        android:id="@+id/emojiTear"
-                        android:layout_width="match_parent"
-                        android:layout_height="60dp"
-                        android:backgroundTint="@color/deep_red"
-                        android:contentDescription="-2"
-                        app:srcCompat="@drawable/emoji_tear"
-                        android:scaleType="fitCenter"
-                        android:padding="8dp"/>
-
-                    <TextView
-                        android:id="@+id/scaleNeg2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="-2"
-                        android:layout_marginTop="4dp"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal">
-
-                    <ImageButton
-                        android:id="@+id/emojiFrown"
-                        android:layout_width="match_parent"
-                        android:layout_height="60dp"
-                        android:backgroundTint="@color/rust"
-                        android:contentDescription="-1"
-                        app:srcCompat="@drawable/emoji_frown"
-                        android:scaleType="fitCenter"
-                        android:padding="8dp"/>
-
-                    <TextView
-                        android:id="@+id/scaleNeg1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="-1"
-                        android:layout_marginTop="4dp"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal">
-
-                    <ImageButton
-                        android:id="@+id/emojiNeutral"
-                        android:layout_width="match_parent"
-                        android:layout_height="60dp"
-                        android:backgroundTint="@color/orange_web"
-                        android:contentDescription="0"
-                        app:srcCompat="@drawable/emoji_neutral"
-                        android:scaleType="fitCenter"
-                        android:padding="8dp"/>
-
-                    <TextView
-                        android:id="@+id/scale0"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="0"
-                        android:layout_marginTop="4dp"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal">
-
-                    <ImageButton
-                        android:id="@+id/emojiSmile"
-                        android:layout_width="match_parent"
-                        android:layout_height="60dp"
-                        android:backgroundTint="@color/olivine_scale"
-                        android:contentDescription="1"
-                        app:srcCompat="@drawable/emoji_smile"
-                        android:scaleType="fitCenter"
-                        android:padding="8dp"/>
-
-                    <TextView
-                        android:id="@+id/scalePos1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="1"
-                        android:layout_marginTop="4dp"/>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal">
-
-                    <ImageButton
-                        android:id="@+id/emojiLaughing"
-                        android:layout_width="match_parent"
-                        android:layout_height="60dp"
-                        android:backgroundTint="@color/hunter_green"
-                        android:contentDescription="2"
-                        app:srcCompat="@drawable/emoji_laughing"
-                        android:scaleType="fitCenter"
-                        android:padding="8dp"/>
-
-                    <TextView
-                        android:id="@+id/scalePos2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="2"
-                        android:layout_marginTop="4dp"/>
-                </LinearLayout>
-            </LinearLayout>
-
-            <EditText
-                android:id="@+id/editTextScoreExplanation"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Explanation (optional)"
-                android:inputType="textCapSentences|textMultiLine"
-                android:minLines="2"
-                android:gravity="top"
-                android:layout_marginBottom="16dp" />
-
-            <LinearLayout
-                android:id="@+id/buttons_layout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_horizontal"
-                android:layout_marginBottom="16dp">
-
-                <Button
-                    android:id="@+id/buttonSubmitScore"
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Submit Score"
-                    android:backgroundTint="@color/oxford_blue"
-                    android:layout_marginEnd="8dp" />
+                    android:text="Select Habit:"
+                    android:textSize="16sp" />
 
-                <Button
-                    android:id="@+id/buttonViewData"
-                    android:layout_width="wrap_content"
+                <Spinner
+                    android:id="@+id/spinnerSelectHabitForScore"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="View Data"
-                    android:backgroundTint="@color/oxford_blue"
-                    android:layout_marginEnd="8dp" />
+                    android:layout_marginBottom="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp" />
+
+                <EditText
+                    android:id="@+id/editTextScoreValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Score (e.g., 0, 1, -1)"
+                    android:inputType="numberSigned"
+                    android:layout_marginBottom="8dp"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/emoji_score_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal">
+
+                        <ImageButton
+                            android:id="@+id/emojiTear"
+                            android:layout_width="match_parent"
+                            android:layout_height="60dp"
+                            android:backgroundTint="@color/deep_red"
+                            android:contentDescription="-2"
+                            app:srcCompat="@drawable/emoji_tear"
+                            android:scaleType="fitCenter"
+                            android:padding="8dp"/>
+
+                        <TextView
+                            android:id="@+id/scaleNeg2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="-2"
+                            android:layout_marginTop="4dp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal">
+
+                        <ImageButton
+                            android:id="@+id/emojiFrown"
+                            android:layout_width="match_parent"
+                            android:layout_height="60dp"
+                            android:backgroundTint="@color/rust"
+                            android:contentDescription="-1"
+                            app:srcCompat="@drawable/emoji_frown"
+                            android:scaleType="fitCenter"
+                            android:padding="8dp"/>
+
+                        <TextView
+                            android:id="@+id/scaleNeg1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="-1"
+                            android:layout_marginTop="4dp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal">
+
+                        <ImageButton
+                            android:id="@+id/emojiNeutral"
+                            android:layout_width="match_parent"
+                            android:layout_height="60dp"
+                            android:backgroundTint="@color/orange_web"
+                            android:contentDescription="0"
+                            app:srcCompat="@drawable/emoji_neutral"
+                            android:scaleType="fitCenter"
+                            android:padding="8dp"/>
+
+                        <TextView
+                            android:id="@+id/scale0"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="0"
+                            android:layout_marginTop="4dp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal">
+
+                        <ImageButton
+                            android:id="@+id/emojiSmile"
+                            android:layout_width="match_parent"
+                            android:layout_height="60dp"
+                            android:backgroundTint="@color/olivine_scale"
+                            android:contentDescription="1"
+                            app:srcCompat="@drawable/emoji_smile"
+                            android:scaleType="fitCenter"
+                            android:padding="8dp"/>
+
+                        <TextView
+                            android:id="@+id/scalePos1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="1"
+                            android:layout_marginTop="4dp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal">
+
+                        <ImageButton
+                            android:id="@+id/emojiLaughing"
+                            android:layout_width="match_parent"
+                            android:layout_height="60dp"
+                            android:backgroundTint="@color/hunter_green"
+                            android:contentDescription="2"
+                            app:srcCompat="@drawable/emoji_laughing"
+                            android:scaleType="fitCenter"
+                            android:padding="8dp"/>
+
+                        <TextView
+                            android:id="@+id/scalePos2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="2"
+                            android:layout_marginTop="4dp"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <EditText
+                    android:id="@+id/editTextScoreExplanation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Explanation (optional)"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:minLines="2"
+                    android:gravity="top"
+                    android:layout_marginBottom="16dp" />
+
+                <LinearLayout
+                    android:id="@+id/buttons_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_horizontal"
+                    android:layout_marginBottom="16dp">
+
+                    <Button
+                        android:id="@+id/buttonSubmitScore"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Submit Score"
+                        android:backgroundTint="@color/oxford_blue"
+                        android:layout_marginEnd="8dp" />
+
+                    <Button
+                        android:id="@+id/buttonViewData"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="View Data"
+                        android:backgroundTint="@color/oxford_blue"
+                        android:layout_marginEnd="8dp" />
+
+                </LinearLayout>
 
                 <Button
                     android:id="@+id/buttonEditHabit"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Edit Habit"
+                    android:layout_gravity="center_horizontal"
                     android:visibility="gone" />
-            </LinearLayout>
 
-            <FrameLayout
-                android:id="@+id/aiAgentContainer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="16dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?android:attr/selectableItemBackground" >
+                <FrameLayout
+                    android:id="@+id/aiAgentContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="16dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground" >
 
-                <ImageView
-                    android:id="@+id/imageViewAiAgent"
-                    android:layout_width="100dp"
-                    android:layout_height="100dp"
-                    android:src="@drawable/halo"
-                    android:contentDescription="AI Agent - Tap to analyze habit data" />
+                    <ImageView
+                        android:id="@+id/imageViewAiAgent"
+                        android:layout_width="100dp"
+                        android:layout_height="100dp"
+                        android:src="@drawable/halo"
+                        android:contentDescription="AI Agent - Tap to analyze habit data" />
+
+                    <TextView
+                        android:id="@+id/textViewTapToAnalyze"
+                        android:layout_width="wrap_content"
+                        android:layout_height="62dp"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:padding="4dp"
+                        android:text="analyze \nhabit data"
+                        android:textColor="@android:color/darker_gray"
+                        android:textSize="10sp" />
+                </FrameLayout>
 
                 <TextView
-                    android:id="@+id/textViewTapToAnalyze"
-                    android:layout_width="wrap_content"
-                    android:layout_height="62dp"
-                    android:layout_gravity="center"
-                    android:gravity="center"
-                    android:padding="4dp"
-                    android:text="analyze \nhabit data"
-                    android:textColor="@android:color/darker_gray"
-                    android:textSize="10sp" />
-            </FrameLayout>
+                    android:id="@+id/textViewAiResponse"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="16dp"
+                    android:padding="8dp"
+                    android:text="AI Response will appear here..."
+                    android:textAppearance="?android:attr/textAppearanceSmall"
+                    android:minLines="3"
+                    android:gravity="top|start"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <TextView
-                android:id="@+id/textViewAiResponse"
+        <com.google.android.material.bottomappbar.BottomAppBar
+            android:id="@+id/bottom_app_bar_add_data"
+            style="@style/Widget.MaterialComponents.BottomAppBar.Colored"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:backgroundTint="@color/theme_navy"
+            app:fabAlignmentMode="center"
+            app:fabCradleMargin="10dp"
+            app:fabCradleRoundedCornerRadius="20dp"
+            app:hideOnScroll="true">
+
+            <com.google.android.material.bottomnavigation.BottomNavigationView
+                android:id="@+id/bottom_navigation_view_in_bar_add_data"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="16dp"
-                android:padding="8dp"
-                android:text="AI Response will appear here..."
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:minLines="3"
-                android:gravity="top|start"
-                android:visibility="gone" />
-        </LinearLayout>
+                android:layout_marginEnd="16dp"
+                android:background="@android:color/transparent"
+                app:itemIconTint="@color/bottom_nav_item_color_selector"
+                app:itemTextColor="@color/bottom_nav_item_color_selector"
+                app:menu="@menu/bottom_navigation_menu"
+                app:itemIconSize="40dp"
+                app:itemActiveIndicatorStyle="@style/App.BottomNavigationView.ActiveIndicator.NoIndicator" />
+        </com.google.android.material.bottomappbar.BottomAppBar>
 
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottom_navigation_add_data"
-            android:layout_width="0dp"
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fab_add_data_page"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:menu="@menu/bottom_navigation_menu" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle"
+            android:contentDescription="Action Button"
+            android:src="@drawable/icn_home"
+            app:backgroundTint="@color/theme_gold"
+            app:layout_anchor="@id/bottom_app_bar_add_data"
+            app:tint="@color/theme_navy"
+            app:fabCustomSize="80dp"
+            app:maxImageSize="60dp"
+            />
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <com.google.android.material.navigation.NavigationView
-        android:id="@+id/nav_view_for_add_data"
+        android:id="@+id/nav_view_add_data"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
+        app:headerLayout="@layout/nav_header"
         app:menu="@menu/navigation_menu" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

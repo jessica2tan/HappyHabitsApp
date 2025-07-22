@@ -6,4 +6,9 @@
     <dimen name="table_column_description_width">300dp</dimen>
     <dimen name="table_column_goal_width">300dp</dimen>
 
+   <dimen name="fab_margin">16dp</dimen>
+   <dimen name="bottom_app_bar_height">56dp</dimen>
+   <dimen name="space_above_fab">100dp</dimen>
+   <dimen name="chat_content_padding_bottom">170dp</dimen>
+
 </resources>

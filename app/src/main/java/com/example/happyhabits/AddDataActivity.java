@@ -1,7 +1,7 @@
 package com.example.happyhabits;
 
 import android.content.Intent;
-import android.os.AsyncTask; // Import AsyncTask
+import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
@@ -17,10 +17,12 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
@@ -29,13 +31,14 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.happyhabits.ai.HabitAnalyzerAgent;
 import com.example.happyhabits.ai.AnalysisResult;
-
 import com.example.happyhabits.database.HabitDbHelper;
 import com.example.happyhabits.model.Habit;
+import com.google.android.material.bottomappbar.BottomAppBar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.navigation.NavigationView;
 
-import java.lang.ref.WeakReference; // Import WeakReference
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -45,10 +48,14 @@ public class AddDataActivity extends AppCompatActivity {
     private static final String TAG = "AddDataActivity_DEBUG";
     public static final String EXTRA_SELECTED_HABIT_ID = "com.example.happyhabits.SELECTED_HABIT_ID";
 
-    // Drawer Layout components
     private DrawerLayout drawerLayout;
     private NavigationView navigationView;
     private ActionBarDrawerToggle drawerToggle;
+    private Toolbar toolbar;
+
+    private BottomAppBar bottomAppBar;
+    private BottomNavigationView bottomNavViewInBar;
+    private FloatingActionButton fabAddData;
 
     private Spinner spinnerSelectHabitForScore;
     private EditText editTextScoreValue;
@@ -57,7 +64,7 @@ public class AddDataActivity extends AppCompatActivity {
     private EditText editTextScoreExplanation;
     private Button buttonSubmitScore;
     private Button buttonViewData;
-    private Button buttonEditHabit; // Reference to the Edit Habit button
+    private Button buttonEditHabit;
     private FrameLayout aiAgentContainer;
     private TextView textViewAiResponse;
     private TextView textViewTapToAnalyze;
@@ -65,8 +72,6 @@ public class AddDataActivity extends AppCompatActivity {
     private HabitDbHelper dbHelper;
     private List<Habit> habitList = new ArrayList<>();
     private ArrayAdapter<String> habitSpinnerAdapter;
-    private Toolbar toolbar;
-    private BottomNavigationView bottomNavigationView;
 
     private long preselectedHabitId = -1L;
     private Habit currentlySelectedHabitInSpinner = null;
@@ -81,32 +86,29 @@ public class AddDataActivity extends AppCompatActivity {
     private HabitAnalyzerAgent habitAnalyzerAgent;
     private AddDataViewModel addDataViewModel;
 
-    // --- Constant for Edit Habit logic ---
-    private static final int MIN_EDITABLE_HABIT_ID = 4; // Habits with ID < 4 are not editable
+    private static final int MIN_EDITABLE_HABIT_ID = 4;
 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_data);
-        Log.d(TAG, "onCreate: Activity started");
 
         toolbar = findViewById(R.id.toolbar_add_data);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle("Record Habit Data");
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setHomeButtonEnabled(true);
         }
 
-        drawerLayout = findViewById(R.id.drawer_add_data);
-        navigationView = findViewById(R.id.nav_view_for_add_data);
+        drawerLayout = findViewById(R.id.drawer_layout_add_data);
+        navigationView = findViewById(R.id.nav_view_add_data);
+
         drawerToggle = new ActionBarDrawerToggle(this, drawerLayout, toolbar, R.string.nav_open, R.string.nav_close);
+        if (drawerToggle.getDrawerArrowDrawable() != null) {
+            drawerToggle.getDrawerArrowDrawable().setColor(ContextCompat.getColor(this, R.color.theme_gold));
+        }
         drawerLayout.addDrawerListener(drawerToggle);
         drawerToggle.syncState();
-        if (drawerToggle.getDrawerArrowDrawable() != null) {
-            drawerToggle.getDrawerArrowDrawable().setColor(getResources().getColor(R.color.white, getTheme()));
-        }
 
         navigationView.setNavigationItemSelectedListener(menuItem -> {
             Intent navIntent = null;
@@ -122,7 +124,7 @@ public class AddDataActivity extends AppCompatActivity {
             } else if (itemId == R.id.nav_halo_chat) {
                 navIntent = new Intent(this, AIConvActivity.class);
             } else if (itemId == R.id.nav_add_score) {
-                Log.d(TAG, "Drawer: Add Score selected (already here).");
+                // Already here
             } else if (itemId == R.id.nav_add_habit) {
                 navIntent = new Intent(this, AddHabitActivity.class);
             } else if (itemId == R.id.nav_reminders_pi) {
@@ -141,12 +143,56 @@ public class AddDataActivity extends AppCompatActivity {
             return true;
         });
 
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    drawerLayout.closeDrawer(GravityCompat.START);
+                } else {
+                    finish();
+                }
+            }
+        });
+
+        bottomAppBar = findViewById(R.id.bottom_app_bar_add_data);
+        bottomNavViewInBar = findViewById(R.id.bottom_navigation_view_in_bar_add_data);
+        fabAddData = findViewById(R.id.fab_add_data_page);
+
+        if (fabAddData != null) {
+            fabAddData.setOnClickListener(v -> {
+                try {
+                    Intent homeIntent = new Intent(AddDataActivity.this, HomeActivity.class);
+                    homeIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    startActivity(homeIntent);
+                    finish();
+                } catch (Exception e) {
+                    Toast.makeText(AddDataActivity.this, "Error opening Home.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        if (bottomNavViewInBar != null) {
+            bottomNavViewInBar.setSelectedItemId(R.id.navigation_record_data);
+            bottomNavViewInBar.setOnItemSelectedListener(item -> {
+                int itemId = item.getItemId();
+                if (itemId == R.id.navigation_record_data) {
+                    return true;
+                } else if (itemId == R.id.navigation_add_habit) {
+                    try {
+                        startActivity(new Intent(AddDataActivity.this, AddHabitActivity.class));
+                    } catch (Exception e) {
+                        Toast.makeText(AddDataActivity.this, "Error opening Add Habit.", Toast.LENGTH_SHORT).show();
+                    }
+                    return true;
+                }
+                return false;
+            });
+        }
+
+
         Intent intent = getIntent();
         if (intent != null && intent.hasExtra(EXTRA_SELECTED_HABIT_ID)) {
             preselectedHabitId = intent.getLongExtra(EXTRA_SELECTED_HABIT_ID, -1L);
-            Log.d(TAG, "Received preselectedHabitId: " + preselectedHabitId);
-        } else {
-            Log.d(TAG, "No preselectedHabitId found in intent.");
         }
 
         dbHelper = new HabitDbHelper(this);
@@ -165,11 +211,10 @@ public class AddDataActivity extends AppCompatActivity {
         editTextScoreExplanation = findViewById(R.id.editTextScoreExplanation);
         buttonSubmitScore = findViewById(R.id.buttonSubmitScore);
         buttonViewData = findViewById(R.id.buttonViewData);
-        buttonEditHabit = findViewById(R.id.buttonEditHabit); // Initialized
+        buttonEditHabit = findViewById(R.id.buttonEditHabit);
         aiAgentContainer = findViewById(R.id.aiAgentContainer);
         textViewAiResponse = findViewById(R.id.textViewAiResponse);
         textViewTapToAnalyze = findViewById(R.id.textViewTapToAnalyze);
-        bottomNavigationView = findViewById(R.id.bottom_navigation_add_data);
 
         emojiButtons = Arrays.asList(emojiTear, emojiFrown, emojiNeutral, emojiSmile, emojiLaughing);
 
@@ -182,15 +227,12 @@ public class AddDataActivity extends AppCompatActivity {
         spinnerSelectHabitForScore.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                Log.d(TAG, "Spinner onItemSelected: position=" + position);
                 if (position >= 0 && position < habitList.size()) {
                     currentlySelectedHabitInSpinner = habitList.get(position);
-                    Log.d(TAG, "Selected habit from spinner: " + currentlySelectedHabitInSpinner.getName() + " (ID: " + currentlySelectedHabitInSpinner.getId() + ")");
                 } else {
                     currentlySelectedHabitInSpinner = null;
-                    Log.w(TAG, "No habit selected or invalid position: " + position);
                 }
-                updateEditButtonVisibility(); // Call this to update button based on selection
+                updateEditButtonVisibility();
                 updateScoreInputUI();
                 if (textViewAiResponse != null) {
                     textViewAiResponse.setVisibility(View.GONE);
@@ -203,9 +245,8 @@ public class AddDataActivity extends AppCompatActivity {
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
-                Log.d(TAG, "Spinner onNothingSelected");
                 currentlySelectedHabitInSpinner = null;
-                updateEditButtonVisibility(); // Call this to hide button
+                updateEditButtonVisibility();
                 updateScoreInputUI();
                 if (textViewAiResponse != null) {
                     textViewAiResponse.setVisibility(View.GONE);
@@ -233,25 +274,17 @@ public class AddDataActivity extends AppCompatActivity {
             });
         }
 
-        // --- Setup OnClickListener for buttonEditHabit ---
         if (buttonEditHabit != null) {
             buttonEditHabit.setOnClickListener(v -> {
                 if (currentlySelectedHabitInSpinner != null && currentlySelectedHabitInSpinner.getId() >= MIN_EDITABLE_HABIT_ID) {
-                    Log.d(TAG, "Edit Habit button clicked for: " + currentlySelectedHabitInSpinner.getName());
                     Intent editIntent = new Intent(AddDataActivity.this, AddHabitActivity.class);
-
-                    // Pass data to AddHabitActivity for editing
                     editIntent.putExtra(AddHabitActivity.EXTRA_IS_EDIT_MODE, true);
                     editIntent.putExtra(AddHabitActivity.EXTRA_EDIT_HABIT_ID, currentlySelectedHabitInSpinner.getId());
                     editIntent.putExtra(AddHabitActivity.EXTRA_EDIT_HABIT_NAME, currentlySelectedHabitInSpinner.getName());
-                    // Make sure your Habit model has getDescription() and getType() or similar
                     editIntent.putExtra(AddHabitActivity.EXTRA_EDIT_HABIT_DESCRIPTION, currentlySelectedHabitInSpinner.getDescription());
                     editIntent.putExtra(AddHabitActivity.EXTRA_EDIT_HABIT_TYPE, currentlySelectedHabitInSpinner.getGoal());
-                    // Add other habit details if needed (e.g., color, frequency)
-
                     startActivity(editIntent);
                 } else {
-                    Log.w(TAG, "Edit Habit button clicked, but selected habit is not editable or no habit selected.");
                     Toast.makeText(AddDataActivity.this, "This habit cannot be edited or no habit selected.", Toast.LENGTH_SHORT).show();
                 }
             });
@@ -287,37 +320,7 @@ public class AddDataActivity extends AppCompatActivity {
                 }
             }
         });
-
-
-
-        if (bottomNavigationView != null) {
-            bottomNavigationView.setSelectedItemId(R.id.navigation_record_data);
-            bottomNavigationView.setOnItemSelectedListener(item -> {
-                int itemId = item.getItemId();
-                if (itemId == R.id.navigation_home) {
-                    Intent homeIntent = new Intent(AddDataActivity.this, HomeActivity.class);
-                    homeIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                    startActivity(homeIntent);
-                    finish();
-                    return true;
-                } else if (itemId == R.id.navigation_record_data) {
-                    return true;
-                } else if (itemId == R.id.navigation_add_habit) {
-                    Intent addHabitIntent = new Intent(AddDataActivity.this, AddHabitActivity.class);
-                    // If going to AddHabitActivity from here, it's for adding a *new* habit,
-                    // so no edit mode extras are passed.
-                    startActivity(addHabitIntent);
-                    return true;
-                }
-                return false;
-            });
-        }
-        Log.d(TAG, "onCreate: Setup complete.");
     }
-
-
-
-
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
@@ -327,16 +330,6 @@ public class AddDataActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    @Override
-    public void onBackPressed() {
-        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
-            drawerLayout.closeDrawer(GravityCompat.START);
-        } else {
-            super.onBackPressed();
-        }
-    }
-
-    // --- Method to control Edit Habit button visibility ---
     private void updateEditButtonVisibility() {
         if (buttonEditHabit != null) {
             if (currentlySelectedHabitInSpinner != null && currentlySelectedHabitInSpinner.getId() >= MIN_EDITABLE_HABIT_ID) {
@@ -379,7 +372,6 @@ public class AddDataActivity extends AppCompatActivity {
     private void setupIndividualEmojiClickListener(ImageButton button, final int scoreValue) {
         if (button == null) return;
         button.setOnClickListener(v -> {
-            Log.d(TAG, "Emoji clicked: " + button.getContentDescription() + ", Score: " + scoreValue);
             selectedEmojiScore = scoreValue;
             for (ImageButton eb : emojiButtons) {
                 if (eb != null) animateScale(eb, eb == button ? SELECTED_SCALE : NORMAL_SCALE, SCALE_DURATION);
@@ -393,7 +385,6 @@ public class AddDataActivity extends AppCompatActivity {
     }
 
     private void resetEmojiScales() {
-        Log.d(TAG, "Resetting emoji scales");
         for (ImageButton eb : emojiButtons) {
             if (eb != null) {
                 animateScale(eb, NORMAL_SCALE, 0);
@@ -412,14 +403,11 @@ public class AddDataActivity extends AppCompatActivity {
         protected List<Habit> doInBackground(Void... voids) {
             AddDataActivity activity = activityReference.get();
             if (activity == null || activity.isFinishing() || activity.dbHelper == null) {
-                Log.w(TAG, "LoadHabitsTask: Activity/dbHelper null or activity finishing.");
                 return new ArrayList<>();
             }
             try {
-                Log.d(TAG, "LoadHabitsTask: Fetching all habits from DB.");
                 return activity.dbHelper.getAllHabits();
             } catch (Exception e) {
-                Log.e(TAG, "LoadHabitsTask: Error fetching habits.", e);
                 return new ArrayList<>();
             }
         }
@@ -428,7 +416,6 @@ public class AddDataActivity extends AppCompatActivity {
         protected void onPostExecute(List<Habit> loadedHabits) {
             AddDataActivity activity = activityReference.get();
             if (activity == null || activity.isFinishing()) {
-                Log.w(TAG, "LoadHabitsTask: Activity null or finishing in onPostExecute.");
                 return;
             }
 
@@ -443,15 +430,11 @@ public class AddDataActivity extends AppCompatActivity {
 
 
             if (isHabitListEmpty) {
-                Log.w(TAG, "LoadHabitsTask: No habits found or loaded from DB.");
                 Toast.makeText(activity, "No habits found. Please add habits first.", Toast.LENGTH_LONG).show();
                 activity.habitSpinnerAdapter.clear();
                 activity.habitSpinnerAdapter.notifyDataSetChanged();
                 activity.currentlySelectedHabitInSpinner = null;
-                // No need to explicitly call activity.buttonEditHabit.setVisibility(View.GONE);
-                // as updateEditButtonVisibility will handle it below.
             } else {
-                Log.d(TAG, "LoadHabitsTask: Habits loaded. Count: " + loadedHabits.size());
                 activity.habitList.addAll(loadedHabits);
                 for (Habit habit : activity.habitList) {
                     habitNamesForSpinner.add(habit.getName());
@@ -466,27 +449,20 @@ public class AddDataActivity extends AppCompatActivity {
                     for (int i = 0; i < activity.habitList.size(); i++) {
                         if (activity.habitList.get(i).getId() == activity.preselectedHabitId) {
                             selectionIndex = i;
-                            Log.d(TAG, "LoadHabitsTask: Found preselected habit '" + activity.habitList.get(i).getName() + "' at index " + i);
                             break;
                         }
                     }
-                } else {
-                    Log.d(TAG, "LoadHabitsTask: No preselectedHabitId, defaulting to index 0.");
                 }
 
                 if (selectionIndex < activity.habitSpinnerAdapter.getCount()) {
                     activity.spinnerSelectHabitForScore.setSelection(selectionIndex, true);
                 } else if (!activity.habitList.isEmpty()){
                     activity.spinnerSelectHabitForScore.setSelection(0, true);
-                    Log.w(TAG, "LoadHabitsTask: Preselected ID " + activity.preselectedHabitId + " not found, defaulting to first habit.");
                 } else {
-                    Log.w(TAG, "LoadHabitsTask: Spinner is empty after loading, cannot set selection.");
                     activity.currentlySelectedHabitInSpinner = null;
                 }
             }
-            // This will set the currentlySelectedHabitInSpinner via onItemSelected (if selection was made)
-            // and then update the button visibility.
-            activity.updateEditButtonVisibility(); // Crucial call after habits loaded and spinner set
+            activity.updateEditButtonVisibility();
             activity.updateScoreInputUI();
         }
     }
@@ -566,7 +542,6 @@ public class AddDataActivity extends AppCompatActivity {
                     AnalysisResult result = habitAnalyzerAgent.analyzeHabitScoresBlocking(habitId, habitName);
                     analysisResultLiveData.postValue(result);
                 } catch (Exception e) {
-                    Log.e(TAG, "Error analyzing habit in ViewModel: " + e.getMessage(), e);
                     analysisResultLiveData.postValue(new AnalysisResult(false, null, "Error during analysis: " + e.getMessage()));
                 }
             }).start();

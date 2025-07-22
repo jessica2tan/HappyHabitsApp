@@ -39,6 +39,10 @@
     <color name="theme_pink">#BEB0A8</color>
     <color name="theme_yellow">#D9BC5F</color>
     <color name="white">#FFFFFFFF</color>
+    <dimen name="bottom_app_bar_height">56dp</dimen>
+    <dimen name="chat_content_padding_bottom">170dp</dimen>
+    <dimen name="fab_margin">16dp</dimen>
+    <dimen name="space_above_fab">100dp</dimen>
     <dimen name="table_column_description_width">300dp</dimen>
     <dimen name="table_column_goal_width">300dp</dimen>
     <dimen name="table_column_id_width">50dp</dimen>
