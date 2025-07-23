@@ -101,7 +101,7 @@
             app:fabAlignmentMode="center"
             app:fabCradleMargin="10dp"
             app:fabCradleRoundedCornerRadius="20dp"
-            app:hideOnScroll="true">
+            app:hideOnScroll="false">
 
             <com.google.android.material.bottomnavigation.BottomNavigationView
                 android:id="@+id/bottom_navigation_view_in_bar_aiconv"
