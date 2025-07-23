@@ -35,7 +35,7 @@ class HabitAnalyzerAgent(
     private val generativeModel by lazy {
         try {
             GenerativeModel(
-                modelName = "gemini-1.5-flash-latest",
+                modelName = "gemini-2.5-flash",
                 apiKey = BuildConfig.GEMINI_API_KEY,
                 generationConfig = generationConfig {
                     // temperature = 0.5f - Adjust as needed
