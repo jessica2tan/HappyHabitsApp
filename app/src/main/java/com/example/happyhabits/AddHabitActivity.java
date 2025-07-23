@@ -464,12 +464,19 @@ public class AddHabitActivity extends AppCompatActivity {
         }
         availableIconNames = Arrays.asList(
                 "icn_happy_face", "icn_study_books", "icn_water",
-                "icon1", "icon2", "icon3", "icon4"
+                "icn_bicycle", "icn_brush", "icn_cash_coin", "icn_checklist",
+                "icn_heart", "icn_music_note", "icn_pc_monitor", "icn_people",
+                "icn_suitcase", "icn_tag", "icn_tree",
+                "icn_1", "icn_2", "icn_3"
         );
         userFriendlyIconNames = Arrays.asList(
-                "Happy Face", "Study Books", "Water Drop",
-                "Icon One", "Icon Two", "Icon Three", "Icon Four"
+                "happy face", "books", "water",
+                "bicycle", "brush", "money", "checklist",
+                "heart", "music", "monitor", "people",
+                "suitcase", "tag", "tree",
+                "one", "two", "three"
         );
+
 
         if (availableIconNames.size() != userFriendlyIconNames.size()) {
             Log.e(TAG, "setupIconSpinner: Icon name lists size mismatch!");

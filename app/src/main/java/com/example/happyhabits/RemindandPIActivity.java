@@ -59,7 +59,7 @@ public class RemindandPIActivity extends AppCompatActivity {
         toolbar = findViewById(R.id.toolbar_remind_pi);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle("Profile");
+            getSupportActionBar().setTitle("Personal Info");
         }
 
         drawerLayoutPi = findViewById(R.id.drawer_layout_remind_pi);

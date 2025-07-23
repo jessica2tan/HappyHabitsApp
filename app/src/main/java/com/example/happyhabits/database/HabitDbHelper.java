@@ -134,7 +134,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
             db.insert(HabitContract.HabitEntry.TABLE_NAME, null, habit2Values);
 
             ContentValues habit3Values = new ContentValues();
-            habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_NAME, "Water");
+            habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_NAME, "Water Tracker");
             habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR, "#84A2A1");
             habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION, "Track the amount of water on a daily basis");
             habit3Values.put(HabitContract.HabitEntry.COLUMN_NAME_GOAL, "Maintain a steady average of 3-4 bottles of water per day");

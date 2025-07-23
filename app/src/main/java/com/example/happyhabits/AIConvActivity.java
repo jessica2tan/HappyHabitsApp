@@ -77,7 +77,7 @@ public class AIConvActivity extends AppCompatActivity {
         toolbar = findViewById(R.id.toolbar_aiconv);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle("Habit Insights AI");
+            getSupportActionBar().setTitle("Talk to Halo");
         }
 
         drawerLayoutAiConv = findViewById(R.id.drawer_layout_aiconv);

@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-53:12
-INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-53:12
-INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-53:12
-INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-53:12
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-54:12
+INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-54:12
+INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-54:12
+INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:2:1-54:12
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\newcombs\.gradle\caches\8.13\transforms\2b01d7be81a415cb7e0f2208528c453e\transformed\material-1.12.0\AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.constraintlayout:constraintlayout:2.2.1] C:\Users\newcombs\.gradle\caches\8.13\transforms\5443150c99a25ff3bc097667f62ea52c\transformed\constraintlayout-2.2.1\AndroidManifest.xml:2:1-9:12
 MERGED from [com.github.NitishGadangi:TypeWriter-TextView:v1.3] C:\Users\newcombs\.gradle\caches\8.13\transforms\b1b6edceb369a9bbaa4b21ca0315128f\transformed\TypeWriter-TextView-v1.3\AndroidManifest.xml:2:1-11:12
@@ -86,8 +86,8 @@ ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\Andr
 	android:name
 		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:11:22-78
 application
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:14:5-52:19
-INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:14:5-52:19
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:14:5-53:19
+INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:14:5-53:19
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\newcombs\.gradle\caches\8.13\transforms\2b01d7be81a415cb7e0f2208528c453e\transformed\material-1.12.0\AndroidManifest.xml:22:5-20
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\newcombs\.gradle\caches\8.13\transforms\2b01d7be81a415cb7e0f2208528c453e\transformed\material-1.12.0\AndroidManifest.xml:22:5-20
 MERGED from [androidx.constraintlayout:constraintlayout:2.2.1] C:\Users\newcombs\.gradle\caches\8.13\transforms\5443150c99a25ff3bc097667f62ea52c\transformed\constraintlayout-2.2.1\AndroidManifest.xml:7:5-20
@@ -127,71 +127,73 @@ MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\ne
 	android:dataExtractionRules
 		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:16:9-65
 activity#com.example.happyhabits.HomeActivity
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:25:9-32:20
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:25:9-33:20
 	android:exported
 		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:27:13-36
+	android:theme
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:28:13-52
 	android:name
 		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:26:13-41
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:28:13-31:29
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:29:13-32:29
 action#android.intent.action.MAIN
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:29:17-69
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:30:17-69
 	android:name
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:29:25-66
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:30:25-66
 category#android.intent.category.LAUNCHER
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:30:17-77
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:31:17-77
 	android:name
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:30:27-74
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:31:27-74
 activity#com.example.happyhabits.AddHabitActivity
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:34:9-54
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:35:9-54
 	android:name
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:34:19-51
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:35:19-51
 activity#com.example.happyhabits.TrainingActivity1
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:35:9-55
-	android:name
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:35:19-52
-activity#com.example.happyhabits.TrainingActivity2
 ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:36:9-55
 	android:name
 		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:36:19-52
-activity#com.example.happyhabits.TrainingActivity3
+activity#com.example.happyhabits.TrainingActivity2
 ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:37:9-55
 	android:name
 		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:37:19-52
+activity#com.example.happyhabits.TrainingActivity3
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:38:9-55
+	android:name
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:38:19-52
 activity#com.example.happyhabits.AddDataActivity
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:38:9-53
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:39:9-53
 	android:name
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:38:19-50
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:39:19-50
 activity#com.example.happyhabits.VizActivity
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:39:9-49
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:40:9-49
 	android:name
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:39:19-46
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:40:19-46
 activity#com.example.happyhabits.AIConvActivity
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:40:9-52
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:41:9-52
 	android:name
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:40:19-49
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:41:19-49
 activity#com.example.happyhabits.EditDataActivity
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:41:9-54
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:42:9-54
 	android:name
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:41:19-51
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:42:19-51
 activity#com.example.happyhabits.RemindandPIActivity
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:42:9-57
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:43:9-57
 	android:name
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:42:19-54
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:43:19-54
 activity#com.example.happyhabits.UpdateScoreActivity
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:43:9-50:20
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:44:9-51:20
 	android:parentActivityName
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:46:13-59
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:47:13-59
 	android:label
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:45:13-41
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:46:13-41
 	android:name
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:44:13-48
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:45:13-48
 meta-data#android.support.PARENT_ACTIVITY
-ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:47:13-49:53
+ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:48:13-50:53
 	android:value
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:49:17-50
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:50:17-50
 	android:name
-		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:48:17-63
+		ADDED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml:49:17-63
 uses-sdk
 INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from C:\Users\newcombs\AndroidStudioProjects\HappyHabits\app\src\main\AndroidManifest.xml

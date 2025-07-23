@@ -34,7 +34,8 @@
         android:theme="@style/Theme.HappyHabits" >
         <activity
             android:name="com.example.happyhabits.HomeActivity"
-            android:exported="true" >
+            android:exported="true"
+            android:theme="@style/Theme.App.Splash" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

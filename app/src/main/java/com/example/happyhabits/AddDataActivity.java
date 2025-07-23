@@ -97,7 +97,7 @@ public class AddDataActivity extends AppCompatActivity {
         toolbar = findViewById(R.id.toolbar_add_data);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle("Record Habit Data");
+            getSupportActionBar().setTitle("Record Habit Score");
         }
 
         drawerLayout = findViewById(R.id.drawer_layout_add_data);
@@ -131,6 +131,11 @@ public class AddDataActivity extends AppCompatActivity {
                 navIntent = new Intent(this, RemindandPIActivity.class);
             } else if (itemId == R.id.nav_edit_data) {
                 navIntent = new Intent(this, EditDataActivity.class);
+                if (currentlySelectedHabitInSpinner != null) {
+                    navIntent.putExtra(EditDataActivity.EXTRA_PRESELECTED_HABIT_ID_FROM_ADD_DATA, currentlySelectedHabitInSpinner.getId());
+                } else if (preselectedHabitId != -1L) {
+                    navIntent.putExtra(EditDataActivity.EXTRA_PRESELECTED_HABIT_ID_FROM_ADD_DATA, preselectedHabitId);
+                }
             }
 
             if (navIntent != null) {

@@ -16,7 +16,7 @@ android:id="@+id/imageViewHabitIconHome"
 android:layout_width="64dp"
 android:layout_height="64dp"
 android:scaleType="fitCenter"
-tools:srcCompat="@drawable/icon1" />
+tools:srcCompat="@drawable/icn_1" />
 
 <TextView
 android:id="@+id/textViewHabitNameHome"

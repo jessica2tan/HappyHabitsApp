@@ -3077,6 +3077,9 @@ drawable ic_mtrl_chip_checked_black
 drawable ic_mtrl_chip_checked_circle
 drawable ic_mtrl_chip_close_circle
 drawable ic_search_black_24
+drawable icn_1
+drawable icn_2
+drawable icn_3
 drawable icn_add_circle
 drawable icn_add_data
 drawable icn_backarrow
@@ -3103,9 +3106,6 @@ drawable icn_suitcase
 drawable icn_tag
 drawable icn_tree
 drawable icn_water
-drawable icon1
-drawable icon2
-drawable icon3
 drawable icon4
 drawable icon5
 drawable icon6
@@ -3188,6 +3188,7 @@ drawable radio_color_selector_green
 drawable radio_color_selector_orange
 drawable radio_color_selector_pink
 drawable radio_color_selector_yellow
+drawable splash_screen_background
 drawable test_level_drawable
 drawable tooltip_frame_dark
 drawable tooltip_frame_light
@@ -4816,6 +4817,7 @@ style TextAppearance_MaterialComponents_Tooltip
 style TextAppearance_Widget_AppCompat_ExpandedMenu_Item
 style TextAppearance_Widget_AppCompat_Toolbar_Subtitle
 style TextAppearance_Widget_AppCompat_Toolbar_Title
+style Theme_App_Splash
 style Theme_AppCompat
 style Theme_AppCompat_CompactMenu
 style Theme_AppCompat_DayNight

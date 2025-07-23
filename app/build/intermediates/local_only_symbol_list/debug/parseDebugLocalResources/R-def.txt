@@ -48,6 +48,9 @@ drawable halo
 drawable happy_habits_chart_tutorial2
 drawable ic_launcher_background
 drawable ic_launcher_foreground
+drawable icn_1
+drawable icn_2
+drawable icn_3
 drawable icn_add_circle
 drawable icn_add_data
 drawable icn_backarrow
@@ -74,9 +77,6 @@ drawable icn_suitcase
 drawable icn_tag
 drawable icn_tree
 drawable icn_water
-drawable icon1
-drawable icon2
-drawable icon3
 drawable icon4
 drawable icon5
 drawable icon6
@@ -86,6 +86,7 @@ drawable radio_color_selector_green
 drawable radio_color_selector_orange
 drawable radio_color_selector_pink
 drawable radio_color_selector_yellow
+drawable splash_screen_background
 font cormorant_garamond_bold
 font cormorant_garamond_family
 font cormorant_garamond_regular
@@ -318,6 +319,7 @@ style ColorRadioButtonBase
 style ColorSelectionRadioGroup
 style MyToolbarTitleStyle
 style ShapeAppearance.App.Circle
+style Theme.App.Splash
 style Theme.HappyHabits
 style Widget.App.Toolbar
 xml backup_rules

@@ -23,7 +23,7 @@ tools:openDrawer="start">
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             style="@style/Widget.App.Toolbar"
-            android:layout_width="411dp"
+            android:layout_width="0dp"
             android:layout_height="74dp"
             android:paddingTop="14dp"
             android:paddingStart="16dp"
@@ -31,7 +31,7 @@ tools:openDrawer="start">
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:title="Happy Habits" />
+            app:title="Happy Habits Home" />
 
         <TextView
             android:id="@+id/textViewWelcome"

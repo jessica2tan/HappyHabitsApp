@@ -4,6 +4,10 @@
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\icn_fork_knife.xml"
     },
     {
+        "merged": "com.example.happyhabits.app-debug-38:/drawable_icn_3.png.flat",
+        "source": "com.example.happyhabits.app-main-40:/drawable/icn_3.png"
+    },
+    {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\font_montserrat_italic.ttf.flat",
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\font\\montserrat_italic.ttf"
     },
@@ -34,6 +38,10 @@
     {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\drawable_radio_color_selector_blue.xml.flat",
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\radio_color_selector_blue.xml"
+    },
+    {
+        "merged": "com.example.happyhabits.app-debug-38:/layout_item_habit_home.xml.flat",
+        "source": "com.example.happyhabits.app-main-40:/layout/item_habit_home.xml"
     },
     {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\drawable_radio_color_selector_orange.xml.flat",
@@ -72,6 +80,10 @@
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\mipmap-hdpi\\ic_launcher_foreground.webp"
     },
     {
+        "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\drawable_splash_screen_background.xml.flat",
+        "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\splash_screen_background.xml"
+    },
+    {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\drawable_icon3.png.flat",
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\icon3.png"
     },
@@ -108,10 +120,6 @@
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\icn_add_circle.xml"
     },
     {
-        "merged": "com.example.happyhabits.app-debug-38:/layout_activity_train_3.xml.flat",
-        "source": "com.example.happyhabits.app-main-40:/layout/activity_train_3.xml"
-    },
-    {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\drawable_icn_heart.xml.flat",
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\icn_heart.xml"
     },
@@ -146,6 +154,10 @@
     {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\mipmap-xhdpi_ic_launcher.webp.flat",
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\mipmap-xhdpi\\ic_launcher.webp"
+    },
+    {
+        "merged": "com.example.happyhabits.app-debug-38:/drawable_icn_1.png.flat",
+        "source": "com.example.happyhabits.app-main-40:/drawable/icn_1.png"
     },
     {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\layout_activity_train_1.xml.flat",
@@ -342,6 +354,10 @@
     {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\drawable_icn_study_books.xml.flat",
         "source": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-main-40:\\drawable\\icn_study_books.xml"
+    },
+    {
+        "merged": "com.example.happyhabits.app-debug-38:/drawable_icn_2.png.flat",
+        "source": "com.example.happyhabits.app-main-40:/drawable/icn_2.png"
     },
     {
         "merged": "C:\\Users\\newcombs\\.gradle\\daemon\\8.13\\com.example.happyhabits.app-debug-38:\\layout_item_habit_home.xml.flat",

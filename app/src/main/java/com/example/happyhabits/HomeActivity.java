@@ -15,7 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.content.ContextCompat; // For getting color for toggle
+import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -25,7 +25,6 @@ import com.example.happyhabits.database.DummyData;
 import com.example.happyhabits.database.HabitDbHelper;
 import com.example.happyhabits.model.Habit;
 
-// NEW and UPDATED imports for BottomAppBar
 import com.google.android.material.bottomappbar.BottomAppBar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -48,27 +47,23 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
     private List<Habit> habitList = new ArrayList<>();
     private HabitDbHelper dbHelper;
 
-    // --- Updated for BottomAppBar ---
     private BottomAppBar bottomAppBar;
-    private BottomNavigationView bottomNavViewInBar; // This is the BottomNavigationView inside the BottomAppBar
+    private BottomNavigationView bottomNavViewInBar;
     private FloatingActionButton fabHome;
-    // --- End of BottomAppBar updates ---
 
     private ImageView imageViewAIConvNav;
 
     private DrawerLayout drawerLayout;
-    private NavigationView navigationView; // For the side navigation drawer
+    private NavigationView navigationView;
     private Toolbar toolbar;
     private TextView textViewWelcome;
 
 
-    // Implementation for the RecyclerView click listener
     @Override
-    public void onHabitClick(Habit clickedHabit) { // Changed parameter to Habit object for clarity
+    public void onHabitClick(Habit clickedHabit) {
         if (clickedHabit != null) {
             Log.d(TAG, "Habit clicked: " + clickedHabit.getName() + " with ID: " + clickedHabit.getId());
             Intent intent = new Intent(HomeActivity.this, AddDataActivity.class);
-            // Assuming AddDataActivity can handle being launched with a specific habit selected
             intent.putExtra(AddDataActivity.EXTRA_SELECTED_HABIT_ID, clickedHabit.getId());
             startActivity(intent);
         } else {
@@ -77,12 +72,11 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         }
     }
 
-    // Overloaded onHabitClick from interface, if needed for direct position click (less common now)
     @Override
     public void onHabitClick(int position) {
         if (habitList != null && position >= 0 && position < habitList.size()) {
             Habit clickedHabit = habitList.get(position);
-            onHabitClick(clickedHabit); // Call the other onHabitClick
+            onHabitClick(clickedHabit);
         } else {
             Log.w(TAG, "onHabitClick by position: Invalid position or habitList is null/empty. Position: " + position);
         }
@@ -91,6 +85,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        setTheme(R.style.Theme_HappyHabits); // Switch from Splash theme to main app theme
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate: Starting");
 
@@ -107,22 +102,16 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         textViewWelcome = findViewById(R.id.textViewWelcome);
 
         if (textViewWelcome != null) {
-            // Load the custom font family for Cormorant Garamond
             Typeface typeface = ResourcesCompat.getFont(this, R.font.cormorant_garamond_family);
-
-            // Apply the typeface to the TextView
             textViewWelcome.setTypeface(typeface, Typeface.BOLD);
             Log.d(TAG, "onCreate: Custom font applied to textViewWelcome programmatically.");
         } else {
             Log.e(TAG, "onCreate: textViewWelcome (ID R.id.textViewWelcome) not found in layout. Cannot apply custom font.");
-            // You might want to add a Toast here for debugging on device
-            // Toast.makeText(this, "Error: Welcome text view not found.", Toast.LENGTH_SHORT).show();
         }
 
         dbHelper = new HabitDbHelper(this);
         Log.d(TAG, "onCreate: dbHelper initialized");
 
-        // Dummy data for development
         Log.d(TAG, "onCreate: Populating dummy scores (unconditionally for development).");
         try {
             DummyData.populateDummyScores(dbHelper);
@@ -131,32 +120,20 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             Log.e(TAG, "onCreate: Error populating dummy scores.", e);
             Toast.makeText(this, "Error populating dummy data.", Toast.LENGTH_SHORT).show();
         }
-        // End dummy data
 
-        // --- Toolbar and Navigation Drawer Setup ---
-        toolbar = findViewById(R.id.toolbar); // Make sure R.id.toolbar exists in your activity_home.xml
+        toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        drawerLayout = findViewById(R.id.drawer_layout); // Make sure R.id.drawer_layout exists
-        navigationView = findViewById(R.id.nav_view);   // Make sure R.id.nav_view exists
+        drawerLayout = findViewById(R.id.drawer_layout);
+        navigationView = findViewById(R.id.nav_view);
 
         if (navigationView != null) {
-            // Get the header view from the NavigationView.
-            // Assuming nav_header.xml is the first (and likely only) header added to the NavigationView.
-            View headerView = navigationView.getHeaderView(0); // Get the first header view
-
+            View headerView = navigationView.getHeaderView(0);
             if (headerView != null) {
-                // Now find the TextView within that header view using its new ID
                 TextView navHeaderTitle = headerView.findViewById(R.id.navHeaderTitle);
-
                 if (navHeaderTitle != null) {
-                    // Load the custom font family
                     Typeface typeface = ResourcesCompat.getFont(this, R.font.cormorant_garamond_family);
-
-                    // Apply the typeface
-                    // Use Typeface.NORMAL or Typeface.BOLD depending on your preference
-                    // Since you want bold, we'll use Typeface.BOLD
-                    navHeaderTitle.setTypeface(typeface, Typeface.BOLD); // Apply bold style
+                    navHeaderTitle.setTypeface(typeface, Typeface.BOLD);
                     Log.d(TAG, "onCreate: Custom font applied to navHeaderTitle programmatically with BOLD style.");
                 } else {
                     Log.e(TAG, "onCreate: TextView with ID 'navHeaderTitle' not found in nav_header.xml. Check ID.");
@@ -169,7 +146,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         if (toolbar != null && drawerLayout != null) {
             ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
                     this, drawerLayout, toolbar, R.string.nav_open, R.string.nav_close);
-            toggle.getDrawerArrowDrawable().setColor(ContextCompat.getColor(this, R.color.theme_gold)); // Use ContextCompat
+            toggle.getDrawerArrowDrawable().setColor(ContextCompat.getColor(this, R.color.theme_gold));
             drawerLayout.addDrawerListener(toggle);
             toggle.syncState();
         } else {
@@ -199,8 +176,6 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                     }
                 } else if (itemId == R.id.nav_add_score) {
                     try {
-                        // This might be the same as the FAB's action now.
-                        // Consider if this drawer item is still needed or should point to AddDataActivity.
                         intent = new Intent(getApplicationContext(), AddDataActivity.class);
                         startActivity(intent);
                     } catch (Exception e) {
@@ -251,7 +226,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
                     drawerLayout.closeDrawer(GravityCompat.START);
                 } else {
-                    finish(); // Or super.handleOnBackPressed() if you have other back press logic
+                    finish();
                 }
             }
         });
@@ -273,22 +248,11 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             });
             Log.d(TAG, "onCreate: imageViewAIConvNav listener set.");
 
-            // FUN ANIMATIONS!!!
-//            imageViewAIConvNav.setAlpha(0f);
-//            imageViewAIConvNav.setScaleX(0.1f);
-//            imageViewAIConvNav.setScaleY(0.1f);
-//            imageViewAIConvNav.post(new Runnable() {
-//                @Override
-//                public void run() {
-//                    animateHaloImage();
-//                }
-//            });
         } else {
             Log.e(TAG, "onCreate: ImageView with ID 'imageViewAIConvNav' not found in activity_home.xml.");
         }
 
-        // --- RecyclerView Setup ---
-        recyclerViewHomeHabits = findViewById(R.id.recyclerViewHomeHabits); // Ensure this ID is in your layout
+        recyclerViewHomeHabits = findViewById(R.id.recyclerViewHomeHabits);
         if (recyclerViewHomeHabits == null) {
             Log.e(TAG, "onCreate: recyclerViewHomeHabits NOT FOUND. RecyclerView will not work.");
             Toast.makeText(this, "Error: Habit display area not found.", Toast.LENGTH_LONG).show();
@@ -302,11 +266,9 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             Log.d(TAG, "onCreate: Adapter set.");
         }
 
-
-        // --- NEW BottomAppBar, FAB, and nested BottomNavigationView Setup ---
-        bottomAppBar = findViewById(R.id.bottom_app_bar); // ID from your updated layout
-        bottomNavViewInBar = findViewById(R.id.bottom_navigation_view_in_bar); // ID from your updated layout
-        fabHome = findViewById(R.id.fab_home); // ID from your updated layout
+        bottomAppBar = findViewById(R.id.bottom_app_bar);
+        bottomNavViewInBar = findViewById(R.id.bottom_navigation_view_in_bar);
+        fabHome = findViewById(R.id.fab_home);
 
         if (fabHome != null) {
             fabHome.setOnClickListener(v -> {
@@ -318,66 +280,46 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 }
             });
 
-        if (bottomNavViewInBar != null) {
-            Log.d(TAG, "onCreate: bottomNavViewInBar (nested in BottomAppBar) FOUND.");
-            // Optional: Remove ripple effect if you have a placeholder item or want no ripple on the bar items
-            // bottomNavViewInBar.setItemRippleColor(null);
+            if (bottomNavViewInBar != null) {
+                Log.d(TAG, "onCreate: bottomNavViewInBar (nested in BottomAppBar) FOUND.");
 
+                bottomNavViewInBar.setOnItemSelectedListener(item -> {
+                    int itemId = item.getItemId();
 
-            bottomNavViewInBar.setOnItemSelectedListener(item -> {
-                int itemId = item.getItemId();
-
-                // Assuming your menu items in res/menu/bottom_navigation_menu.xml are:
-                // R.id.navigation_home
-                // R.id.navigation_record_data_placeholder (or similar ID for the placeholder)
-                // R.id.navigation_add_habit
-                Log.d(TAG, "FAB (Record Data) clicked");
-                if (itemId == R.id.navigation_record_data)
-                    try {
-                        startActivity(new Intent(HomeActivity.this, AddDataActivity.class));
-                    } catch (Exception e) {
-                        Log.e(TAG, "Failed to start AddDataActivity for Record Data from FAB", e);
-                        Toast.makeText(HomeActivity.this, "Error opening Record Data.", Toast.LENGTH_SHORT).show();
+                    Log.d(TAG, "FAB (Record Data) clicked");
+                    if (itemId == R.id.navigation_record_data)
+                        try {
+                            startActivity(new Intent(HomeActivity.this, AddDataActivity.class));
+                        } catch (Exception e) {
+                            Log.e(TAG, "Failed to start AddDataActivity for Record Data from FAB", e);
+                            Toast.makeText(HomeActivity.this, "Error opening Record Data.", Toast.LENGTH_SHORT).show();
+                        }
+                    else if (itemId == R.id.navigation_add_habit) {
+                        Log.d(TAG, "BottomNav: Add Habit clicked");
+                        try {
+                            startActivity(new Intent(HomeActivity.this, AddHabitActivity.class));
+                        } catch (Exception e) {
+                            Log.e(TAG, "Failed to start AddHabitActivity from BottomNav", e);
+                            Toast.makeText(HomeActivity.this, "Error opening Add Habit.", Toast.LENGTH_SHORT).show();
+                        }
+                        return true;
                     }
-                else if (itemId == R.id.navigation_add_habit) {
-                    Log.d(TAG, "BottomNav: Add Habit clicked");
-                    try {
-                        startActivity(new Intent(HomeActivity.this, AddHabitActivity.class));
-                    } catch (Exception e) {
-                        Log.e(TAG, "Failed to start AddHabitActivity from BottomNav", e);
-                        Toast.makeText(HomeActivity.this, "Error opening Add Habit.", Toast.LENGTH_SHORT).show();
+
+                    return false;
+                });
+
+                if (bottomNavViewInBar.getSelectedItemId() != R.id.navigation_home) {
+                    if (bottomNavViewInBar.getMenu().findItem(R.id.navigation_home) != null) {
+                        bottomNavViewInBar.setSelectedItemId(R.id.navigation_home);
+                    } else {
+                        Log.w(TAG, "navigation_home ID not found in bottomNavViewInBar menu.");
                     }
-                return true;
                 }
 
-                // If you have a placeholder, R.id.navigation_record_data_placeholder,
-                // you might want to return false or do nothing for its click.
-                // For example, if your placeholder ID is R.id.navigation_record_data_placeholder:
-                // else if (itemId == R.id.navigation_record_data_placeholder) {
-                //    Log.d(TAG, "BottomNav: Placeholder item clicked (no action)");
-                //    return false; // Don't consider it "selected"
-                // }
-
-                return false; // Default case if no item is matched
-            });
-
-            // Set the "Home" item as selected by default IF it's not already.
-            // This is more for visual indication.
-            if (bottomNavViewInBar.getSelectedItemId() != R.id.navigation_home) {
-                if (bottomNavViewInBar.getMenu().findItem(R.id.navigation_home) != null) {
-                    bottomNavViewInBar.setSelectedItemId(R.id.navigation_home);
-                } else {
-                    Log.w(TAG, "navigation_home ID not found in bottomNavViewInBar menu.");
-                }
+            } else {
+                Log.w(TAG, "onCreate: bottomNavViewInBar (nested) NOT FOUND. Bottom navigation will not work as expected.");
             }
-
-
-        } else {
-            Log.w(TAG, "onCreate: bottomNavViewInBar (nested) NOT FOUND. Bottom navigation will not work as expected.");
-        }
-        // --- End of NEW BottomAppBar Setup ---
-
-        Log.d(TAG, "onCreate: Finished setup logic. Habits will be loaded in onResume.");
+            Log.d(TAG, "onCreate: Finished setup logic. Habits will be loaded in onResume.");
         }
     }
 
@@ -386,7 +328,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
 
         long animationDuration = 1500L;
 
-        imageViewAIConvNav.setAlpha(0f); // Reset for animation start
+        imageViewAIConvNav.setAlpha(0f);
         imageViewAIConvNav.setScaleX(0.1f);
         imageViewAIConvNav.setScaleY(0.1f);
 
@@ -412,8 +354,6 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             Log.w(TAG, "onResume: Skipping loadHabits because RecyclerView or Adapter is null.");
         }
 
-        // Ensure the "Home" item in the new bottom navigation is selected if appropriate.
-        // This is important if navigating back to HomeActivity from another activity.
         if (bottomNavViewInBar != null && bottomNavViewInBar.getSelectedItemId() != R.id.navigation_home) {
             if (bottomNavViewInBar.getMenu().findItem(R.id.navigation_home) != null) {
                 bottomNavViewInBar.setSelectedItemId(R.id.navigation_home);
@@ -433,27 +373,13 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
         Log.d(TAG, "onDestroy: Closing dbHelper if not null.");
         if (dbHelper != null) {
             dbHelper.close();
-            dbHelper = null; // Good practice to nullify after closing
+            dbHelper = null;
         }
         super.onDestroy();
     }
 
-    // You might not need this if all menu actions are handled by specific listeners
-    // (e.g., toolbar menu for drawer, BottomNavigationView for its items).
-    // If your Toolbar has other menu items, keep this.
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        // Handle action bar item clicks here. The action bar will
-        // automatically handle clicks on the Home/Up button, so long
-        // as you specify a parent activity in AndroidManifest.xml.
-
-        // The ActionBarDrawerToggle will handle the nav drawer toggle.
-        // If you add other menu items to the toolbar itself, handle them here.
-        // Example:
-        // if (item.getItemId() == R.id.action_settings) {
-        //    // Handle settings click
-        //    return true;
-        // }
         return super.onOptionsItemSelected(item);
     }
 
@@ -469,7 +395,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             HomeActivity activity = activityReference.get();
             if (activity == null || activity.isFinishing() || activity.dbHelper == null) {
                 Log.w(TAG, "LoadHabitsTask: Activity/dbHelper null in doInBackground.");
-                return new ArrayList<>(); // Return empty list, not null
+                return new ArrayList<>();
             }
             Log.d(TAG, "LoadHabitsTask: Fetching all habits.");
             try {
@@ -477,7 +403,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 return habits != null ? habits : new ArrayList<>();
             } catch (Exception e) {
                 Log.e(TAG, "LoadHabitsTask: Error fetching habits in background.", e);
-                return new ArrayList<>(); // Return empty list on error
+                return new ArrayList<>();
             }
         }
 
@@ -495,20 +421,16 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
 
             Log.d(TAG, "LoadHabitsTask: Habits loaded. Count: " + (habits != null ? habits.size() : "null list"));
             if (habits != null) {
-                // activity.habitList.clear(); // Not needed if you are creating new list for adapter
-                // activity.habitList.addAll(habits);
-                activity.habitAdapter.setHabits(new ArrayList<>(habits)); // Pass a new list to adapter
+                activity.habitAdapter.setHabits(new ArrayList<>(habits));
                 Log.d(TAG, "LoadHabitsTask: Adapter data updated for habits.");
 
                 if (habits.isEmpty()) {
                     Log.d(TAG, "LoadHabitsTask: No habits were found or loaded.");
-                    // Optionally show a message to the user here (e.g., via a TextView)
                 }
             } else {
                 Log.e(TAG, "LoadHabitsTask: Received null habits list in onPostExecute.");
-                activity.habitAdapter.setHabits(new ArrayList<>()); // Set empty list to adapter
+                activity.habitAdapter.setHabits(new ArrayList<>());
             }
         }
     }
 }
-
