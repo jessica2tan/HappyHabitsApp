@@ -61,6 +61,7 @@ drawable icn_checklist
 drawable icn_delete
 drawable icn_edit
 drawable icn_fork_knife
+drawable icn_halo_chat
 drawable icn_happy_face
 drawable icn_heart
 drawable icn_home
@@ -183,10 +184,10 @@ id graphLayoutSwitch
 id habit_item_root
 id haloPic
 id haloPicTut2
-id halo_fab
+id halo_chat
 id halo_image
+id halo_logo_animate
 id imageView
-id imageView7
 id imageViewAiAgent
 id imageViewHabitIconHome
 id imageViewIconPreview
@@ -273,6 +274,7 @@ id toolbar_viz
 id training_1_typeWriter
 id training_2_typeWriter
 id training_3_typeWriter
+id tutorial2_chart
 id tvPersonalInfoHeader
 id user_input_edittext
 id viz_content_container

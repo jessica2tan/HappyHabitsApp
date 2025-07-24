@@ -73,7 +73,7 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.MessageViewHol
                 // Animate only the last message if it's new and marked for animation
                 // The text is already set by holder.bind(), animation happens on top.
                 if (position == messages.size() - 1 && message.isAnimating()) {
-                    aiTextView.setCharacterDelay(30); // adjust speed as needed
+                    aiTextView.setCharacterDelay(20); // adjust speed as needed
                     aiTextView.animateText(message.getMessage());
                     message.setAnimating(false); // Reset animation flag after it starts
                 }

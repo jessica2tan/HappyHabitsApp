@@ -279,16 +279,15 @@
                         android:textSize="10sp" />
                 </FrameLayout>
 
-                <TextView
+                <com.nitish.typewriterview.TypeWriterView
                     android:id="@+id/textViewAiResponse"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:layout_marginBottom="16dp"
-                    android:padding="8dp"
                     android:text="AI Response will appear here..."
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:minLines="3"
+                    android:padding="2dp"
                     android:gravity="top|start"
                     android:visibility="gone" />
             </LinearLayout>

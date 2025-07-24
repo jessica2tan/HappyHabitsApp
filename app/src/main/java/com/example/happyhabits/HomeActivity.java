@@ -7,6 +7,7 @@ import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.Toast;
 
@@ -51,7 +52,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
     private BottomNavigationView bottomNavViewInBar;
     private FloatingActionButton fabHome;
 
-    private ImageView imageViewAIConvNav;
+    private ImageView haloLogoAnimate;
 
     private DrawerLayout drawerLayout;
     private NavigationView navigationView;
@@ -91,6 +92,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
 
         try {
             setContentView(R.layout.activity_home);
+            haloLogoAnimate = findViewById(R.id.halo_logo_animate);
             Log.d(TAG, "onCreate: setContentView(R.layout.activity_home) - SUCCESS");
         } catch (Exception e) {
             Log.e(TAG, "onCreate: setContentView FAILED. Check activity_home.xml.", e);
@@ -231,9 +233,9 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
             }
         });
 
-        FloatingActionButton haloFab = findViewById(R.id.halo_fab);
-        if (haloFab != null) {
-            haloFab.setOnClickListener(new View.OnClickListener() {
+        ImageButton haloChat= findViewById(R.id.halo_chat);
+        if (haloChat != null) {
+            haloChat.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     Log.d(TAG, "AI Conversation image clicked");
@@ -324,15 +326,15 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
     }
 
     private void animateHaloImage() {
-        if (imageViewAIConvNav == null) return;
+        if (haloLogoAnimate == null) return;
 
         long animationDuration = 1500L;
 
-        imageViewAIConvNav.setAlpha(0f);
-        imageViewAIConvNav.setScaleX(0.1f);
-        imageViewAIConvNav.setScaleY(0.1f);
+        haloLogoAnimate.setAlpha(0f);
+        haloLogoAnimate.setScaleX(0.1f);
+        haloLogoAnimate.setScaleY(0.1f);
 
-        imageViewAIConvNav.animate()
+        haloLogoAnimate.animate()
                 .alpha(1f)
                 .scaleX(1f)
                 .scaleY(1f)
@@ -347,6 +349,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
     @Override
     protected void onResume() {
         super.onResume();
+        animateHaloImage();
         Log.d(TAG, "onResume: Attempting to load habits for RecyclerView");
         if (recyclerViewHomeHabits != null && habitAdapter != null) {
             loadHabits();

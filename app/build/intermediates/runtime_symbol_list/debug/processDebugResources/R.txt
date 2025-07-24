@@ -3089,6 +3089,7 @@ int drawable icn_checklist 0x7f0800b0
 int drawable icn_delete 0x7f0800b1
 int drawable icn_edit 0x7f0800b2
 int drawable icn_fork_knife 0x7f0800b3
+int drawable icn_halo_chat 0x7f08011a
 int drawable icn_happy_face 0x7f0800b4
 int drawable icn_heart 0x7f0800b5
 int drawable icn_home 0x7f0800b6
@@ -3498,8 +3499,9 @@ int id groups 0x7f0a0128
 int id habit_item_root 0x7f0a0129
 int id haloPic 0x7f0a012a
 int id haloPicTut2 0x7f0a012b
-int id halo_fab 0x7f0a012c
+int id halo_chat 0x7f0a02b4
 int id halo_image 0x7f0a012d
+int id halo_logo_animate 0x7f0a02b7
 int id header_title 0x7f0a012e
 int id hide_ime_id 0x7f0a012f
 int id hideable 0x7f0a0130
@@ -3515,7 +3517,6 @@ int id ignore 0x7f0a0139
 int id ignoreRequest 0x7f0a013a
 int id image 0x7f0a013b
 int id imageView 0x7f0a013c
-int id imageView7 0x7f0a013d
 int id imageViewAiAgent 0x7f0a013e
 int id imageViewHabitIconHome 0x7f0a013f
 int id imageViewIconPreview 0x7f0a0140
@@ -3862,6 +3863,7 @@ int id transition_position 0x7f0a0294
 int id transition_scene_layoutid_cache 0x7f0a0295
 int id transition_transform 0x7f0a0296
 int id triangle 0x7f0a0297
+int id tutorial2_chart 0x7f0a02b5
 int id tvPersonalInfoHeader 0x7f0a0298
 int id unchecked 0x7f0a0299
 int id uniform 0x7f0a029a

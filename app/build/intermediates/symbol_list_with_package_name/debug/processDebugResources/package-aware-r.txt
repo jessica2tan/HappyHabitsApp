@@ -3090,6 +3090,7 @@ drawable icn_checklist
 drawable icn_delete
 drawable icn_edit
 drawable icn_fork_knife
+drawable icn_halo_chat
 drawable icn_happy_face
 drawable icn_heart
 drawable icn_home
@@ -3499,8 +3500,9 @@ id groups
 id habit_item_root
 id haloPic
 id haloPicTut2
-id halo_fab
+id halo_chat
 id halo_image
+id halo_logo_animate
 id header_title
 id hide_ime_id
 id hideable
@@ -3516,7 +3518,6 @@ id ignore
 id ignoreRequest
 id image
 id imageView
-id imageView7
 id imageViewAiAgent
 id imageViewHabitIconHome
 id imageViewIconPreview
@@ -3863,6 +3864,7 @@ id transition_position
 id transition_scene_layoutid_cache
 id transition_transform
 id triangle
+id tutorial2_chart
 id tvPersonalInfoHeader
 id unchecked
 id uniform

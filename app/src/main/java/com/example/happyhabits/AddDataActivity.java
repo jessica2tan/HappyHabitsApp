@@ -37,6 +37,7 @@ import com.google.android.material.bottomappbar.BottomAppBar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.navigation.NavigationView;
+import com.nitish.typewriterview.TypeWriterView;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -66,8 +67,9 @@ public class AddDataActivity extends AppCompatActivity {
     private Button buttonViewData;
     private Button buttonEditHabit;
     private FrameLayout aiAgentContainer;
-    private TextView textViewAiResponse;
+    private TypeWriterView textViewAiResponse;
     private TextView textViewTapToAnalyze;
+
 
     private HabitDbHelper dbHelper;
     private List<Habit> habitList = new ArrayList<>();
@@ -93,6 +95,7 @@ public class AddDataActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_data);
+
 
         toolbar = findViewById(R.id.toolbar_add_data);
         setSupportActionBar(toolbar);
@@ -311,13 +314,17 @@ public class AddDataActivity extends AppCompatActivity {
         addDataViewModel.getAnalysisResultLiveData().observe(this, analysisResult -> {
             if (analysisResult != null && textViewAiResponse != null) {
                 textViewAiResponse.setVisibility(View.VISIBLE);
+                String responseText;
                 if (analysisResult.getSuccess() && analysisResult.getInsights() != null) {
-                    textViewAiResponse.setText(analysisResult.getInsights());
+                    responseText = analysisResult.getInsights();
                 } else if (analysisResult.getError() != null) {
-                    textViewAiResponse.setText("Error: " + analysisResult.getError());
+                    responseText = "Error: " + analysisResult.getError();
                 } else {
-                    textViewAiResponse.setText("Analysis complete. No specific insights found or an unknown error occurred.");
+                    responseText = "Analysis complete. No specific insights found or an unknown error occurred.";
                 }
+                textViewAiResponse.setCharacterDelay(10); // Typing speed
+                textViewAiResponse.animateText(responseText);
+
                 if(textViewTapToAnalyze != null && (analysisResult.getError() != null || (analysisResult.getInsights() == null && !analysisResult.getSuccess()))) {
                     textViewTapToAnalyze.setVisibility(View.VISIBLE);
                 } else if (textViewTapToAnalyze != null && analysisResult.getSuccess() && analysisResult.getInsights() != null) {
