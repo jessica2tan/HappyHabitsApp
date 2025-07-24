@@ -44,7 +44,7 @@ class HabitConversationAgent(
     private val generativeModel by lazy {
         try {
             GenerativeModel(
-                modelName = "gemini-1.5-flash-latest",
+                modelName = "gemini-2.5-flash",
                 apiKey = BuildConfig.GEMINI_API_KEY,
                 generationConfig = generationConfig {
                     // Adjust if Needed: temperature = 0.7f
