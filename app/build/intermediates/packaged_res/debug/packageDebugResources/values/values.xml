@@ -115,11 +115,6 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
-    <style name="Theme.App.Splash" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="android:windowBackground">@drawable/splash_screen_background</item>
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-    </style>
     <style name="Theme.HappyHabits" parent="Base.Theme.HappyHabits"/>
     <style name="Widget.App.Toolbar" parent="Widget.AppCompat.Toolbar">
         <item name="titleTextAppearance">@style/MyToolbarTitleStyle</item>

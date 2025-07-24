@@ -1,10 +1,10 @@
-#Wed Jul 23 21:25:50 MDT 2025
-base.0=/Users/jessicatan/AndroidStudioProjects/HappyHabitsApp/app/build/intermediates/dex/debug/mergeExtDexDebug/classes.dex
-base.1=/Users/jessicatan/AndroidStudioProjects/HappyHabitsApp/app/build/intermediates/dex/debug/mergeProjectDexDebug/0/classes.dex
-base.2=/Users/jessicatan/AndroidStudioProjects/HappyHabitsApp/app/build/intermediates/dex/debug/mergeProjectDexDebug/13/classes.dex
-base.3=/Users/jessicatan/AndroidStudioProjects/HappyHabitsApp/app/build/intermediates/dex/debug/mergeProjectDexDebug/5/classes.dex
-base.4=/Users/jessicatan/AndroidStudioProjects/HappyHabitsApp/app/build/intermediates/dex/debug/mergeProjectDexDebug/9/classes.dex
-base.5=/Users/jessicatan/AndroidStudioProjects/HappyHabitsApp/app/build/intermediates/dex/debug/mergeExtDexDebug/classes2.dex
+#Thu Jul 24 06:11:44 MDT 2025
+base.0=C\:\\Users\\newcombs\\AndroidStudioProjects\\HappyHabits\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes.dex
+base.1=C\:\\Users\\newcombs\\AndroidStudioProjects\\HappyHabits\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\0\\classes.dex
+base.2=C\:\\Users\\newcombs\\AndroidStudioProjects\\HappyHabits\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\13\\classes.dex
+base.3=C\:\\Users\\newcombs\\AndroidStudioProjects\\HappyHabits\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\5\\classes.dex
+base.4=C\:\\Users\\newcombs\\AndroidStudioProjects\\HappyHabits\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\9\\classes.dex
+base.5=C\:\\Users\\newcombs\\AndroidStudioProjects\\HappyHabits\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes2.dex
 path.0=classes.dex
 path.1=0/classes.dex
 path.2=13/classes.dex
