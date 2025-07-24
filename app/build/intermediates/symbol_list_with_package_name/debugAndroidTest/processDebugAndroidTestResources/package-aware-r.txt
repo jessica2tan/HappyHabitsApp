@@ -1,0 +1,3 @@
+com.example.happyhabits.test
+style WhiteBackgroundDialogTheme
+style WhiteBackgroundTheme
