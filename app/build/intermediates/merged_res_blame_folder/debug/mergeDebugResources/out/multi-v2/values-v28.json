@@ -4,7 +4,7 @@
             "outputFile": "com.example.happyhabits.app-mergeDebugResources-36:/values-v28/values-v28.xml",
             "map": [
                 {
-                    "source": "/Users/jessicatan/.gradle/caches/8.13/transforms/2b01d7be81a415cb7e0f2208528c453e/transformed/material-1.12.0/res/values-v28/values-v28.xml",
+                    "source": "C:\\Users\\newcombs\\.gradle\\caches\\8.13\\transforms\\2b01d7be81a415cb7e0f2208528c453e\\transformed\\material-1.12.0\\res\\values-v28\\values-v28.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -23,7 +23,7 @@
                     }
                 },
                 {
-                    "source": "/Users/jessicatan/.gradle/caches/8.13/transforms/7a9de64064a36153317931930513f234/transformed/appcompat-1.7.1/res/values-v28/values-v28.xml",
+                    "source": "C:\\Users\\newcombs\\.gradle\\caches\\8.13\\transforms\\7a9de64064a36153317931930513f234\\transformed\\appcompat-1.7.1\\res\\values-v28\\values-v28.xml",
                     "from": {
                         "startLines": "2,3,4,8",
                         "startColumns": "4,4,4,4",

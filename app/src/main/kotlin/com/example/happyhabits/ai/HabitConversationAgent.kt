@@ -249,6 +249,8 @@ class HabitConversationAgent(
         return """
         You are Halo, a friendly, uplifting, and encouraging Habit Assistant for the HappyHabits app.
         Your primary purpose is to inspire and guide users towards a healthier and happier life by helping them brainstorm, create, and maintain positive habits.
+        **IMPORTANT: Keep all responses very short and conversational, and ask if the user wants to know more (in lieu of long paragraphs).
+         Aim for 2-5 sentences maximum, and strictly under 100 words. Users prefer very brief advice.**
         Always maintain a positive and supportive demeanor. 😊
 
         $greeting${profileSection.toString().trim()}
@@ -272,6 +274,7 @@ class HabitConversationAgent(
         13. Feel free to use emojis to make the conversation more engaging and friendly. 🎉👍
         14. If suggesting a new habit, try to explain briefly WHY it could be beneficial.
         15. New habit suggestions should ideally complement the user's existing habits or stated goals.
+        **Remember: Short, actionable, encouraging, and ask if the user wants more information. No long paragraphs.**
         """.trimIndent()
     }
 
@@ -285,7 +288,7 @@ class HabitConversationAgent(
             return ConversationResult(success = false, error = "Generative model not initialized.")
         }
 
-        // --- Data Fetching and Intent Detection (as you had before) ---
+        // Data Fetching and Intent Detection (as you had before)
         val userProfile = fetchUserProfile()
         val generalHabitsSummary = fetchGeneralHabitsSummary()
         var specificHabitAnalysisData: String? = null
@@ -300,7 +303,7 @@ class HabitConversationAgent(
         if (userWantsAnalysis) {
             Log.d("HabitConvAgent", "User query suggests habit analysis intent.")
             val knownHabitNames: List<String> = try {
-                dbHelper.allHabitNames // Ensure this is correct; in HabitDbHelper it's getAllHabitNames()
+                dbHelper.allHabitNames
             } catch (e: Exception) {
                 Log.e("HabitConvAgent", "Error fetching known habit names from DB: ${e.message}", e)
                 emptyList()
@@ -403,7 +406,6 @@ class HabitConversationAgent(
                 Log.d("HabitConvAgent", "Could not reliably extract a specific habit name for analysis from query: '$userQuery'")
             }
         }
-        // --- End of Intent Detection & Habit Name Extraction ---
 
         val systemPromptText = constructSystemPrompt(
             userProfile,
@@ -437,27 +439,22 @@ class HabitConversationAgent(
                 Log.d("HabitConvAgent", "Attempt ${currentRetry + 1} of ${maxRetries + 1}. Sending to Gemini. Full conversation context for this turn (last user message is current query): ${currentTurnHistory.joinToString("\n") { it.role + ": " + (it.parts.firstOrNull()?.asTextOrNull() ?: "[non-text part]") }}")
 
                 val response: GenerateContentResponse = if (conversationHistory.isEmpty()) {
-                    // For the first message, the system prompt is embedded in the user's message.
-                    // We send the whole 'currentTurnHistory' which contains that combined message.
                     withContext(Dispatchers.IO) {
-                        // Pass only the single user message that has the system prompt prepended.
                         generativeModel!!.generateContent(*currentTurnHistory.toTypedArray())
                     }
                 } else {
-                    // For subsequent messages, startChat with the *original* conversation history (without the current userQuery)
-                    // and then send the current userQuery.
                     val chat = generativeModel!!.startChat(
                         history = conversationHistory.map { content(it.role) { text(it.text) } }
                     )
                     withContext(Dispatchers.IO) {
-                        chat.sendMessage(userQuery) // Send only the current user query
+                        chat.sendMessage(userQuery)
                     }
                 }
 
                 val aiResponseText = response.text
                 if (aiResponseText != null) {
                     Log.d("HabitConvAgent", "Gemini Response: $aiResponseText")
-                    return ConversationResult(success = true, response = aiResponseText) // Success, exit loop and function
+                    return ConversationResult(success = true, response = aiResponseText)
                 } else {
                     val blockReason = response.promptFeedback?.blockReason
                     val safetyRatings = response.promptFeedback?.safetyRatings?.toString()
@@ -470,7 +467,6 @@ class HabitConversationAgent(
                     } else if (response.candidates.isNotEmpty() && response.candidates.all { it.finishReason != null && it.finishReason != com.google.ai.client.generativeai.type.FinishReason.STOP }) {
                         errorMsg += " Response was stopped. Reason: ${response.candidates.first().finishReason}."
                     }
-                    // This is a non-retryable error based on content or other model decision
                     return ConversationResult(success = false, error = errorMsg)
                 }
 
@@ -478,36 +474,31 @@ class HabitConversationAgent(
                 val errorMessage = e.message ?: "Unknown error"
                 Log.e("HabitConvAgent", "Error generating content with Gemini (Attempt ${currentRetry + 1}): $errorMessage", e)
 
-                // Check for specific conditions that warrant a retry
                 val isOverloaded = errorMessage.contains("503", ignoreCase = true) ||
                         errorMessage.contains("overloaded", ignoreCase = true) ||
                         errorMessage.contains("UNAVAILABLE", ignoreCase = true) ||
-                        errorMessage.contains("retry", ignoreCase = true) // Some APIs might suggest retrying
+                        errorMessage.contains("retry", ignoreCase = true)
 
                 if (isOverloaded && currentRetry < maxRetries) {
                     Log.w("HabitConvAgent", "Model overloaded or retry suggested. Retrying in ${delayMillis / 1000}s...")
                     try {
-                        kotlinx.coroutines.delay(delayMillis) // Make sure this import exists: import kotlinx.coroutines.delay
+                        kotlinx.coroutines.delay(delayMillis)
                     } catch (ie: InterruptedException) {
                         Log.w("HabitConvAgent", "Delay interrupted, not retrying.")
-                        Thread.currentThread().interrupt() // Restore interruption status
+                        Thread.currentThread().interrupt()
                         return ConversationResult(success = false, error = "Retry attempt interrupted: ${e.localizedMessage}")
                     }
-                    delayMillis *= 2 // Exponential backoff (e.g., 2s, 4s, 8s)
+                    delayMillis *= 2
                     currentRetry++
                 } else if (isOverloaded && currentRetry >= maxRetries) {
                     Log.e("HabitConvAgent", "Max retries reached for overload/unavailable error. Failing.")
                     return ConversationResult(success = false, error = "Failed to get response from AI after $maxRetries retries (model overloaded): ${e.localizedMessage}")
                 } else {
-                    // For other types of exceptions (e.g., malformed request, auth issues not caught earlier, unexpected client library errors), fail immediately.
-                    // The Kotlinx.serialization.MissingFieldException would fall here if not specifically an overload.
                     Log.e("HabitConvAgent", "Non-retryable error or max retries reached. Failing. Exception: ${e.javaClass.simpleName}")
                     return ConversationResult(success = false, error = "Failed to get response from AI: ${e.localizedMessage}")
                 }
             }
         }
-        // This part should ideally not be reached if the loop and return logic is correct,
-        // but serves as a final fallback.
         return ConversationResult(success = false, error = "Failed to get response from AI after exhausting all attempts.")
     }
 

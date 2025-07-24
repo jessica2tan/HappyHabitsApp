@@ -4,7 +4,7 @@
             "outputFile": "com.example.happyhabits.app-mergeDebugResources-36:/values-xlarge-v4/values-xlarge-v4.xml",
             "map": [
                 {
-                    "source": "/Users/jessicatan/.gradle/caches/8.13/transforms/7a9de64064a36153317931930513f234/transformed/appcompat-1.7.1/res/values-xlarge-v4/values-xlarge-v4.xml",
+                    "source": "C:\\Users\\newcombs\\.gradle\\caches\\8.13\\transforms\\7a9de64064a36153317931930513f234\\transformed\\appcompat-1.7.1\\res\\values-xlarge-v4\\values-xlarge-v4.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7",
                         "startColumns": "4,4,4,4,4,4",

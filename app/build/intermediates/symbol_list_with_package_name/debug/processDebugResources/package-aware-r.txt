@@ -3189,7 +3189,6 @@ drawable radio_color_selector_green
 drawable radio_color_selector_orange
 drawable radio_color_selector_pink
 drawable radio_color_selector_yellow
-drawable splash_screen_background
 drawable test_level_drawable
 drawable tooltip_frame_dark
 drawable tooltip_frame_light
@@ -4819,7 +4818,6 @@ style TextAppearance_MaterialComponents_Tooltip
 style TextAppearance_Widget_AppCompat_ExpandedMenu_Item
 style TextAppearance_Widget_AppCompat_Toolbar_Subtitle
 style TextAppearance_Widget_AppCompat_Toolbar_Title
-style Theme_App_Splash
 style Theme_AppCompat
 style Theme_AppCompat_CompactMenu
 style Theme_AppCompat_DayNight

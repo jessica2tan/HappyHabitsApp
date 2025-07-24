@@ -86,7 +86,6 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        setTheme(R.style.Theme_HappyHabits); // Switch from Splash theme to main app theme
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate: Starting");
 

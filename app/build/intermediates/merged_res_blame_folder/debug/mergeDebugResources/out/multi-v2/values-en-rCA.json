@@ -4,7 +4,7 @@
             "outputFile": "com.example.happyhabits.app-mergeDebugResources-36:/values-en-rCA/values-en-rCA.xml",
             "map": [
                 {
-                    "source": "/Users/jessicatan/.gradle/caches/8.13/transforms/7a9de64064a36153317931930513f234/transformed/appcompat-1.7.1/res/values-en-rCA/values-en-rCA.xml",
+                    "source": "C:\\Users\\newcombs\\.gradle\\caches\\8.13\\transforms\\7a9de64064a36153317931930513f234\\transformed\\appcompat-1.7.1\\res\\values-en-rCA\\values-en-rCA.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -21,7 +21,7 @@
                     }
                 },
                 {
-                    "source": "/Users/jessicatan/.gradle/caches/8.13/transforms/2fb5e8327dd906e56b555fe73c6ecc3d/transformed/core-1.16.0/res/values-en-rCA/values-en-rCA.xml",
+                    "source": "C:\\Users\\newcombs\\.gradle\\caches\\8.13\\transforms\\2fb5e8327dd906e56b555fe73c6ecc3d\\transformed\\core-1.16.0\\res\\values-en-rCA\\values-en-rCA.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9",
                         "startColumns": "4,4,4,4,4,4,4,4",
