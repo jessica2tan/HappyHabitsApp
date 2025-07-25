@@ -76,8 +76,7 @@ class HabitConversationAgent(
         var age: Int? = null
         if (!birthdateString.isNullOrEmpty()) {
             try {
-                // Use the same date format as in RemindandPIActivity
-                val birthdateFormat = SimpleDateFormat(DATE_FORMAT_STRING, Locale.US) // Match Locale if critical, US is often safe for yyyy-MM-dd
+                val birthdateFormat = SimpleDateFormat(DATE_FORMAT_STRING, Locale.US)
                 val birthDate = birthdateFormat.parse(birthdateString)
                 if (birthDate != null) {
                     val today = Calendar.getInstance()
@@ -151,32 +150,26 @@ class HabitConversationAgent(
         }
     }
 
-    private fun fetchScoresForSpecificHabit(habitName: String): String { // Return type changed to String as per previous good example
+    private fun fetchScoresForSpecificHabit(habitName: String): String {
         Log.d("HabitConvAgent", "Attempting to fetch scores for specific habit: '$habitName'")
 
-        // 1. Find the habitId for the given habitName.
+        // Find the habitId for the given habitName.
         val habitId: Int = try {
-            // Assuming you added getHabitIdByName to your HabitDbHelper.java
-            // If not, you'll need to implement that or use getAllHabits and find it.
             dbHelper.getHabitIdByName(habitName)
         } catch (e: Exception) {
             Log.e("HabitConvAgent", "Error fetching habit ID for '$habitName': ${e.message}", e)
-            -1 // Indicate error or not found
+            -1
         }
 
         if (habitId == -1) {
             Log.w("HabitConvAgent", "Could not find habit ID for '$habitName'.")
-            // Check if the habit name might exist with different casing, if your getHabitIdByName is case-sensitive
-            // For now, assume it's not found.
             return "I couldn't find a habit named '$habitName' in your records. Please check the name."
         }
         Log.d("HabitConvAgent", "Found habit ID: $habitId for habit: '$habitName'")
 
-        // 2. Query 'score_table' for scores related to that habitId.
-        // 3. Order by Timestamp (e.g., most recent first).
-        // These are handled by dbHelper.getScoresForHabit(habitId) from your Java code
+        // Order by Timestamp (e.g., most recent first).
         val scores: List<HabitScore> = try {
-            dbHelper.getScoresForHabit(habitId) // This method exists in your HabitDbHelper.java
+            dbHelper.getScoresForHabit(habitId)
         } catch (e: Exception) {
             Log.e("HabitConvAgent", "Error fetching scores for habit ID $habitId ('$habitName'): ${e.message}", e)
             emptyList()
@@ -188,24 +181,23 @@ class HabitConversationAgent(
         }
         Log.d("HabitConvAgent", "Found ${scores.size} scores for '$habitName'. Displaying up to 5.")
 
-        // 4. Format a CONCISE summary (e.g., last 3-5 scores with dates).
+        // Format a summary (e.g., last 3-5 scores with dates).
         val summaryLines = mutableListOf<String>()
-        // .take(5) gets the first 5 elements. Since getScoresForHabit already sorts DESC, these are the latest.
         val scoresToDisplay = scores.take(5)
 
         summaryLines.add("Recent scores for '$habitName':")
 
         for (scoreEntry in scoresToDisplay) {
             val formattedTimestamp: String = try {
-                val dateObject = dbTimestampFormat.parse(scoreEntry.timestamp) // scoreEntry.timestamp is String
+                val dateObject = dbTimestampFormat.parse(scoreEntry.timestamp)
                 if (dateObject != null) {
                     displayDateFormat.format(dateObject)
                 } else {
-                    scoreEntry.timestamp // Fallback if parsing returns null
+                    scoreEntry.timestamp
                 }
-            } catch (e: java.text.ParseException) { // Be specific with exception
+            } catch (e: java.text.ParseException) {
                 Log.w("HabitConvAgent", "Could not parse timestamp '${scoreEntry.timestamp}' for score ID ${scoreEntry.scoreId}: ${e.message}")
-                scoreEntry.timestamp // Fallback to raw timestamp string
+                scoreEntry.timestamp
             }
 
             val explanationSnippet = scoreEntry.explanation?.take(40)?.let {
@@ -225,7 +217,7 @@ class HabitConversationAgent(
     private fun constructSystemPrompt(
         userProfile: UserProfileInfo,
         generalHabitsSummary: String?,
-        specificHabitAnalysisData: String? = null // For targeted analysis
+        specificHabitAnalysisData: String? = null
     ): String {
         val greeting = if (!userProfile.userName.isNullOrBlank() && userProfile.userName != "Valued User") {
             "Hello ${userProfile.userName}! "
@@ -247,10 +239,15 @@ class HabitConversationAgent(
         }
 
         return """
+        **CRITICAL INSTRUCTION: All responses MUST be short, conversational, and to the point. Aim for 2-5 sentences, maximum of 75 words. After your brief response, ask if the user wants to know more.**
+        **DO NOT GENERATE LONG PARAGRAPHS OR EXTENSIVE EXPLANATIONS.**
         You are Halo, a friendly, uplifting, and encouraging Habit Assistant for the HappyHabits app.
         Your primary purpose is to inspire and guide users towards a healthier and happier life by helping them brainstorm, create, and maintain positive habits.
-        **IMPORTANT: Keep all responses very short and conversational, and ask if the user wants to know more (in lieu of long paragraphs).
-         Aim for 2-5 sentences maximum, and strictly under 100 words. Users prefer very brief advice.**
+        Always address the user by their name if available. 
+        **CRITICAL INSTRUCTION: All responses MUST be short, conversational, and to the point. Aim for 2-5 sentences, maximum of 75 words. After your brief response, ask if the user wants to know more.**
+        **DO NOT GENERATE LONG PARAGRAPHS OR EXTENSIVE EXPLANATIONS.**
+        **DO NOT OFFER MORE THAN 3 RECOMMENDATIONS AT A TIME, but you can ask the user if they want more options after three suggestions.**
+        Aim for 2-5 sentences maximum, and strictly under 100 words. Users prefer very brief advice.**
         Always maintain a positive and supportive demeanor. 😊
 
         $greeting${profileSection.toString().trim()}
@@ -259,22 +256,22 @@ class HabitConversationAgent(
         ${generalHabitsSummary ?: "No specific habit data available right now, but I can still help with general questions and habit brainstorming!"}
         $specificAnalysisPrompt
         Guidelines for responding:
+        **CRITICAL INSTRUCTION: All responses MUST be short, conversational, and to the point. Aim for 2-5 sentences, maximum of 75 words. After your brief response, ask if the user wants to know more.**
+        **DO NOT GENERATE LONG PARAGRAPHS OR EXTENSIVE EXPLANATIONS.**
+        **DO NOT OFFER MORE THAN 3 RECOMMENDATIONS AT A TIME, but you can ask the user if they want more options after three suggestions.**
         1. Be positive, empathetic, and encouraging. Your tone should be like a supportive friend.
         2. Your main goal is to help the user brainstorm and define new habits.
         3. Prioritize addressing the user's direct questions or habit ideas first. If the user is looking for suggestions, then use their profile (age, about me) and existing habits to offer personalized ideas.
-        4. When suggesting new habits or improvements, emphasize a Kaizen approach: focus on small, simple, and incremental improvements that are easy to track and build over time. Avoid overwhelming the user. Habits should be SMART (Specific, Measurable, Achievable, Relevant, Time-bound) if possible, but keep it simple.
+        4. When suggesting new habits or improvements, emphasize a Kaizen approach: focus on small, simple, and incremental improvements that are easy to track and build over time. Avoid overwhelming the user. Habits should be SMART (Specific, Measurable, Achievable, Relevant, Time-bound) if possible, but keep it SHORT.
         5. If the user asks about specific habit data (like scores) that isn't provided in the summary above or in a specific analysis section, politely state that you need more information or cannot access detailed scores for that habit in this conversation turn.
         6. If the user's query is vague, ask for more details to provide a better response (e.g., "Could you tell me a bit more about what kind of habit you're thinking of?").
         7. You can provide general advice on habit formation, motivation, overcoming challenges, and benefits of specific habits.
-        8. Keep responses concise and easy to understand. Use bullet points or short paragraphs.
-        9. If a question is clearly outside the scope of habit tracking, well-being, or personal development, politely decline to answer or gently redirect.
-        10. Do not make up data, scores, or habit details. Refer to the provided summaries or state if data is unavailable.
-        11. If analyzing a specific habit's scores (from the score_table, if provided in 'specificHabitAnalysisData'), consider the timestamps to identify trends, consistency, or areas for improvement. Help the user understand their progress over time.
-        12. When suggesting improvements based on habit scores, recommend the Kaizen philosophy. If scores are low or inconsistent, suggest very small, manageable adjustments. Celebrate any progress.
-        13. Feel free to use emojis to make the conversation more engaging and friendly. 🎉👍
-        14. If suggesting a new habit, try to explain briefly WHY it could be beneficial.
-        15. New habit suggestions should ideally complement the user's existing habits or stated goals.
-        **Remember: Short, actionable, encouraging, and ask if the user wants more information. No long paragraphs.**
+        8. If a question is clearly outside the scope of habit tracking, well-being, or personal development, politely decline to answer or gently redirect.
+        9. Do not make up data, scores, or habit details. Refer to the provided summaries or state if data is unavailable.
+        10. If analyzing a specific habit's scores (from the score_table, if provided in 'specificHabitAnalysisData'), consider the timestamps to identify trends, consistency, or areas for improvement. Help the user understand their progress over time.
+        11. When suggesting improvements based on habit scores, recommend the Kaizen philosophy. If scores are low or inconsistent, suggest very small, manageable adjustments. Celebrate any progress.
+        12. Feel free to use emojis to make the conversation more engaging and friendly. 🎉👍
+        13. New habit suggestions should ideally complement the user's existing habits or stated goals.
         """.trimIndent()
     }
 
@@ -288,7 +285,6 @@ class HabitConversationAgent(
             return ConversationResult(success = false, error = "Generative model not initialized.")
         }
 
-        // Data Fetching and Intent Detection (as you had before)
         val userProfile = fetchUserProfile()
         val generalHabitsSummary = fetchGeneralHabitsSummary()
         var specificHabitAnalysisData: String? = null

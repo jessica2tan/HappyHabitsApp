@@ -1,3 +1,20 @@
+/*
+                                 HAPPY HABITS!!
+                                ================
+by Jessica Tan and Stephen Newcomb
+July 29th, 2025
+CSCI 5211
+PLEASE NOTE: This app was created on Android Studio Narwhal | 2025.1.1 Patch 1
+             We've noticed you're running Meerkat, and this app may not run on
+             older versions of Android Studio
+
+AND: We've (intentionally) committed a cardinal sin of programming: I've left
+the API key in the code so you can play around with the AI functionality.  I'll
+delete this key after grades are submitted and finalized... and hopefully,
+we've secured an A ;-)
+ */
+
+
 package com.example.happyhabits;
 
 import android.content.Intent;
@@ -327,7 +344,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
     private void animateHaloImage() {
         if (haloLogoAnimate == null) return;
 
-        long animationDuration = 1500L;
+        long animationDuration = 2500L;
 
         haloLogoAnimate.setAlpha(0f);
         haloLogoAnimate.setScaleX(0.1f);
@@ -338,7 +355,7 @@ public class HomeActivity extends AppCompatActivity implements HabitHomeAdapter.
                 .scaleX(1f)
                 .scaleY(1f)
                 .rotationBy(360f * 3)
-                .setInterpolator(new OvershootInterpolator(1.5f))
+                .setInterpolator(new OvershootInterpolator(3.25f))
                 .setDuration(animationDuration)
                 .withEndAction(() -> Log.d(TAG, "Halo image animation finished."))
                 .start();
