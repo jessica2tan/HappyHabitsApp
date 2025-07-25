@@ -107,7 +107,7 @@ class HabitAnalyzerAgent(
         val minScoreEntry = scores.minByOrNull { it.score }
         val maxScoreEntry = scores.maxByOrNull { it.score }
 
-        val scoresToDisplay = scores.take(30) // Can adjust the count of data brought in to analyze
+        val scoresToDisplay = scores.take(30) // adjust the count of data brought in to analyze
         val summaryLines = mutableListOf<String>()
         summaryLines.add("Recent scores and user explanations for '$habitName':")
 

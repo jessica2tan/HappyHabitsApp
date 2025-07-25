@@ -18,28 +18,24 @@ import java.util.List;
 import java.util.Locale;
 
 public class HabitDbHelper extends SQLiteOpenHelper {
-    // IMPORTANT: Increment this if you are making schema changes like renaming a column
-    // Assuming version 2 was for IMAGE_RESOURCE_NAME. Now we go to 3 for IconColor.
     public static final int DATABASE_VERSION = 3;
     public static final String DATABASE_NAME = "HappyHabits.db";
     private static final String TAG = "HabitDbHelper";
 
-    // SQL_CREATE_HABIT_TABLE
     private static final String SQL_CREATE_HABIT_TABLE =
             "CREATE TABLE " + HabitContract.HabitEntry.TABLE_NAME + " (" +
-                    HabitContract.HabitEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT," + // Using _ID as standard PK
+                    HabitContract.HabitEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT," +
                     HabitContract.HabitEntry.COLUMN_NAME_NAME + " TEXT NOT NULL," +
                     HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR + " TEXT," +
                     HabitContract.HabitEntry.COLUMN_NAME_DESCRIPTION + " TEXT," +
                     HabitContract.HabitEntry.COLUMN_NAME_GOAL + " TEXT," +
                     HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME + " TEXT)";
 
-    // SQL_CREATE_SCORE_TABLE
     private static final String SQL_CREATE_SCORE_TABLE =
             "CREATE TABLE " + HabitContract.ScoreEntry.TABLE_NAME + " (" +
-                    HabitContract.ScoreEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT," + // Using _ID as standard PK
+                    HabitContract.ScoreEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT," +
                     HabitContract.ScoreEntry.COLUMN_NAME_HABIT_ID_FK + " INTEGER NOT NULL," + // Foreign key to habit_table._ID
-                    HabitContract.ScoreEntry.COLUMN_NAME_HABIT_NAME + " TEXT," + // Denormalized: habit name stored in score table
+                    HabitContract.ScoreEntry.COLUMN_NAME_HABIT_NAME + " TEXT," +
                     HabitContract.ScoreEntry.COLUMN_NAME_SCORE + " INTEGER NOT NULL," +
                     HabitContract.ScoreEntry.COLUMN_NAME_EXPLANATION + " TEXT," +
                     HabitContract.ScoreEntry.COLUMN_NAME_TIMESTAMP + " TEXT NOT NULL," +
@@ -68,9 +64,8 @@ public class HabitDbHelper extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         Log.d(TAG, "Upgrading database from version " + oldVersion + " to " + newVersion);
 
-        // Iteratively apply upgrades
+        // Iteratively apply upgrades (yes.. we've gone through 3 version of the database)
         if (oldVersion < 2) {
-            // Upgrade path from version 1 to 2 (adding IMAGE_RESOURCE_NAME)
             String alterTableAddImageSQL = "ALTER TABLE " + HabitContract.HabitEntry.TABLE_NAME +
                     " ADD COLUMN " + HabitContract.HabitEntry.COLUMN_NAME_IMAGE_RESOURCE_NAME + " TEXT";
             try {
@@ -82,26 +77,17 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         }
 
         if (oldVersion < 3) {
-            // Upgrade path for versions older than 3 (renaming "Viz" to "IconColor")
-            // The old actual column name was "Viz". The new name is "IconColor"
-            // (which is the value of HabitContract.HabitEntry.COLUMN_NAME_VIZ)
-            String oldPhysicalColumnName = "IconColor"; // The actual name in the DB schema for oldVersion < 3
+            String oldPhysicalColumnName = "IconColor";
 
             try {
-                // Check if the old column "Viz" exists and the new column "IconColor" does not, to be absolutely safe,
-                // though RENAME COLUMN is generally okay.
-                // For simplicity here, we proceed with the rename.
-                // If this fails because "Viz" doesn't exist or "IconColor" already does, the catch block will log it.
                 db.execSQL("ALTER TABLE " + HabitContract.HabitEntry.TABLE_NAME +
                         " RENAME COLUMN " + oldPhysicalColumnName + " TO " + HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR);
                 Log.d(TAG, "V2->V3: Column " + oldPhysicalColumnName + " renamed to " + HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR);
             } catch (Exception e) {
                 Log.e(TAG, "V2->V3: Error renaming column " + oldPhysicalColumnName + " to " + HabitContract.HabitEntry.COLUMN_NAME_ICONCOLOR +
                         ". It might have been already renamed or the old column didn't exist. Error: " + e.getMessage());
-                // Consider more sophisticated checks if needed, e.g., querying PRAGMA table_info.
             }
         }
-        // Add further "if (oldVersion < X)" blocks for future upgrades
     }
 
     @Override
@@ -115,7 +101,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
     private void populateInitialHabits(SQLiteDatabase db) {
         db.beginTransaction();
         try {
-            String defaultColorHex = "#CCCCCC"; // Light Gray as a fallback string
+            String defaultColorHex = "#CCCCCC";
 
             ContentValues habit1Values = new ContentValues();
             habit1Values.put(HabitContract.HabitEntry.COLUMN_NAME_NAME, "Happy Life Tracker");
@@ -236,7 +222,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
                     imageResourceName = "default_icon";
                 }
                 if (iconColor == null || iconColor.isEmpty()) {
-                    iconColor = "#CCCCCC"; // Default color
+                    iconColor = "#CCCCCC";
                 }
 
                 habit = new Habit(habitId, name, iconColor, description, goal, imageResourceName);
@@ -323,7 +309,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
 
             if (cursor != null) {
                 int idCol = cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry._ID);
-                int habitIdFkCol = cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_ID_FK); // Though it's filtered, good to have if needed
+                int habitIdFkCol = cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_ID_FK);
                 int habitNameCol = cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_NAME);
                 int scoreCol = cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_SCORE);
                 int explanationCol = cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_EXPLANATION);
@@ -361,7 +347,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         try {
             cursor = db.query(
                     HabitContract.ScoreEntry.TABLE_NAME,
-                    null, // All columns
+                    null,
                     selection,
                     selectionArgs,
                     null, null, null
@@ -408,7 +394,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         } catch (Exception e) {
             Log.e(TAG, "Error deleting score with ID: " + scoreId, e);
         } finally {
-            db.endTransaction(); // Always end transaction
+            db.endTransaction();
         }
         return rowsDeleted > 0;
     }
@@ -418,7 +404,6 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put(HabitContract.ScoreEntry.COLUMN_NAME_SCORE, newScore);
         values.put(HabitContract.ScoreEntry.COLUMN_NAME_EXPLANATION, newExplanation);
-        // Consider adding a last_modified_timestamp column and updating it here
 
         String selection = HabitContract.ScoreEntry._ID + " = ?";
         String[] selectionArgs = { String.valueOf(scoreId) };
@@ -446,7 +431,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_ID_FK, habitIdFk);
-        values.put(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_NAME, habitName); // Denormalized name
+        values.put(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_NAME, habitName);
         values.put(HabitContract.ScoreEntry.COLUMN_NAME_SCORE, score);
         values.put(HabitContract.ScoreEntry.COLUMN_NAME_EXPLANATION, explanation);
 
@@ -454,9 +439,9 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         String timestamp = sdf.format(new Date());
         values.put(HabitContract.ScoreEntry.COLUMN_NAME_TIMESTAMP, timestamp);
 
-        long newRowId = -1; // Default to -1 to indicate failure
+        long newRowId = -1;
         try {
-            newRowId = db.insertOrThrow(HabitContract.ScoreEntry.TABLE_NAME, null, values); // Use insertOrThrow to catch errors
+            newRowId = db.insertOrThrow(HabitContract.ScoreEntry.TABLE_NAME, null, values);
             Log.d(TAG, "Inserted score for habit ID " + habitIdFk + ", Row ID: " + newRowId);
         } catch (Exception e) {
             Log.e(TAG, "Error inserting score for habit ID " + habitIdFk, e);
@@ -488,7 +473,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
 
                 while(cursor.moveToNext()) {
                     int scoreId = cursor.getInt(scoreIdCol);
-                    int habitIdFk = cursor.getInt(habitIdFkColInner); // or use habitIdFkParam
+                    int habitIdFk = cursor.getInt(habitIdFkColInner);
                     String habitName = cursor.getString(habitNameCol);
                     int scoreValue = cursor.getInt(scoreValCol);
                     String explanation = cursor.getString(explanationCol);
@@ -518,7 +503,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
                     null, null, null, null, null, sortOrder
             );
 
-            if (cursor != null && cursor.moveToFirst()) { // Check moveToFirst for safety
+            if (cursor != null && cursor.moveToFirst()) {
                 int scoreIdCol = cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry._ID);
                 int habitIdFkCol = cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_ID_FK);
                 int habitNameCol = cursor.getColumnIndexOrThrow(HabitContract.ScoreEntry.COLUMN_NAME_HABIT_NAME);
@@ -584,7 +569,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
     public int getHabitIdByName(String habitNameParam) {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = null;
-        int habitId = -1; // Default to -1 if not found
+        int habitId = -1;
 
         String selection = HabitContract.HabitEntry.COLUMN_NAME_NAME + " = ?";
         String[] selectionArgs = { habitNameParam };
@@ -592,7 +577,7 @@ public class HabitDbHelper extends SQLiteOpenHelper {
         try {
             cursor = db.query(
                     HabitContract.HabitEntry.TABLE_NAME,
-                    new String[]{HabitContract.HabitEntry._ID}, // Only get the ID
+                    new String[]{HabitContract.HabitEntry._ID},
                     selection,
                     selectionArgs,
                     null, null, null

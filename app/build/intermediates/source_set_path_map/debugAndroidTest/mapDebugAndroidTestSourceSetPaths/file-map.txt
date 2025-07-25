@@ -1,6 +1,0 @@
-com.example.happyhabits.test.app-core-1.6.1-0 /Users/jessicatan/.gradle/caches/8.13/transforms/2787cec2529988957eac0af5f5f077f5/transformed/core-1.6.1/res
-com.example.happyhabits.test.app-tracing-1.2.0-1 /Users/jessicatan/.gradle/caches/8.13/transforms/5bbbbcfae20b714f3c5378a3f05561a7/transformed/tracing-1.2.0/res
-com.example.happyhabits.test.app-androidTest-2 /Users/jessicatan/AndroidStudioProjects/HappyHabitsApp/app/build/generated/res/resValues/androidTest/debug
-com.example.happyhabits.test.app-mergeDebugAndroidTestResources-3 /Users/jessicatan/AndroidStudioProjects/HappyHabitsApp/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/merged.dir
-com.example.happyhabits.test.app-mergeDebugAndroidTestResources-4 /Users/jessicatan/AndroidStudioProjects/HappyHabitsApp/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/stripped.dir
-com.example.happyhabits.test.app-debugAndroidTest-5 /Users/jessicatan/AndroidStudioProjects/HappyHabitsApp/app/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources
