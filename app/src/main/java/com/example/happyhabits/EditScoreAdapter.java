@@ -1,4 +1,16 @@
-package com.example.happyhabits; // Make sure this package is correct
+/*
+                                 HAPPY HABITS!!
+                                ================
+by Jessica Tan and Stephen Newcomb
+July 29th, 2025
+CSCI 5211
+PLEASE NOTE: This app was created on Android Studio Narwhal | 2025.1.1 Patch 1
+             We've noticed you're running Meerkat, and this app may not run on
+             older versions of Android Studio
+
+ */
+
+package com.example.happyhabits;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -10,7 +22,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.happyhabits.model.HabitScore; // Your HabitScore model
+import com.example.happyhabits.model.HabitScore;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -24,7 +36,6 @@ public class EditScoreAdapter extends RecyclerView.Adapter<EditScoreAdapter.Scor
     private List<HabitScore> scoresList;
     private final OnScoreInteractionListener listener;
 
-    // Interface for click handling
     public interface OnScoreInteractionListener {
         void onEditScoreClicked(HabitScore scoreEntry, int position);
         void onDeleteScoreClicked(HabitScore scoreEntry, int position);
@@ -50,9 +61,6 @@ public class EditScoreAdapter extends RecyclerView.Adapter<EditScoreAdapter.Scor
         holder.textViewScoreValue.setText(String.format(Locale.getDefault(), "Score: %d", currentScore.getScore()));
         holder.textViewExplanation.setText(currentScore.getExplanation() != null ? currentScore.getExplanation() : "No explanation provided.");
 
-        // Format the timestamp for display
-        // Assuming currentScore.getTimestamp() returns a String like "yyyy-MM-dd HH:mm:ss"
-        // Adjust inputFormat if your timestamp string is different
         SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
         SimpleDateFormat outputFormat = new SimpleDateFormat("MMM dd, yyyy 'at' hh:mm a", Locale.getDefault());
         try {
@@ -63,7 +71,7 @@ public class EditScoreAdapter extends RecyclerView.Adapter<EditScoreAdapter.Scor
                 holder.textViewTimestamp.setText("Invalid date");
             }
         } catch (ParseException e) {
-            holder.textViewTimestamp.setText(currentScore.getTimestamp()); // Fallback to raw timestamp if parsing fails
+            holder.textViewTimestamp.setText(currentScore.getTimestamp());
             // Log.e("EditScoreAdapter", "Error parsing timestamp: " + currentScore.getTimestamp(), e);
         }
 
@@ -86,13 +94,12 @@ public class EditScoreAdapter extends RecyclerView.Adapter<EditScoreAdapter.Scor
         return scoresList == null ? 0 : scoresList.size();
     }
 
-    // Method to update the list of scores in the adapter
     public void setScores(List<HabitScore> newScores) {
         this.scoresList.clear();
         if (newScores != null) {
             this.scoresList.addAll(newScores);
         }
-        notifyDataSetChanged(); // Notifies the RecyclerView to refresh
+        notifyDataSetChanged();
     }
 
 

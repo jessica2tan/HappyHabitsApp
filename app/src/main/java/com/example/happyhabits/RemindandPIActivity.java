@@ -329,9 +329,6 @@ public class RemindandPIActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // If you had a specific "Profile" or "Reminders" icon in the bottom nav,
-        // you would select it here to ensure it's highlighted when returning to this screen.
-        // Example:
         // if (bottomNavViewInBarPi != null && bottomNavViewInBarPi.getMenu().findItem(R.id.navigation_profile) != null) {
         //     bottomNavViewInBarPi.setSelectedItemId(R.id.navigation_profile);
         // }

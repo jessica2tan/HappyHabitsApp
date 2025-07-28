@@ -1,3 +1,15 @@
+/*
+                                 HAPPY HABITS!!
+                                ================
+by Jessica Tan and Stephen Newcomb
+July 29th, 2025
+CSCI 5211
+PLEASE NOTE: This app was created on Android Studio Narwhal | 2025.1.1 Patch 1
+             We've noticed you're running Meerkat, and this app may not run on
+             older versions of Android Studio
+
+ */
+
 package com.example.happyhabits;
 
 import android.content.Intent;
@@ -54,14 +66,13 @@ public class TrainingActivity1 extends AppCompatActivity {
                 int itemId = item.getItemId();
                 Intent intent = null;
 
-                if (itemId == R.id.nav_home) { // Ensure this ID matches your menu
+                if (itemId == R.id.nav_home) {
                     intent = new Intent(TrainingActivity1.this, HomeActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(intent);
                     finishAffinity();
                 } else if (itemId == R.id.nav_tutorial) {
-                    // Already in tutorial, maybe go to first step or do nothing
-                    // For now, let's assume it closes the drawer
+                    // Already in here
                 } else if (itemId == R.id.nav_halo_chat) {
                     intent = new Intent(getApplicationContext(), AIConvActivity.class);
                 } else if (itemId == R.id.nav_add_score) {

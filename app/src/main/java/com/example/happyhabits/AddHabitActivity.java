@@ -1,3 +1,15 @@
+/*
+                                 HAPPY HABITS!!
+                                ================
+by Jessica Tan and Stephen Newcomb
+July 29th, 2025
+CSCI 5211
+PLEASE NOTE: This app was created on Android Studio Narwhal | 2025.1.1 Patch 1
+             We've noticed you're running Meerkat, and this app may not run on
+             older versions of Android Studio
+
+ */
+
 package com.example.happyhabits;
 
 import android.content.Intent;
@@ -386,13 +398,13 @@ public class AddHabitActivity extends AppCompatActivity {
 
     public void selectDrawerItem(MenuItem menuItem) {
         Intent intent = null;
-        Class<?> targetActivityClass = null; // Store the target class
+        Class<?> targetActivityClass = null;
         int itemId = menuItem.getItemId();
         boolean finishCurrentActivity = false;
 
         if (itemId == R.id.nav_home) {
             targetActivityClass = HomeActivity.class;
-            intent = new Intent(this, targetActivityClass); // Create intent directly with class
+            intent = new Intent(this, targetActivityClass);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             finishCurrentActivity = true;
         } else if (itemId == R.id.nav_tutorial) {
@@ -407,7 +419,6 @@ public class AddHabitActivity extends AppCompatActivity {
             finishCurrentActivity = true;
         } else if (itemId == R.id.nav_add_habit) {
             Log.d(TAG, "Drawer: Add Habit selected (already here).");
-            // No intent needed, already in AddHabitActivity
         } else if (itemId == R.id.nav_reminders_pi) {
             targetActivityClass = RemindandPIActivity.class;
             intent = new Intent(this, targetActivityClass);
@@ -416,12 +427,12 @@ public class AddHabitActivity extends AppCompatActivity {
             intent = new Intent(this, targetActivityClass);
         }
 
-        if (targetActivityClass != null && intent != null) { // Check if a target was set
+        if (targetActivityClass != null && intent != null) {
             startActivityWithFlags(targetActivityClass, intent.getFlags());
             if (finishCurrentActivity) {
                 finish();
             }
-        } else if (itemId != R.id.nav_add_habit) { // If not staying on current page
+        } else if (itemId != R.id.nav_add_habit) {
             Log.w(TAG, "selectDrawerItem: No intent created for itemId: " + itemId);
         }
 

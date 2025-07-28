@@ -1,3 +1,15 @@
+/*
+                                 HAPPY HABITS!!
+                                ================
+by Jessica Tan and Stephen Newcomb
+July 29th, 2025
+CSCI 5211
+PLEASE NOTE: This app was created on Android Studio Narwhal | 2025.1.1 Patch 1
+             We've noticed you're running Meerkat, and this app may not run on
+             older versions of Android Studio
+
+ */
+
 package com.example.happyhabits;
 
 import android.content.Intent;
@@ -44,7 +56,7 @@ public class UpdateScoreActivity extends AppCompatActivity {
     private List<ImageButton> emojiButtonsUpdate;
 
     private HabitDbHelper dbHelper;
-    private HabitScore currentHabitScore; // Holds the original score entry being edited
+    private HabitScore currentHabitScore;
     private Habit currentHabit;
 
     private Integer selectedEmojiScore = null;
@@ -115,7 +127,6 @@ public class UpdateScoreActivity extends AppCompatActivity {
         }
 
         textViewHabitNameDisplay_Update.setText("Habit: " + currentHabit.getName());
-        // Populate the explanation from the loaded score
         editTextUpdateScoreExplanation.setText(currentHabitScore.getExplanation());
 
         updateScoreInputUI();
@@ -132,8 +143,8 @@ public class UpdateScoreActivity extends AppCompatActivity {
             textViewScoreInputLabel_Update.setText("Select Score:");
             editTextUpdateScoreValue.setVisibility(View.GONE);
             emojiScoreLayoutUpdate.setVisibility(View.VISIBLE);
-            editTextUpdateScoreValue.setText(""); // Clear numerical input
-            selectedEmojiScore = currentHabitScore.getScore(); // Pre-select based on loaded score
+            editTextUpdateScoreValue.setText("");
+            selectedEmojiScore = currentHabitScore.getScore();
             resetEmojiScalesUpdate(true);
         } else {
             textViewScoreInputLabel_Update.setText("Score Value:");
@@ -178,12 +189,9 @@ public class UpdateScoreActivity extends AppCompatActivity {
             if (eb != null) {
                 int buttonScoreValue;
                 try {
-                    // IMPORTANT: Ensure your ImageButtons in XML have android:contentDescription
-                    // set to their respective integer score values (e.g., "-2", "0", "1").
                     buttonScoreValue = Integer.parseInt(eb.getContentDescription().toString());
                 } catch (NumberFormatException | NullPointerException e) {
                     Log.w(TAG, "resetEmojiScalesUpdate: Could not parse score from content description for an emoji button or contentDescription is null. ID: " + eb.getId());
-                    // Default to not selected if contentDescription is missing or invalid
                     animateScaleUpdate(eb, NORMAL_SCALE, 0);
                     continue;
                 }
@@ -227,18 +235,15 @@ public class UpdateScoreActivity extends AppCompatActivity {
 
         String newExplanation = editTextUpdateScoreExplanation.getText().toString().trim();
 
-        // Since HabitScore is immutable (no setters), create a new HabitScore object
-        // with the updated values, reusing the original IDs and timestamp.
         HabitScore updatedScoreDetails = new HabitScore(
-                currentHabitScore.getScoreId(),       // Original score ID
-                currentHabitScore.getHabitIdFk(),     // Original habit foreign key
-                currentHabitScore.getHabitName(),     // Original habit name (if needed by DB update, or just for completeness)
-                newScoreValue,                        // New score value from UI
-                newExplanation,                       // New explanation from UI
-                currentHabitScore.getTimestamp()      // Original timestamp
+                currentHabitScore.getScoreId(),
+                currentHabitScore.getHabitIdFk(),
+                currentHabitScore.getHabitName(),
+                newScoreValue,
+                newExplanation,
+                currentHabitScore.getTimestamp()
         );
 
-        // Pass this new object (which contains all necessary info) to the AsyncTask
         new UpdateScoreDbTask(this).execute(updatedScoreDetails);
     }
 
@@ -250,8 +255,6 @@ public class UpdateScoreActivity extends AppCompatActivity {
         }
         return super.onOptionsItemSelected(item);
     }
-
-    // Using a simple Pair class. Consider androidx.core.util.Pair or a dedicated data class.
     private static class Pair<F, S> {
         public final F first;
         public final S second;
@@ -297,7 +300,7 @@ public class UpdateScoreActivity extends AppCompatActivity {
                 return;
             }
             if (result != null && result.first != null && result.second != null) {
-                activity.currentHabitScore = result.first; // This is the original HabitScore
+                activity.currentHabitScore = result.first;
                 activity.currentHabit = result.second;
                 activity.populateAndSetupUI();
             } else {
@@ -321,13 +324,12 @@ public class UpdateScoreActivity extends AppCompatActivity {
             if (activity == null || activity.isFinishing() || activity.dbHelper == null) {
                 return false;
             }
-            // scoreWithUpdates is the new HabitScore object created in saveUpdatedScore()
             HabitScore scoreWithUpdates = params[0];
 
             int rowsAffected = activity.dbHelper.updateScore(
-                    scoreWithUpdates.getScoreId(),      // ID of the score to update
-                    scoreWithUpdates.getScore(),        // The new score value
-                    scoreWithUpdates.getExplanation()   // The new explanation
+                    scoreWithUpdates.getScoreId(),
+                    scoreWithUpdates.getScore(),
+                    scoreWithUpdates.getExplanation()
             );
             return rowsAffected > 0;
         }
@@ -351,8 +353,5 @@ public class UpdateScoreActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // dbHelper will be closed automatically when the Activity is destroyed
-        // if it was opened with the Activity context.
-        // No explicit call to dbHelper.close() is strictly necessary here for simple cases.
     }
 }

@@ -1,3 +1,15 @@
+/*
+                                 HAPPY HABITS!!
+                                ================
+by Jessica Tan and Stephen Newcomb
+July 29th, 2025
+CSCI 5211
+PLEASE NOTE: This app was created on Android Studio Narwhal | 2025.1.1 Patch 1
+             We've noticed you're running Meerkat, and this app may not run on
+             older versions of Android Studio
+
+ */
+
 package com.example.happyhabits;
 
 import android.content.Intent;
@@ -44,7 +56,6 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
 
     private static final String TAG = "EditDataActivity_DEBUG";
     public static final int UPDATE_SCORE_REQUEST_CODE = 101;
-    // Key for receiving preselected habit ID from other activities (like AddDataActivity)
     public static final String EXTRA_PRESELECTED_HABIT_ID_FROM_ADD_DATA = "com.example.happyhabits.PRESELECTED_HABIT_ID_FROM_ADD_DATA";
     private static final String DEFAULT_HABIT_NAME_TO_SELECT = "Happy Life Tracker";
 
@@ -65,14 +76,13 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
     private HabitDbHelper dbHelper;
     private Habit selectedHabit;
 
-    private long preselectedHabitIdFromIntent = -1L; // To store the ID passed via Intent
+    private long preselectedHabitIdFromIntent = -1L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_edit_data);
 
-        // Retrieve preselected habit ID from Intent
         Intent intent = getIntent();
         if (intent != null && intent.hasExtra(EXTRA_PRESELECTED_HABIT_ID_FROM_ADD_DATA)) {
             preselectedHabitIdFromIntent = intent.getLongExtra(EXTRA_PRESELECTED_HABIT_ID_FROM_ADD_DATA, -1L);
@@ -195,7 +205,6 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
         spinnerEditHabitSelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                // Check if the selected item is the hint (the first item at position 0)
                 boolean isHintSelected = (position == 0 && parent.getAdapter().getItem(0) instanceof String &&
                         "Select a Habit to View Scores".equals(parent.getItemAtPosition(0).toString()));
 
@@ -203,10 +212,9 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
                     selectedHabit = null;
                     currentScoresList.clear();
                     if (editScoreAdapter != null) {
-                        editScoreAdapter.setScores(new ArrayList<>()); // Update adapter with empty list
+                        editScoreAdapter.setScores(new ArrayList<>());
                     }
                 } else if (!habitList.isEmpty()) {
-                    // Adjust index because the adapter has a hint at position 0
                     int actualHabitIndex = position - 1;
 
                     if (actualHabitIndex >= 0 && actualHabitIndex < habitList.size()) {
@@ -220,7 +228,6 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
                         if (editScoreAdapter != null) editScoreAdapter.setScores(new ArrayList<>());
                     }
                 } else {
-                    // habitList is empty, but somehow onItemSelected was called for a non-hint position
                     Log.w(TAG, "onItemSelected called with empty habitList for non-hint position: " + position);
                     selectedHabit = null;
                     currentScoresList.clear();
@@ -275,7 +282,7 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
             }
 
             ArrayList<String> habitNamesForSpinner = new ArrayList<>();
-            habitNamesForSpinner.add("Select a Habit to View Scores"); // Hint at position 0
+            habitNamesForSpinner.add("Select a Habit to View Scores");
             for (Habit habit : activity.habitList) {
                 habitNamesForSpinner.add(habit.getName());
             }
@@ -291,55 +298,45 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
                 if (activity.editScoreAdapter != null) {
                     activity.editScoreAdapter.setScores(new ArrayList<>());
                 }
-                activity.selectedHabit = null; // Ensure selectedHabit is null
+                activity.selectedHabit = null;
             } else {
                 int selectionPositionInAdapter = 0; // Default to the hint "Select a Habit..."
-
-                // 1. Try to select based on preselectedHabitIdFromIntent
                 if (activity.preselectedHabitIdFromIntent != -1L) {
                     for (int i = 0; i < activity.habitList.size(); i++) {
                         if (activity.habitList.get(i).getId() == activity.preselectedHabitIdFromIntent) {
-                            selectionPositionInAdapter = i + 1; // +1 for the hint in adapter
+                            selectionPositionInAdapter = i + 1;
                             break;
                         }
                     }
                 }
 
-                // 2. If not found by ID, try to default to "Happy Life Tracker" or the first habit
-                if (selectionPositionInAdapter == 0 && !activity.habitList.isEmpty()) { // Still on hint, but habits exist
+                if (selectionPositionInAdapter == 0 && !activity.habitList.isEmpty()) {
                     boolean foundDefault = false;
-                    // Try to find "Happy Life Tracker"
                     for (int i = 0; i < activity.habitList.size(); i++) {
                         if (DEFAULT_HABIT_NAME_TO_SELECT.equalsIgnoreCase(activity.habitList.get(i).getName())) {
-                            selectionPositionInAdapter = i + 1; // +1 for the hint
+                            selectionPositionInAdapter = i + 1;
                             foundDefault = true;
                             break;
                         }
                     }
-                    // If "Happy Life Tracker" not found, default to the very first actual habit
                     if (!foundDefault) {
-                        selectionPositionInAdapter = 1; // First actual habit is at index 1 in adapter
+                        selectionPositionInAdapter = 1;
                     }
                 }
-
-                // Apply the determined selection
-                // The 'false' argument prevents onItemSelected from being called for this programmatic selection
                 activity.spinnerEditHabitSelect.setSelection(selectionPositionInAdapter, false);
 
-                // Manually update selectedHabit and load scores if a habit (not the hint) was selected
-                if (selectionPositionInAdapter > 0) { // An actual habit is selected
-                    int actualHabitIndexInList = selectionPositionInAdapter - 1; // Adjust for hint
+                if (selectionPositionInAdapter > 0) {
+                    int actualHabitIndexInList = selectionPositionInAdapter - 1;
                     if (actualHabitIndexInList < activity.habitList.size()) {
                         activity.selectedHabit = activity.habitList.get(actualHabitIndexInList);
                         activity.loadScoresForHabit(String.valueOf(activity.selectedHabit.getId()));
                     } else {
-                        // Should not happen if logic is correct
                         Log.w(TAG, "Calculated selection position is out of bounds for habitList.");
                         activity.selectedHabit = null;
                         activity.currentScoresList.clear();
                         if (activity.editScoreAdapter != null) activity.editScoreAdapter.setScores(new ArrayList<>());
                     }
-                } else { // Hint is selected
+                } else {
                     activity.selectedHabit = null;
                     activity.currentScoresList.clear();
                     if (activity.editScoreAdapter != null) {
@@ -420,7 +417,7 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
                 }
             }
             if (activity.editScoreAdapter != null) {
-                activity.editScoreAdapter.setScores(new ArrayList<>(activity.currentScoresList)); // Pass a new list copy
+                activity.editScoreAdapter.setScores(new ArrayList<>(activity.currentScoresList));
             }
         }
     }
@@ -439,7 +436,7 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
     @Override
     public void onDeleteScoreClicked(HabitScore habitScore, int position) {
         String scoreTimestamp = habitScore.getTimestamp();
-        String formattedDate = scoreTimestamp; // Default to raw timestamp if parsing fails
+        String formattedDate = scoreTimestamp;
         SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
         SimpleDateFormat outputFormat = new SimpleDateFormat("MMM dd, yyyy 'at' HH:mm", Locale.getDefault());
         try {
@@ -488,7 +485,6 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
 
             if (success) {
                 Toast.makeText(activity, "Score deleted", Toast.LENGTH_SHORT).show();
-                // Try to remove from adapter directly for smoother UI
                 boolean removedFromAdapter = false;
                 if (activity.editScoreAdapter != null && activity.currentScoresList != null &&
                         positionInAdapter >= 0 && positionInAdapter < activity.currentScoresList.size() &&
@@ -501,18 +497,15 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
                         removedFromAdapter = true;
                     } catch (IndexOutOfBoundsException e) {
                         Log.e(TAG, "Error removing item from adapter after delete", e);
-                        // Fallback to full reload if direct removal fails
                         removedFromAdapter = false;
                     }
                 }
 
                 if (!removedFromAdapter) {
-                    // Fallback: Reload scores for the currently selected habit
                     if (activity.selectedHabit != null) {
                         Log.d(TAG, "DeleteScoreTask: Fallback - reloading scores for " + activity.selectedHabit.getName());
                         activity.loadScoresForHabit(String.valueOf(activity.selectedHabit.getId()));
                     } else {
-                        // If no habit is selected (e.g., if delete somehow cleared it), clear list
                         Log.d(TAG, "DeleteScoreTask: Fallback - no selected habit, clearing scores list.");
                         activity.currentScoresList.clear();
                         if(activity.editScoreAdapter != null) activity.editScoreAdapter.setScores(new ArrayList<>());
@@ -530,11 +523,8 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
         if (requestCode == UPDATE_SCORE_REQUEST_CODE && resultCode == RESULT_OK) {
             Toast.makeText(this, "Score updated successfully.", Toast.LENGTH_SHORT).show();
             if (selectedHabit != null) {
-                // Reload scores for the currently selected habit to reflect changes
                 loadScoresForHabit(String.valueOf(selectedHabit.getId()));
             } else {
-                // If no habit was selected (should be rare here), reload the habit list
-                // to ensure spinner is up-to-date and potentially re-trigger selection logic.
                 new LoadHabitsForSpinnerTask(this).execute();
             }
         }
@@ -543,7 +533,7 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
     @Override
     protected void onDestroy() {
         if (dbHelper != null) {
-            // dbHelper.close(); // Consider if dbHelper should be closed here or managed by its lifecycle
+            // dbHelper.close();
         }
         super.onDestroy();
     }

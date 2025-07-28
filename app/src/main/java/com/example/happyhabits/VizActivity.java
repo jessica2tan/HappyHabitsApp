@@ -1,3 +1,15 @@
+/*
+                                 HAPPY HABITS!!
+                                ================
+by Jessica Tan and Stephen Newcomb
+July 29th, 2025
+CSCI 5211
+PLEASE NOTE: This app was created on Android Studio Narwhal | 2025.1.1 Patch 1
+             We've noticed you're running Meerkat, and this app may not run on
+             older versions of Android Studio
+
+ */
+
 package com.example.happyhabits;
 
 import android.content.Intent;
@@ -116,13 +128,13 @@ public class VizActivity extends AppCompatActivity {
         }
 
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(false); // Burger icon will handle drawer
+            getSupportActionBar().setDisplayHomeAsUpEnabled(false);
             if (selectedHabitName != null && !selectedHabitName.equals("Selected Habit") && !selectedHabitName.isEmpty()) {
                 getSupportActionBar().setTitle(selectedHabitName + " Data");
             } else if (selectedHabitId != -1L) {
                 getSupportActionBar().setTitle("Data for Habit ID: " + selectedHabitId);
             } else {
-                getSupportActionBar().setTitle("Visualizations"); // Default title for toolbar
+                getSupportActionBar().setTitle("Visualizations");
             }
         }
 
@@ -150,7 +162,6 @@ public class VizActivity extends AppCompatActivity {
                 if (drawerLayoutViz != null && drawerLayoutViz.isDrawerOpen(GravityCompat.START)) {
                     drawerLayoutViz.closeDrawer(GravityCompat.START);
                 } else {
-                    // Navigate back to AddDataActivity, similar to Up button
                     Intent addDataIntent = new Intent(VizActivity.this, AddDataActivity.class);
                     if (selectedHabitId != -1L) {
                         addDataIntent.putExtra(AddDataActivity.EXTRA_SELECTED_HABIT_ID, selectedHabitId);
@@ -175,7 +186,7 @@ public class VizActivity extends AppCompatActivity {
                 int itemId = item.getItemId();
                 Intent intent = null;
 
-                if (itemId == R.id.nav_home) { // Assuming your menu item for home is nav_home_page
+                if (itemId == R.id.nav_home) {
                     intent = new Intent(VizActivity.this, HomeActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(intent);
@@ -195,12 +206,12 @@ public class VizActivity extends AppCompatActivity {
                 }
 
 
-                if (intent != null && itemId != R.id.nav_home) { // Home already handled with finishAffinity
+                if (intent != null && itemId != R.id.nav_home) {
                     if (itemId == R.id.nav_add_score && selectedHabitId != -1L) {
                         intent.putExtra(AddDataActivity.EXTRA_SELECTED_HABIT_ID, selectedHabitId);
                         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                         startActivity(intent);
-                        finish(); // Finish Viz when going to AddData to avoid stack buildup
+                        finish();
                     } else {
                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                         startActivity(intent);
@@ -212,8 +223,6 @@ public class VizActivity extends AppCompatActivity {
             });
         }
     }
-
-// Inside VizActivity.java
 
     private void setupBottomAppBarAndFab() {
         if (fabHomeViz != null) {
@@ -237,22 +246,19 @@ public class VizActivity extends AppCompatActivity {
                     }
                     intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                     startActivity(intent);
-                    finish(); // Finish VizActivity when going to AddDataActivity
-                    return true; // Consume the event
+                    finish();
+                    return true;
                 } else if (itemId == R.id.navigation_add_habit) {
                     intent = new Intent(VizActivity.this, AddHabitActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                     startActivity(intent);
-                    // Decide if you want to finish VizActivity here
-                    return true; // Consume the event
+                    return true;
                 } else if (itemId == R.id.navigation_home) {
-                    // Simplified: We are in VizActivity, so we are definitely not HomeActivity.
-                    // Always navigate to HomeActivity.
                     intent = new Intent(VizActivity.this, HomeActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(intent);
-                    finishAffinity(); // Clear the task and finish this activity
-                    return true; // Consume the event
+                    finishAffinity();
+                    return true;
                 }
                 return false;
             });
@@ -440,7 +446,7 @@ public class VizActivity extends AppCompatActivity {
             }
         });
         graphLayoutSwitch.setChecked(false);
-        if (lineChart != null) lineChart.setVisibility(View.VISIBLE); // Default to line chart
+        if (lineChart != null) lineChart.setVisibility(View.VISIBLE);
         if (barChart != null) barChart.setVisibility(View.GONE);
     }
 
@@ -539,8 +545,8 @@ public class VizActivity extends AppCompatActivity {
                 return "Error";
             }
         } catch (ParseException e) {
-            if (timestamp.length() >= 10) { // yyyy-MM-dd
-                return timestamp.substring(5, 7) + "/" + timestamp.substring(8,10); // MM/dd
+            if (timestamp.length() >= 10) {
+                return timestamp.substring(5, 7) + "/" + timestamp.substring(8,10);
             }
         }
         return timestamp;

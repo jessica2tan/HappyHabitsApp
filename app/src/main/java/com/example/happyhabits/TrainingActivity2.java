@@ -1,3 +1,15 @@
+/*
+                                 HAPPY HABITS!!
+                                ================
+by Jessica Tan and Stephen Newcomb
+July 29th, 2025
+CSCI 5211
+PLEASE NOTE: This app was created on Android Studio Narwhal | 2025.1.1 Patch 1
+             We've noticed you're running Meerkat, and this app may not run on
+             older versions of Android Studio
+
+ */
+
 package com.example.happyhabits;
 
 import android.content.Intent;
@@ -74,7 +86,7 @@ public class TrainingActivity2 extends AppCompatActivity {
                     intent = new Intent(getApplicationContext(), EditDataActivity.class);
                 }
 
-                if (intent != null && itemId != R.id.nav_home) { // Home already started with finishAffinity
+                if (intent != null && itemId != R.id.nav_home) {
                     startActivity(intent);
                 }
 
@@ -91,11 +103,10 @@ public class TrainingActivity2 extends AppCompatActivity {
                 if (drawerLayoutTrain2 != null && drawerLayoutTrain2.isDrawerOpen(GravityCompat.START)) {
                     drawerLayoutTrain2.closeDrawer(GravityCompat.START);
                 } else {
-                    // Navigate back to TrainingActivity1 or finish if it's the logical previous step
                     // Intent intent = new Intent(TrainingActivity2.this, TrainingActivity1.class);
                     // intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                     // startActivity(intent);
-                    finish(); // Or use the intent above to explicitly go to TrainingActivity1
+                    finish();
                 }
             }
         });
