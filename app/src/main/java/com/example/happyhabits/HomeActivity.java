@@ -4,14 +4,18 @@
 by Jessica Tan and Stephen Newcomb
 July 29th, 2025
 CSCI 5211
-PLEASE NOTE: This app was created on Android Studio Narwhal | 2025.1.1 Patch 1
-             We've noticed you're running Meerkat, and this app may not run on
-             older versions of Android Studio
+PLEASE NOTE 1: This app was created on Android Studio Narwhal | 2025.1.1 Patch 1
+               We've noticed you're running Meerkat, and this app may not run on
+               older versions of Android Studio
 
-AND: We've (intentionally) committed a cardinal sin of programming: I've left
-the API key in the code so you can play around with the AI functionality.  I'll
-delete this key after grades are submitted and finalized... and hopefully,
-we've secured an A ;-)
+PLEASE NOTE 2: The "Medium Phone" emulator was used through the project, and
+               and you'll likely recieve the ideal user experience using this
+               same emulator.
+
+PLEASE NOTE 3: We've (intentionally) committed a cardinal sin of programming:
+               I've left the API key in the code so you can play around with
+               the AI functionality.  I'll delete this key after grades are
+               submitted and finalized... and hopefully, we've secured an A ;-)
  */
 
 

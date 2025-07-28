@@ -72,7 +72,6 @@ public class EditScoreAdapter extends RecyclerView.Adapter<EditScoreAdapter.Scor
             }
         } catch (ParseException e) {
             holder.textViewTimestamp.setText(currentScore.getTimestamp());
-            // Log.e("EditScoreAdapter", "Error parsing timestamp: " + currentScore.getTimestamp(), e);
         }
 
 

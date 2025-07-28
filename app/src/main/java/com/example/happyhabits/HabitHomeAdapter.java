@@ -101,7 +101,6 @@ public class HabitHomeAdapter extends RecyclerView.Adapter<HabitHomeAdapter.Habi
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onHabitClick(currentHabit);
-                // listener.onHabitClick(holder.getAdapterPosition());
             }
         });
     }

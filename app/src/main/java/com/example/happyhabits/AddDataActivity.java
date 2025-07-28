@@ -138,8 +138,6 @@ public class AddDataActivity extends AppCompatActivity {
                 navIntent = new Intent(this, TrainingActivity1.class);
             } else if (itemId == R.id.nav_halo_chat) {
                 navIntent = new Intent(this, AIConvActivity.class);
-            } else if (itemId == R.id.nav_add_score) {
-                // Already here
             } else if (itemId == R.id.nav_add_habit) {
                 navIntent = new Intent(this, AddHabitActivity.class);
             } else if (itemId == R.id.nav_reminders_pi) {

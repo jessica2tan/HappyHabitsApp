@@ -293,8 +293,6 @@ public class RemindandPIActivity extends AppCompatActivity {
             intent = new Intent(this, AddDataActivity.class);
         } else if (itemId == R.id.nav_add_habit) {
             intent = new Intent(this, AddHabitActivity.class);
-        } else if (itemId == R.id.nav_reminders_pi) {
-            // Already on this screen, do nothing or just close drawer
         } else if (itemId == R.id.nav_edit_data) {
             intent = new Intent(this, EditDataActivity.class);
         }
@@ -329,8 +327,5 @@ public class RemindandPIActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // if (bottomNavViewInBarPi != null && bottomNavViewInBarPi.getMenu().findItem(R.id.navigation_profile) != null) {
-        //     bottomNavViewInBarPi.setSelectedItemId(R.id.navigation_profile);
-        // }
     }
 }

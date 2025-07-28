@@ -12,8 +12,8 @@
     <string name="halo_add_habit_tutorial"> "Happy Habits also allows you to create your own custom habits. Start off by creating a habit name, choosing how you would like to visualize your progress, and adding a description, goal, and icon for your habit. &#10;&#10; Are you ready to get started?"</string>
 
     <!-- Navigation Drawer & Common Navigation -->
-    <string name="nav_open">Open navigation drawer</string> <!-- Updated for better accessibility -->
-    <string name="nav_close">Close navigation drawer</string> <!-- Updated for better accessibility -->
+    <string name="nav_open">Open navigation drawer</string>
+    <string name="nav_close">Close navigation drawer</string>
     <string name="nav_next">Next</string>
     <string name="nav_get_started">Get Started!</string>
     <string name="navigate_to_ai_conversation">Navigate to AI Conversation</string>

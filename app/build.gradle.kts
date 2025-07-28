@@ -92,15 +92,16 @@ dependencies {
     // Google Generative AI for Android (for Gemini)
     implementation("com.google.ai.client.generativeai:generativeai:0.7.0")
 
-    // Coroutines for asynchronous operations (Gemini SDK uses them)
+    // Coroutines for asynchronous operations (for Gemini & network calls)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
-    // Lifecycle KTX for lifecycleScope (recommended for coroutines in Activities/Fragments)
+    // Lifecycle KTX for lifecycleScope
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.2")
 
     // Data Visualization dependency
     implementation(libs.mpandroidchart)
+
     //RecyclerView dependency
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 

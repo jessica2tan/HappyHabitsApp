@@ -71,8 +71,6 @@ public class TrainingActivity1 extends AppCompatActivity {
                     intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(intent);
                     finishAffinity();
-                } else if (itemId == R.id.nav_tutorial) {
-                    // Already in here
                 } else if (itemId == R.id.nav_halo_chat) {
                     intent = new Intent(getApplicationContext(), AIConvActivity.class);
                 } else if (itemId == R.id.nav_add_score) {

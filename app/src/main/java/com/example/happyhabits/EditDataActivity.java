@@ -126,8 +126,6 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
                     navigationIntent = new Intent(getApplicationContext(), AddHabitActivity.class);
                 } else if (itemId == R.id.nav_add_score) {
                     navigationIntent = new Intent(getApplicationContext(), AddDataActivity.class);
-                } else if (itemId == R.id.nav_edit_data) {
-                    // Already on this screen
                 } else if (itemId == R.id.nav_tutorial) {
                     navigationIntent = new Intent(getApplicationContext(), TrainingActivity1.class);
                 } else if (itemId == R.id.nav_halo_chat) {
@@ -221,7 +219,6 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
                         selectedHabit = habitList.get(actualHabitIndex);
                         loadScoresForHabit(String.valueOf(selectedHabit.getId()));
                     } else {
-                        // This case should ideally not be reached if adapter and habitList are in sync
                         Log.w(TAG, "Spinner selection out of bounds for habitList. Position: " + position);
                         selectedHabit = null;
                         currentScoresList.clear();
@@ -300,7 +297,7 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
                 }
                 activity.selectedHabit = null;
             } else {
-                int selectionPositionInAdapter = 0; // Default to the hint "Select a Habit..."
+                int selectionPositionInAdapter = 0;
                 if (activity.preselectedHabitIdFromIntent != -1L) {
                     for (int i = 0; i < activity.habitList.size(); i++) {
                         if (activity.habitList.get(i).getId() == activity.preselectedHabitIdFromIntent) {
@@ -426,9 +423,6 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
     public void onEditScoreClicked(HabitScore habitScore, int position) {
         Intent intent = new Intent(this, UpdateScoreActivity.class);
         intent.putExtra(UpdateScoreActivity.EXTRA_SCORE_ID, habitScore.getScoreId());
-        // It's good practice to ensure EXTRA_HABIT_ID_FK is not null before using it as a key
-        // However, the original code had a check for the variable itself being null, which is unusual for a static final String.
-        // Assuming the intent is to always pass this if available.
         intent.putExtra(UpdateScoreActivity.EXTRA_HABIT_ID_FK, habitScore.getHabitIdFk());
         startActivityForResult(intent, UPDATE_SCORE_REQUEST_CODE);
     }
@@ -492,8 +486,6 @@ public class EditDataActivity extends AppCompatActivity implements EditScoreAdap
                     try {
                         activity.currentScoresList.remove(positionInAdapter);
                         activity.editScoreAdapter.notifyItemRemoved(positionInAdapter);
-                        // Optional: If you use range notifications for subsequent items
-                        // activity.editScoreAdapter.notifyItemRangeChanged(positionInAdapter, activity.currentScoresList.size());
                         removedFromAdapter = true;
                     } catch (IndexOutOfBoundsException e) {
                         Log.e(TAG, "Error removing item from adapter after delete", e);

@@ -103,9 +103,6 @@ public class TrainingActivity2 extends AppCompatActivity {
                 if (drawerLayoutTrain2 != null && drawerLayoutTrain2.isDrawerOpen(GravityCompat.START)) {
                     drawerLayoutTrain2.closeDrawer(GravityCompat.START);
                 } else {
-                    // Intent intent = new Intent(TrainingActivity2.this, TrainingActivity1.class);
-                    // intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                    // startActivity(intent);
                     finish();
                 }
             }
