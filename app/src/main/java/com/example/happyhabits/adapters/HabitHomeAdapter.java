@@ -10,7 +10,7 @@ PLEASE NOTE: This app was created on Android Studio Narwhal | 2025.1.1 Patch 1
 
  */
 
-package com.example.happyhabits;
+package com.example.happyhabits.adapters;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -28,6 +28,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.happyhabits.R;
 import com.example.happyhabits.model.Habit;
 
 import java.util.List;

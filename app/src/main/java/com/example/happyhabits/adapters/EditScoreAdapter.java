@@ -10,7 +10,7 @@ PLEASE NOTE: This app was created on Android Studio Narwhal | 2025.1.1 Patch 1
 
  */
 
-package com.example.happyhabits;
+package com.example.happyhabits.adapters;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -22,6 +22,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.happyhabits.R;
 import com.example.happyhabits.model.HabitScore;
 
 import java.text.ParseException;

@@ -43,6 +43,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.happyhabits.adapters.HabitHomeAdapter;
 import com.example.happyhabits.database.DummyData;
 import com.example.happyhabits.database.HabitDbHelper;
 import com.example.happyhabits.model.Habit;
